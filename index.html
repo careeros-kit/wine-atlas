@@ -1,0 +1,3542 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>와인 산지 아틀라스</title>
+<meta name="description" content="전 세계 45개 와인 산지의 등급 체계·라벨 법규 314개·인터랙티브 지도·등급별 와이너리 명단 1,082개·라벨 해독 174장·실전 퀴즈 202문항·실제 라벨 사진 퀴즈 49문항을 무료로 공부하는 WSET·소믈리에 준비생용 스터디 아틀라스.">
+<meta property="og:title" content="와인 산지 아틀라스 — 45개 산지의 등급·법규·라벨 스터디">
+<meta property="og:description" content="부르고뉴 클리마부터 1855 등급, VDP, 바롤로 MGA까지. 45개 산지·법규 314개·와이너리 명단 1,082개·라벨 해독 174장·퀴즈 251문항을 무료로 공부하세요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://careeros-kit.github.io/wine-atlas/">
+<meta property="og:site_name" content="와인 산지 아틀라스">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://careeros-kit.github.io/wine-atlas/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="와인 산지 아틀라스 — 산지 탐험과 인터랙티브 지도">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+/* 페인트 전에 테마를 정한다 — 시스템 설정 자동, 사용자가 토글하면 sessionStorage(UI 상태)에만 남긴다 */
+(function () {
+  try {
+    var t = sessionStorage.getItem('wine_ui_theme');
+    if (!t) t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+})();
+</script>
+<style>
+/*
+  LOOK — 「소믈리에의 포켓 아틀라스: 딥 버건디 가죽 장정 위의 석회암 크림 도판」
+  ---------------------------------------------------------------------------
+  이 화면이 무엇일 수 있는지, 재질과 색이 서로 겹치지 않는 세 가지로 먼저 적는다:
+    1) 셀러의 오크 배럴과 밀랍 봉인 — 참나무 갈색·밀랍 호박색·검은 스텐실 글씨. (저장과 숙성의 물성)
+    2) 석회암 동굴 벽의 분필 지도 — 젖은 석회암 회백·슬레이트·분필. (키메리지언 석회암 지질에서 온 물성)
+    3) 소믈리에의 포켓 아틀라스 — 짙은 버건디 가죽 표지(왁스 실링)와 그 안의 석회암 크림색 도판 종이,
+       잉크 검정 활자, 금박 인덱스 탭. (산지를 외우며 들고 다니는 사람의 물성)
+  → 선택: 3). 이 화면은 45개 산지·202문항·174개 라벨을 '한 권의 아틀라스'처럼 탐방·암기하는 학습장이고,
+     요청받은 톤(딥 버건디 & 석회암 크림의 소믈리에 아틀라스)이며, 세 후보 중 유일하게 '책'이자 '학습 도구'다.
+  배경색과 배치 원칙:
+    - 바탕(ground)은 흰색이 아니라 석회암 크림(--paper #f2ead8). 그 위의 '도판'은 --folio(#f8f2e4)와 가는 괘선(--rule),
+      판 번호(plate-no: 01, 02…)로 나눈다. 흰 카드가 크림 바탕에 떠 있는 흔한 구성은 쓰지 않는다.
+    - 딥 버건디 가죽(--leather #5a1625)은 상단 띠(책 등)·하단 책갈피 탭·상세 표지(hero)·주요 버튼에만 쓴다.
+      금박(--gold-light #d9b25f)은 가죽 위의 인덱스 표시에만, 잉크 위 본문 강조는 버건디 잉크(--wine)를 쓴다.
+    - 배치는 지도집(아틀라스)처럼: 상단 가죽 띠(제목·테마), 그 아래 번호와 괘선으로 구획한 도판.
+      모바일은 하단에 책갈피 탭 4장(고정), 넓은 화면(data-wide)에서는 왼쪽 '책등 색인'으로 탭이 옮겨간다.
+    - 법규 숫자·비율·도수는 JetBrains Mono 활자로 찍고(라벨의 숫자 인쇄처럼) 버건디 잉크 하이라이트(--wine-soft)를 준다.
+      제목은 Hahmlet(책의 활자), 본문은 Pretendard.
+    - 다크 모드: 같은 아틀라스를 '셀러의 램프 아래'에서 보는 것 — 검게 진한 가죽 바탕(--paper #151012)에
+      크림 잉크가 뒤집히고, 버건디는 로즈빛 금박(--wine #e491a3)으로 밝아진다.
+*/
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { margin: 0; padding: 0; }
+:root {
+  color-scheme: light;
+  --serif: 'Hahmlet', 'Nanum Myeongjo', Georgia, 'Times New Roman', serif;
+  --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --mono: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace;
+
+  --leather-top: #671b2d;
+  --leather: #5a1625;
+  --leather-deep: #3f0e1a;
+  --leather-ink: #f6eedd;
+  --gold-light: #d9b25f;
+
+  --paper: #f2ead8;
+  --folio: #f8f2e4;
+  --folio-2: #ebe0c9;
+  --ink: #241b19;
+  --ink-2: #5d4c45;
+  --rule: #cdbb9c;
+  --rule-strong: #a68e6a;
+  --wine: #7a1f33;
+  --wine-soft: #f0d8cf;
+  --num-ink: #5a1625;
+  --gold-ink: #7c5a14;
+  --ok: #2c6a45;
+  --ok-ink: #1f5636;
+  --ok-bg: #dcead9;
+  --bad: #a02a26;
+  --bad-ink: #7e1f1b;
+  --bad-bg: #f4dcd6;
+  --focus: #14509e;
+  --shadow-soft: 0 10px 24px -18px rgba(36, 27, 25, .55);
+  --appbar-h: 62px;
+
+  /* v2 지도 도판 색 */
+  --map-paper: #f8f2e4;
+  --map-rule: #d9cdb4;
+  --map-inset: #f3ecd9;
+  --map-inset-stroke: #b9a97f;
+  --map-water: #cfe3ea;
+  --map-water-stroke: #9bbccb;
+  --map-river: #6f9fbf;
+  --map-ridge: #a58a63;
+  --map-land: #efe4c8;
+  --map-land-stroke: #bfae8b;
+  --map-geo-label: #4b6a83;
+  --map-label: #2a241c;
+  /* 지도 tier 색 (maps-data meta.tier_legend 기준) */
+  --tc-grand_cru: #7a1f2b;
+  --tc-premier_cru: #c0663a;
+  --tc-village: #3f7d5a;
+  --tc-subregion: #2f7f8a;
+  --tc-ava: #2f6f9e;
+  --tc-district: #2f7f8a;
+  --tc-ward: #2f7f8a;
+  --tc-estate: #6b3fa0;
+  --tc-city: #6b6459;
+  --tc-dac: #a8791f;
+  --tc-region: #4c6b4f;
+  --tc-zone: #4c6b4f;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --leather-top: #47101e;
+  --leather: #3a0d19;
+  --leather-deep: #1f060d;
+  --leather-ink: #f3e6cf;
+  --gold-light: #d8b467;
+
+  --paper: #151012;
+  --folio: #201719;
+  --folio-2: #291d1f;
+  --ink: #f0e4cf;
+  --ink-2: #b7a58f;
+  --rule: #3b2b2c;
+  --rule-strong: #6a4f45;
+  --wine: #e491a3;
+  --wine-soft: #3b1722;
+  --num-ink: #ffd3dc;
+  --gold-ink: #d8b467;
+  --ok: #7ad19b;
+  --ok-ink: #c6f3d6;
+  --ok-bg: #17301f;
+  --bad: #f08d7e;
+  --bad-ink: #ffc4ba;
+  --bad-bg: #3a1a17;
+  --focus: #ffd479;
+  --shadow-soft: 0 10px 24px -16px rgba(0, 0, 0, .85);
+
+  /* v2 지도 도판 색 — 셀러의 램프 아래 */
+  --map-paper: #1d1517;
+  --map-rule: #3b2b2c;
+  --map-inset: #241a1c;
+  --map-inset-stroke: #6a4f45;
+  --map-water: #1f313a;
+  --map-water-stroke: #3d5d6c;
+  --map-river: #5f95b8;
+  --map-ridge: #8a6f4c;
+  --map-land: #2a2224;
+  --map-land-stroke: #5a4a45;
+  --map-geo-label: #8fb7d1;
+  --map-label: #f0e4cf;
+  --tc-grand_cru: #e8899b;
+  --tc-premier_cru: #e8a078;
+  --tc-village: #7fc9a1;
+  --tc-subregion: #7cc3cc;
+  --tc-ava: #7fb3de;
+  --tc-district: #7cc3cc;
+  --tc-ward: #7cc3cc;
+  --tc-estate: #b592e0;
+  --tc-city: #b8b0a3;
+  --tc-dac: #d8b467;
+  --tc-region: #94b59a;
+  --tc-zone: #94b59a;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .2s ease, color .2s ease;
+}
+h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: var(--wine); }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+::selection { background: var(--wine-soft); color: var(--num-ink); }
+
+.display { font-family: var(--serif); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+
+/* ── 상단: 딥 버건디 가죽 띠 ─────────────────────────────── */
+.appbar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 11px;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:
+    radial-gradient(900px 160px at 8% -60%, rgba(255, 224, 178, .16), transparent 62%),
+    linear-gradient(180deg, var(--leather-top) 0%, var(--leather) 56%, var(--leather-deep) 100%);
+  color: var(--leather-ink);
+  border-bottom: 1px solid #260812;
+  box-shadow: 0 4px 16px -10px rgba(0, 0, 0, .6);
+}
+.brand-mark { flex: none; width: 34px; height: 34px; color: var(--gold-light); display: inline-flex; }
+.brand-mark svg { width: 100%; height: 100%; }
+.brand-text { min-width: 0; }
+.brand-title { font-family: var(--serif); font-weight: 700; font-size: 19px; line-height: 1.15; letter-spacing: .01em; white-space: nowrap; }
+.brand-sub { font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; color: #dcc7ae; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.theme-btn {
+  margin-left: auto; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; min-width: 44px; padding: 0 12px;
+  border: 1px solid rgba(217, 178, 95, .6); border-radius: 999px;
+  color: var(--leather-ink); font-size: 12.5px; font-weight: 600;
+  background: rgba(0, 0, 0, .18);
+}
+.theme-btn svg { width: 17px; height: 17px; }
+.theme-btn:active { transform: translateY(1px); }
+
+/* ── 레이아웃: 모바일 = 하단 책갈피 탭 / 넓은 화면 = 왼쪽 책등 색인 ── */
+.layout { display: block; min-width: 0; }
+.content { padding: 16px 16px calc(96px + env(safe-area-inset-bottom)); min-width: 0; max-width: 100%; }
+.view { min-width: 0; }
+
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px;
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, var(--leather) 0%, var(--leather-deep) 100%);
+  border-top: 1px solid #260812;
+  box-shadow: 0 -8px 20px -12px rgba(0, 0, 0, .65);
+}
+.tab-btn {
+  position: relative; min-height: 52px; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: #d9c5ae; font-size: 11px; font-weight: 600; border-radius: 10px; letter-spacing: -.01em;
+  white-space: nowrap;
+}
+@media (max-width: 370px) { .tab-btn { font-size: 10px; letter-spacing: -.03em; } .tab-ico { width: 20px; height: 20px; } }
+.tab-ico { display: inline-flex; width: 22px; height: 22px; }
+.tab-ico svg { width: 100%; height: 100%; }
+.tab-btn[aria-selected="true"] { color: var(--leather-ink); background: rgba(255, 240, 215, .1); }
+.tab-btn[aria-selected="true"]::before {
+  content: ""; position: absolute; top: -6px; left: 20%; right: 20%; height: 3px;
+  background: var(--gold-light); border-radius: 0 0 3px 3px;
+}
+.tab-btn:active { background: rgba(255, 240, 215, .14); }
+.rail-note { display: none; }
+
+@media (min-width: 900px) {
+  .layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); align-items: start; }
+  .tabbar {
+    position: sticky; top: var(--appbar-h); left: auto; right: auto; bottom: auto;
+    height: calc(100vh - var(--appbar-h)); min-height: 420px;
+    display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+    padding: 20px 14px 20px;
+    border-top: 0; border-right: 1px solid var(--leather-deep);
+    box-shadow: none; overflow-y: auto;
+  }
+  .tab-btn {
+    flex-direction: row; justify-content: flex-start; gap: 12px;
+    min-height: 52px; padding: 0 14px; font-size: 15px;
+  }
+  .tab-btn[aria-selected="true"]::before {
+    top: 22%; bottom: 22%; left: 0; right: auto; width: 3px; height: auto; border-radius: 0 3px 3px 0;
+  }
+  .tab-btn[aria-selected="true"] { background: rgba(255, 240, 215, .14); }
+  .rail-note {
+    display: block; margin-top: auto; padding: 12px 8px 0;
+    border-top: 1px dashed rgba(217, 178, 95, .35);
+    font-family: var(--mono); font-size: 10px; line-height: 1.85; color: #d5c0a8;
+  }
+  .content { padding: 26px 32px 56px; max-width: 1140px; }
+  .brand-sub { font-size: 10px; }
+  .brand-title { font-size: 21px; }
+}
+
+/* ── 공통: 머리글·괘선·도판 ──────────────────────────────── */
+.section-head { padding-bottom: 12px; margin: 2px 0 14px; border-bottom: 1px solid var(--rule-strong); }
+.view-title { font-size: 27px; font-weight: 700; line-height: 1.22; letter-spacing: -.01em; }
+.view-sub { margin-top: 6px; color: var(--ink-2); font-size: 13.5px; line-height: 1.55; }
+@media (min-width: 900px) { .view-title { font-size: 31px; } .view-sub { font-size: 14.5px; } }
+
+.foot-note { font-size: 11.5px; color: var(--ink-2); margin: 18px 2px 0; line-height: 1.6; }
+
+.empty {
+  padding: 26px 18px; text-align: center; color: var(--ink-2); font-size: 14px;
+  border: 1px dashed var(--rule-strong); border-radius: 12px; background: var(--folio);
+}
+.empty strong { display: block; font-family: var(--serif); font-size: 17px; color: var(--ink); margin-bottom: 6px; }
+
+mark.num {
+  background: var(--wine-soft); color: var(--num-ink);
+  font-family: var(--mono); font-size: .87em; font-weight: 600;
+  padding: 0 3px; border-radius: 4px; border: 0;
+}
+
+/* ── 산지 탐험: 마스터리 · 검색 · 칩 · 목록 ────────────────── */
+.mastery {
+  position: relative; background: var(--folio); border: 1px solid var(--rule-strong);
+  border-radius: 14px; padding: 14px 16px 15px; margin-bottom: 18px;
+}
+.mastery::after {
+  content: ""; position: absolute; inset: 4px; border: 1px solid var(--rule);
+  border-radius: 10px; pointer-events: none; opacity: .6;
+}
+.mastery-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 10px; }
+.mastery-title { font-size: 17px; font-weight: 700; }
+.mastery-sub { font-size: 10px; color: var(--ink-2); }
+.mastery-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 900px) { .mastery-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; } }
+.m-item { min-width: 0; }
+.m-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; margin-bottom: 6px; }
+.m-val { font-size: 12.5px; font-weight: 700; color: var(--ink); text-align: right; }
+.bar { height: 9px; border-radius: 99px; background: var(--folio-2); border: 1px solid var(--rule); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #5a1625, #963248); transition: width .35s ease; }
+html[data-theme="dark"] .bar > i { background: linear-gradient(90deg, #a8445c, #e8a1b0); }
+
+.search-box {
+  display: flex; align-items: center; gap: 8px; min-height: 48px;
+  padding: 0 4px 0 12px; background: var(--folio);
+  border: 1px solid var(--rule-strong); border-radius: 12px;
+}
+.search-box:focus-within { outline: 3px solid var(--focus); outline-offset: 1px; }
+.search-ico { flex: none; width: 20px; height: 20px; color: var(--ink-2); display: inline-flex; }
+.search-ico svg { width: 100%; height: 100%; }
+.search-box input {
+  flex: 1; min-width: 0; height: 46px; padding: 0; border: 0; outline: none;
+  background: transparent; color: var(--ink); font: inherit; font-size: 15px;
+}
+.search-box input::placeholder { color: var(--ink-2); opacity: .9; }
+.search-box input::-webkit-search-cancel-button, .search-box input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+.search-clear { flex: none; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1; color: var(--ink-2); border-radius: 10px; }
+
+.chips {
+  display: flex; gap: 8px; min-width: 0; padding: 4px 2px 6px; margin: 10px -2px 2px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+@media (min-width: 900px) { .chips { flex-wrap: wrap; overflow-x: visible; } }
+.chip {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  min-height: 44px; padding: 0 13px; border: 1px solid var(--rule-strong); border-radius: 999px;
+  background: var(--folio); color: var(--ink); font-size: 13.5px; font-weight: 600;
+}
+.chip .chip-n { font-family: var(--mono); font-size: 10.5px; font-weight: 500; color: var(--ink-2); }
+.chip[aria-pressed="true"] { background: var(--leather); border-color: var(--leather-deep); color: var(--leather-ink); }
+.chip[aria-pressed="true"] .chip-n { color: #e7d3b8; }
+.chip:active { transform: translateY(1px); }
+
+.result-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 6px 2px 10px; font-size: 12.5px; color: var(--ink-2); }
+.result-line .fuzzy-tag { font-family: var(--mono); font-size: 10px; padding: 1px 6px; border: 1px solid var(--rule-strong); border-radius: 5px; color: var(--gold-ink); }
+
+.region-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 900px) { .region-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+.region-card {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; align-items: start;
+  width: 100%; min-height: 86px; padding: 14px 13px 13px; text-align: left;
+  background: var(--folio); border: 1px solid var(--rule); border-radius: 12px; color: var(--ink);
+}
+.region-card:hover { border-color: var(--rule-strong); }
+.region-card:active { transform: translateY(1px); }
+.rc-flag { font-size: 22px; line-height: 1.25; }
+.rc-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rc-name { font-family: var(--serif); font-size: 18px; font-weight: 700; line-height: 1.32; letter-spacing: -.005em; }
+.rc-en { font-size: 11.5px; color: var(--ink-2); line-height: 1.4; }
+.rc-meta { font-size: 10px; color: var(--ink-2); margin-top: 4px; letter-spacing: .01em; }
+.rc-snippet { margin-top: 6px; padding: 5px 8px; background: var(--folio-2); border-radius: 6px; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+.rc-snippet b { color: var(--wine); font-weight: 700; }
+.rc-side { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.rc-no { font-size: 10px; color: var(--ink-2); letter-spacing: .02em; white-space: nowrap; }
+.rc-seal { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ok); color: var(--paper); font-size: 12px; font-weight: 700; }
+.rc-go { font-size: 18px; line-height: 1; color: var(--wine); }
+
+/* ── 상세 드릴다운 (전체 화면 시트) ────────────────────────── */
+.detail { position: fixed; inset: 0; z-index: 60; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: var(--paper); }
+.detail-inner { max-width: 940px; margin: 0 auto; padding: 0 16px; min-width: 0; }
+.detail-bar {
+  position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 10px;
+  padding: calc(8px + env(safe-area-inset-top)) 0 8px; background: var(--paper); border-bottom: 1px solid var(--rule);
+}
+.detail-bar-title { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; font-family: var(--serif); font-weight: 700; font-size: 16.5px; }
+#detail-bar-flag { font-size: 18px; flex: none; }
+#detail-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.iconbtn {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; border: 1px solid var(--rule-strong); border-radius: 10px;
+  background: var(--folio); color: var(--ink); font-size: 18px; line-height: 1;
+}
+.iconbtn:active { transform: translateY(1px); }
+
+.d-hero {
+  position: relative; margin-top: 12px; padding: 17px 16px 15px; border-radius: 14px; overflow: hidden;
+  background:
+    radial-gradient(520px 150px at 90% -30%, rgba(255, 224, 178, .16), transparent 70%),
+    linear-gradient(160deg, var(--leather-top) 0%, var(--leather) 62%, var(--leather-deep) 100%);
+  color: var(--leather-ink);
+}
+.d-hero::after { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(217, 178, 95, .35); border-radius: 10px; pointer-events: none; }
+.d-hero-kicker { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+.d-hero .d-tag { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 10.5px; font-weight: 600; padding: 3px 8px; border: 1px solid rgba(240, 224, 200, .45); border-radius: 999px; color: #f3e6cf; background: rgba(0, 0, 0, .18); }
+.d-hero h1 { font-size: 25px; line-height: 1.3; font-weight: 700; letter-spacing: -.005em; }
+.d-hero-en { margin-top: 5px; font-size: 12.5px; color: #e2d0b9; line-height: 1.45; }
+@media (min-width: 900px) { .d-hero h1 { font-size: 30px; } .d-hero { padding: 22px 22px 19px; } }
+
+.rel-row { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding: 9px 12px 10px; border: 1px dashed var(--rule-strong); border-radius: 10px; background: var(--folio); }
+.rel-label { font-family: var(--mono); font-size: 9.5px; letter-spacing: .07em; color: var(--wine); }
+.rel-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.rel-link { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.rel-link:active { transform: translateY(1px); }
+
+.d-sec { margin-top: 22px; }
+.d-sec-head { display: flex; align-items: baseline; gap: 10px; padding-bottom: 6px; margin-bottom: 10px; border-bottom: 1px solid var(--rule-strong); }
+.plate-no { font-size: 10.5px; color: var(--wine); letter-spacing: .08em; flex: none; }
+.d-sec-title { font-family: var(--serif); font-size: 19px; font-weight: 700; line-height: 1.3; }
+.d-sec-body { min-width: 0; font-size: 14.5px; line-height: 1.68; }
+.d-sec-body > p { margin-bottom: 9px; }
+.d-note { font-family: var(--mono); font-size: 10.5px; color: var(--ink-2); margin: 0 0 8px; line-height: 1.55; }
+.sub-h { font-family: var(--serif); font-size: 15px; font-weight: 700; padding-bottom: 4px; margin: 4px 0 8px; border-bottom: 1px dashed var(--rule); }
+.lead { font-weight: 600; }
+ul.bullets { list-style: disc; padding-left: 19px; margin: 6px 0 10px; }
+ul.bullets li { margin: 4px 0; padding-left: 1px; }
+ul.bullets li::marker { color: var(--wine); }
+.two-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 760px) { .two-col { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; } }
+.col { min-width: 0; }
+
+.grapes { display: flex; flex-direction: column; }
+.grape { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--rule); }
+.grape:last-child { border-bottom: 0; }
+.grape-name { font-weight: 700; font-size: 14.5px; line-height: 1.45; }
+.grape-role { font-size: 10.5px; color: var(--ink-2); text-align: right; align-self: baseline; padding-top: 3px; }
+.grape-notes { grid-column: 1 / -1; margin-top: 3px; font-size: 13.3px; line-height: 1.62; color: var(--ink-2); }
+
+.pyr { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.pyr-item { margin-inline: calc(var(--tier, 0) * 5px); padding: 10px 12px; background: var(--folio); border: 1px solid var(--rule); border-radius: 8px; min-width: 0; }
+@media (min-width: 900px) { .pyr-item { margin-inline: calc(var(--tier, 0) * 9px); } }
+.pyr-head { display: flex; align-items: baseline; gap: 8px; }
+.pyr-rank { font-size: 10px; color: var(--wine); flex: none; }
+.pyr-level { font-weight: 700; font-size: 14.5px; line-height: 1.42; }
+.pyr-count { font-size: 11.5px; color: var(--ink-2); margin-top: 3px; line-height: 1.5; }
+.pyr-share { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+.pyr-notes { font-size: 13.3px; margin-top: 6px; color: var(--ink-2); line-height: 1.62; }
+
+.xgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+@media (min-width: 900px) { .xgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.xcard { min-width: 0; padding: 10px 12px; background: var(--folio); border: 1px solid var(--rule); border-radius: 10px; }
+.xcard-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.xcard-name { font-weight: 700; font-size: 15px; line-height: 1.38; }
+.xcard-ko { font-size: 11.5px; color: var(--ink-2); font-weight: 600; }
+.xcard-sub { font-size: 11.5px; color: var(--ink-2); margin-top: 1px; line-height: 1.5; }
+.xcard-rule { font-size: 13.2px; line-height: 1.62; margin-top: 5px; }
+
+.lr { padding: 11px 0 9px; border-bottom: 1px solid var(--rule); }
+.lr:last-child { border-bottom: 0; }
+.lr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 4px; }
+.lr-topic { font-size: 15px; font-weight: 700; line-height: 1.45; }
+.lr-numbers { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--num-ink); background: var(--wine-soft); border-radius: 5px; padding: 2px 6px; line-height: 1.5; }
+.lr-detail { font-size: 14px; line-height: 1.7; margin: 0; }
+.lr-src { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-top: 2px; }
+.lr-src-label { font-size: 9.5px; letter-spacing: .06em; color: var(--ink-2); }
+a.src-link {
+  display: inline-flex; align-items: center; min-height: 44px; max-width: 100%;
+  color: var(--wine); font-size: 12.5px; line-height: 1.35; text-decoration: underline;
+  text-underline-offset: 3px; text-decoration-thickness: 1px; text-align: left;
+}
+
+.acc { margin-bottom: 8px; background: var(--folio); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.acc summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 9px 12px; cursor: pointer; list-style: none; user-select: none; }
+.acc summary::-webkit-details-marker { display: none; }
+.acc-arrow { flex: none; margin-left: auto; font-size: 12px; color: var(--ink-2); transition: transform .15s ease; }
+details[open] > summary .acc-arrow { transform: rotate(90deg); }
+.acc-no { flex: none; font-size: 10px; color: var(--wine); }
+.acc-name { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.acc-ko { font-weight: 700; font-size: 14.5px; line-height: 1.42; }
+.acc-en { font-size: 11.5px; color: var(--ink-2); line-height: 1.4; }
+.acc-body { padding: 4px 12px 12px; border-top: 1px solid var(--rule); font-size: 13.3px; line-height: 1.65; }
+.acc-body > p { margin-top: 6px; }
+.kv { margin-top: 10px; }
+.kv-k { font-family: var(--mono); font-size: 9.5px; letter-spacing: .05em; color: var(--wine); margin-bottom: 3px; }
+.kv-v { font-size: 13.3px; line-height: 1.65; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag { font-size: 12px; line-height: 1.45; padding: 4px 8px; border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--paper); max-width: 100%; }
+.kv .bullets { margin: 2px 0 0; }
+
+ol.tips { padding-left: 20px; margin-top: 2px; }
+ol.tips li { margin: 5px 0; }
+ol.tips li::marker { color: var(--wine); font-family: var(--mono); font-size: .85em; }
+
+.dl-ex { margin-bottom: 12px; background: var(--folio); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+.dl-plate {
+  margin: 10px; padding: 16px 12px; text-align: center; background: var(--paper); border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--rule-strong), inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--rule);
+}
+.dl-kicker { font-family: var(--mono); font-size: 9px; letter-spacing: .24em; color: var(--wine); margin-bottom: 6px; }
+.dl-label { font-family: var(--serif); font-size: 16.5px; font-weight: 600; line-height: 1.5; }
+.dl-body { padding: 4px 13px 12px; }
+.dl-decode { font-size: 13.6px; line-height: 1.68; }
+.dl-actions { display: flex; justify-content: flex-end; margin-top: 4px; }
+
+.src-item { padding: 7px 0; border-bottom: 1px dashed var(--rule); }
+.src-item:last-child { border-bottom: 0; }
+.src-used { font-size: 11.5px; color: var(--ink-2); line-height: 1.5; }
+
+.donebar {
+  position: sticky; bottom: 0; z-index: 5; margin: 24px -16px 0;
+  padding: 11px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--folio); border-top: 1px solid var(--rule-strong);
+  box-shadow: 0 -8px 18px -14px rgba(0, 0, 0, .5);
+}
+
+/* ── 버튼 ──────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 16px; border: 1px solid var(--rule-strong); border-radius: 10px;
+  background: var(--folio); color: var(--ink); font-size: 14.5px; font-weight: 700; line-height: 1.3; text-align: center;
+}
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--leather); border-color: var(--leather-deep); color: var(--leather-ink); }
+html[data-theme="dark"] .btn.primary { background: #5a1625; border-color: #7c2a3c; }
+.btn.ghost { background: transparent; }
+.btn.block { display: flex; width: 100%; }
+.btn.small { min-height: 44px; padding: 0 12px; font-size: 13px; }
+.btn[disabled] { opacity: .55; pointer-events: none; }
+.btn.toggle[aria-pressed="true"] { background: var(--ok-bg); border-color: var(--ok); color: var(--ok-ink); }
+.btn.primary.is-done { background: var(--ok-bg); border-color: var(--ok); color: var(--ok-ink); }
+
+/* ── 라벨 해독 (플래시카드) ──────────────────────────────── */
+.label-stats { font-size: 12px; color: var(--ink-2); margin: 0 2px 2px; }
+.label-stats strong { font-size: 15px; color: var(--ink); }
+.filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+select.ctl {
+  flex: 1 1 160px; min-width: 0; max-width: 100%; min-height: 44px; padding: 0 10px;
+  border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--folio); color: var(--ink);
+  font: inherit; font-size: 13.5px;
+}
+.tbtn {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 13px;
+  border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--folio); color: var(--ink);
+  font-size: 13px; font-weight: 600;
+}
+.tbtn[aria-pressed="true"] { background: var(--leather); border-color: var(--leather-deep); color: var(--leather-ink); }
+.tbtn:active { transform: translateY(1px); }
+
+.fc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 14px 2px 8px; }
+.fc-count { font-size: 12px; color: var(--ink-2); flex: none; }
+.fc-deck { font-size: 11.5px; color: var(--ink-2); text-align: right; min-width: 0; }
+.flashcard { position: relative; min-width: 0; }
+.fc-front {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  width: 100%; min-height: 310px; padding: 30px 22px; text-align: center; border-radius: 14px;
+  background: var(--folio); border: 1px solid var(--rule-strong); box-shadow: var(--shadow-soft);
+}
+.fc-front::before { content: ""; position: absolute; inset: 8px; border: 1px solid var(--rule); border-radius: 9px; pointer-events: none; }
+.fc-front:active { transform: translateY(1px); }
+.fc-kicker { font-family: var(--mono); font-size: 9.5px; letter-spacing: .22em; color: var(--wine); }
+.fc-label { font-family: var(--serif); font-size: 21px; font-weight: 600; line-height: 1.52; letter-spacing: .004em; }
+.fc-hint { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
+.fc-tap { font-size: 12px; font-weight: 600; color: var(--wine); }
+.fc-back {
+  display: flex; flex-direction: column; gap: 8px; min-height: 310px; padding: 18px 16px 14px;
+  border-radius: 14px; background: var(--folio); border: 1px solid var(--rule-strong); box-shadow: var(--shadow-soft);
+}
+.fc-back:focus { outline: none; }
+.fc-decode { font-size: 15px; line-height: 1.72; }
+.fc-kp-title { font-size: 14.5px; font-weight: 700; margin-top: 4px; }
+.fc-kp .bullets { margin: 4px 0 4px; }
+.fc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 10px; }
+.fc-actions .btn { flex: 1 1 130px; }
+.fc-nav { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+
+/* ── 실전 퀴즈 ─────────────────────────────────────────── */
+.qstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 2px 0 16px; }
+.qstat { min-width: 0; padding: 9px 6px 8px; text-align: center; background: var(--folio); border: 1px solid var(--rule); border-radius: 10px; }
+.qstat b { display: block; font-size: 17px; line-height: 1.3; font-weight: 700; color: var(--ink); }
+.qstat span { font-size: 10.5px; color: var(--ink-2); }
+.qmode { margin-bottom: 10px; padding: 14px 14px 15px; background: var(--folio); border: 1px solid var(--rule); border-radius: 12px; }
+.qmode-head { display: flex; align-items: baseline; gap: 8px; }
+.qmode-no { flex: none; font-size: 10.5px; color: var(--wine); letter-spacing: .06em; }
+.qmode-title { font-size: 18px; font-weight: 700; line-height: 1.32; }
+.qmode-desc { margin: 5px 0 10px; font-size: 13px; line-height: 1.56; color: var(--ink-2); }
+.qmode .chips { margin-top: 4px; }
+.qmode .filter-row { margin: 4px 0 10px; }
+
+.quiz-top { display: flex; align-items: center; gap: 10px; margin: 2px 0 9px; }
+.quiz-title { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quiz-counter { flex: none; font-size: 12px; color: var(--ink-2); }
+.quiz-bar { height: 7px; margin-bottom: 2px; }
+.qcard { margin-top: 12px; padding: 16px 14px 16px; min-width: 0; background: var(--folio); border: 1px solid var(--rule); border-radius: 14px; }
+.q-tag { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; margin-bottom: 8px; font-size: 12px; color: var(--ink-2); }
+.q-type { font-family: var(--mono); font-size: 9.5px; padding: 1px 5px; border: 1px solid var(--rule-strong); border-radius: 5px; }
+.q-id { font-family: var(--mono); font-size: 9.5px; color: var(--ink-2); margin-left: auto; }
+.q-text { font-size: 18.5px; font-weight: 700; line-height: 1.5; letter-spacing: -.004em; margin-bottom: 13px; }
+.q-opts { display: flex; flex-direction: column; gap: 8px; }
+.opt {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: 52px; padding: 11px 12px; text-align: left;
+  border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--paper); color: var(--ink);
+  font-size: 14.5px; line-height: 1.5;
+}
+.opt:active { transform: translateY(1px); }
+.opt:disabled { cursor: default; }
+.opt-key {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-top: 1px;
+  font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--ink-2);
+  border: 1px solid var(--rule-strong); border-radius: 50%;
+}
+.opt-text { flex: 1; min-width: 0; }
+.opt-mark { flex: none; margin-left: auto; font-size: 15px; font-weight: 700; line-height: 1.4; }
+.opt.is-correct { border-color: var(--ok); background: var(--ok-bg); color: var(--ok-ink); }
+.opt.is-correct .opt-key { border-color: var(--ok); background: var(--ok); color: var(--paper); }
+.opt.is-wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad-ink); }
+.opt.is-wrong .opt-key { border-color: var(--bad); background: var(--bad); color: var(--paper); }
+.opt.is-dim { opacity: .58; }
+.q-explain { margin-top: 12px; padding: 12px 12px 13px; background: var(--paper); border: 1px dashed var(--rule-strong); border-radius: 10px; }
+.q-explain:focus { outline: none; }
+.q-verdict { font-size: 14px; font-weight: 700; line-height: 1.45; margin-bottom: 4px; }
+.q-verdict.is-ok { color: var(--ok-ink); }
+.q-verdict.is-bad { color: var(--bad-ink); }
+.q-exp { font-size: 13.6px; line-height: 1.68; margin-bottom: 10px; }
+.q-hint { margin-top: 10px; font-size: 12px; color: var(--ink-2); }
+.q-inline-actions { display: flex; justify-content: flex-end; margin-top: 2px; }
+.qcard-inline { margin-top: 0; margin-bottom: 12px; padding: 13px 12px; }
+.qcard-inline .q-text { font-size: 16.5px; margin-bottom: 10px; }
+.q-prev { font-size: 10.5px; color: var(--ink-2); margin-bottom: 5px; }
+
+.res-hero { margin-top: 12px; padding: 18px 14px 15px; text-align: center; background: var(--folio); border: 1px solid var(--rule); border-radius: 14px; }
+.res-score { font-size: 40px; font-weight: 700; line-height: 1.12; }
+.res-pct { font-size: 12.5px; color: var(--ink-2); margin-top: 3px; }
+.res-msg { font-size: 13.5px; color: var(--ink-2); margin-top: 7px; line-height: 1.55; }
+.res-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+@media (min-width: 640px) { .res-actions { flex-direction: row; flex-wrap: wrap; } .res-actions .btn { flex: 1 1 auto; } }
+.res-sub { font-size: 16px; font-weight: 700; margin: 18px 0 2px; }
+.res-item { margin-top: 8px; background: var(--folio); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.res-item summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 12px; cursor: pointer; list-style: none; }
+.res-item summary::-webkit-details-marker { display: none; }
+.res-sum-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.res-reg { font-family: var(--mono); font-size: 9.5px; color: var(--wine); }
+.res-qtext { font-size: 13.2px; font-weight: 600; line-height: 1.5; }
+.res-body { padding: 2px 12px 12px; border-top: 1px solid var(--rule); font-size: 13.3px; line-height: 1.65; }
+.res-body p { margin-top: 6px; }
+
+/* ── 핵심 비교표 ───────────────────────────────────────── */
+.plate { min-width: 0; margin-top: 16px; padding: 14px 14px 13px; background: var(--folio); border: 1px solid var(--rule); border-radius: 14px; }
+.plate-kicker { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--wine); }
+.plate-title { font-size: 20px; font-weight: 700; line-height: 1.32; margin-top: 3px; }
+.plate-desc { font-size: 13px; color: var(--ink-2); margin: 5px 0 10px; line-height: 1.55; }
+.mtable-block + .mtable-block { margin-top: 16px; }
+.mtable-title { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+.scroll-hint { display: none; font-family: var(--mono); font-size: 10px; color: var(--ink-2); margin-bottom: 4px; }
+@media (max-width: 899px) { .scroll-hint { display: block; } }
+.table-wrap {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  background: var(--paper); border: 1px solid var(--rule-strong); border-radius: 10px;
+}
+.table-wrap:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+table.mtable { width: 100%; border-collapse: collapse; font-size: 12.8px; line-height: 1.55; }
+.mtable th, .mtable td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); white-space: pre-line; }
+.mtable thead th { background: var(--folio-2); font-size: 11.5px; font-weight: 700; color: var(--ink); border-bottom: 1px solid var(--rule-strong); white-space: normal; }
+.mtable tbody th { font-weight: 700; background: var(--paper); }
+.mtable tbody tr:last-child th, .mtable tbody tr:last-child td { border-bottom: 0; }
+.mtable td.numc { font-family: var(--mono); }
+.mtable-foot { font-size: 11.5px; color: var(--ink-2); margin-top: 6px; line-height: 1.58; }
+.mtable-block .mtable-foot + .mtable-foot { margin-top: 3px; }
+
+/* ══ v2: 인터랙티브 산지 지도 ═══════════════════════════════ */
+.map-shell { border: 1px solid var(--rule-strong); border-radius: 12px; background: var(--folio); padding: 10px; }
+@media (min-width: 900px) { .map-shell { max-width: 580px; } }
+.map-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; margin-bottom: 8px; }
+.map-toolbar-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.map-kicker { font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; color: var(--wine); }
+.map-hint { font-size: 11px; color: var(--ink-2); line-height: 1.4; }
+.map-zoom { display: flex; align-items: center; gap: 5px; flex: none; }
+.map-zbtn {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 8px;
+  border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--paper); color: var(--ink);
+  font-size: 19px; font-weight: 700; line-height: 1;
+}
+.map-zbtn.reset { font-size: 12px; padding: 0 10px; }
+.map-zbtn:active { transform: translateY(1px); }
+.map-zbtn[disabled] { opacity: .38; }
+.map-zval { min-width: 40px; text-align: center; font-size: 11px; color: var(--ink-2); }
+.map-stage { position: relative; border: 1px solid var(--rule-strong); border-radius: 10px; overflow: hidden; background: var(--map-paper); touch-action: pan-y; }
+.map-stage.is-zoomed { touch-action: none; }
+.map-stage.is-dragging svg { cursor: grabbing; }
+.map-svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: grab; }
+.map-svg text { font-family: var(--sans); }
+.geo-layer, .geo-label-layer, .map-chrome { pointer-events: none; }
+.map-bg { fill: var(--map-paper); }
+.map-frame-outer { fill: none; stroke: var(--map-rule); stroke-width: 1; }
+.geo-water { fill: var(--map-water); stroke: var(--map-water-stroke); stroke-width: 1; }
+.geo-island { fill: var(--map-land); stroke: var(--map-land-stroke); stroke-width: 1.1; }
+.geo-area { fill: var(--map-land); stroke: var(--map-land-stroke); stroke-width: .9; }
+.geo-inset-bg { fill: var(--map-inset); }
+.geo-inset-frame { fill: none; stroke: var(--map-inset-stroke); stroke-width: 1; stroke-dasharray: 3 2; }
+.geo-river { fill: none; stroke: var(--map-river); stroke-width: 1.8; stroke-linecap: round; opacity: .92; }
+.geo-ridge { fill: none; stroke: var(--map-ridge); stroke-width: 1.4; stroke-dasharray: 5 3; stroke-linecap: round; opacity: .92; }
+.geo-border { fill: none; stroke: var(--map-ridge); stroke-width: 1.1; stroke-dasharray: 3 3; }
+.geo-coast { fill: none; stroke: var(--map-water-stroke); stroke-width: 1.3; }
+.geo-label { font-style: italic; fill: var(--map-geo-label); }
+.geo-inset-title { font-style: normal; font-weight: 700; fill: var(--ink-2); }
+.map-svg-title { font-family: var(--serif); font-weight: 700; fill: var(--ink); }
+.map-compass circle { fill: var(--map-inset); stroke: var(--map-inset-stroke); stroke-width: 1; }
+.map-compass path { fill: var(--wine); }
+.map-compass text { fill: var(--wine); font-weight: 700; font-family: var(--mono); }
+.plot { cursor: pointer; outline: none; }
+.plot-shape { fill: var(--tier-color); fill-opacity: .24; stroke: var(--tier-color); stroke-width: 1.1; transition: fill-opacity .15s ease, stroke-width .15s ease; }
+.plot-pin-dot { fill: var(--tier-color); fill-opacity: .9; stroke: var(--map-paper); stroke-width: 1; }
+.plot-pin-ring { fill: none; stroke: var(--tier-color); stroke-width: 1.6; opacity: 0; pointer-events: none; }
+.plot-hit { fill: transparent; stroke: transparent; stroke-width: 12; pointer-events: all; }
+.plot-leader { stroke: var(--map-ridge); stroke-width: .6; fill: none; opacity: .85; pointer-events: none; }
+.plot-label { fill: var(--map-label); paint-order: stroke; stroke: var(--map-paper); stroke-width: 2.4; stroke-linejoin: round; pointer-events: auto; cursor: pointer; }
+.plot-label-g .plot-label { pointer-events: auto; }
+.plot.is-active .plot-shape { fill-opacity: .52; stroke-width: 2.4; }
+.plot.is-active .plot-pin-dot { stroke: var(--wine); stroke-width: 2; }
+.plot.is-active .plot-pin-ring { opacity: .9; animation: mapPulse 1.3s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.plot-label-g.is-active .plot-label { font-weight: 800; fill: var(--wine); stroke-width: 3; }
+.plot-label-g.is-active .plot-leader { stroke: var(--wine); stroke-width: 1; opacity: 1; }
+@keyframes mapPulse {
+  0% { transform: scale(1); opacity: .95; }
+  70% { transform: scale(2.1); opacity: 0; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+.map-pop { margin-top: 10px; padding: 11px 12px 12px; border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--paper); min-height: 58px; }
+.map-pop-empty { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+.map-pop-head { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; }
+.map-pop-name { font-family: var(--serif); font-size: 18px; font-weight: 700; line-height: 1.32; }
+.map-pop-en { font-size: 11.5px; color: var(--ink-2); }
+.map-pop-badge { flex: none; font-family: var(--mono); font-size: 10px; font-weight: 600; padding: 1px 7px; border: 1px solid var(--tier-color); color: var(--tier-color); border-radius: 999px; background: var(--folio); }
+.map-pop-note { margin-top: 5px; font-size: 13.3px; line-height: 1.62; }
+.map-pop-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.map-pop-link {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; text-align: left;
+  border: 1px solid var(--leather-deep); border-radius: 9px; background: var(--leather); color: var(--leather-ink);
+  font-size: 12.8px; font-weight: 700; line-height: 1.35;
+}
+html[data-theme="dark"] .map-pop-link { background: #5a1625; border-color: #7c2a3c; }
+.map-pop-link:active { transform: translateY(1px); }
+.map-pop-chip {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; border: 1px solid var(--rule-strong);
+  border-radius: 999px; background: var(--folio); color: var(--ink); font-size: 12.5px; font-weight: 600;
+}
+.map-pop-chip::before { content: ""; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--tier-color); }
+.map-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; }
+.map-leg { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--ink-2); white-space: nowrap; }
+.map-leg i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; }
+.map-caption { margin-top: 7px; font-size: 11px; color: var(--ink-2); line-height: 1.55; }
+.acc-map-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+
+details.acc { scroll-margin-top: 64px; }
+
+/* ══ v2: 등급별 와이너리·밭 전체 명단 ══════════════════════ */
+.cls-region-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 900px) { .cls-region-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+.cls-region-head { margin: 16px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--rule-strong); }
+.cls-region-head:first-child { margin-top: 2px; }
+.cls-region-head h2 { font-family: var(--serif); font-size: 20px; font-weight: 700; line-height: 1.3; }
+.cls-region-head p { margin-top: 4px; font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+.cls-fam { margin-bottom: 8px; }
+.cls-fam-sum { align-items: flex-start; }
+.cls-fam-name { font-family: var(--serif); font-size: 15px; font-weight: 700; line-height: 1.42; }
+.cls-fam-meta { font-family: var(--mono); font-size: 10.5px; color: var(--ink-2); line-height: 1.5; }
+.cls-fam.is-ref { border-style: dashed; }
+.cls-ref-warn { margin: 2px 0 8px; padding: 7px 9px; border-radius: 8px; background: var(--wine-soft); color: var(--num-ink); font-size: 12px; font-weight: 600; line-height: 1.5; }
+.cls-tier { padding: 9px 0 4px; border-top: 1px dashed var(--rule); }
+.cls-tier:first-child { border-top: 0; padding-top: 0; }
+.cls-tier-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 7px; }
+.cls-tier-name { font-family: var(--serif); font-size: 14.5px; font-weight: 700; line-height: 1.42; }
+.cls-badge { display: inline-flex; align-items: center; font-family: var(--mono); font-size: 10px; font-weight: 600; padding: 1px 6px; border: 1px solid var(--rule-strong); border-radius: 999px; color: var(--ink-2); white-space: nowrap; }
+.cls-badge-count { color: var(--num-ink); background: var(--wine-soft); border-color: transparent; }
+.cls-badge-ref { color: var(--bad-ink); border-color: var(--bad); background: var(--bad-bg); }
+.cls-tier-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 3px; font-size: 11px; color: var(--ink-2); line-height: 1.5; }
+.cls-src { display: inline-flex; align-items: center; min-height: 32px; font-size: 11.5px; color: var(--wine); text-decoration: underline; text-underline-offset: 2px; }
+.cls-tier-note { margin-top: 4px; font-size: 12px; color: var(--ink-2); line-height: 1.55; }
+.cls-items { list-style: none; margin: 6px 0 2px; padding: 0; display: flex; flex-direction: column; }
+.cls-item { padding: 8px 0 7px; border-top: 1px solid var(--rule); min-width: 0; }
+.cls-item:first-child { border-top: 0; }
+.cls-item-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.cls-item-name { font-weight: 700; font-size: 14px; line-height: 1.42; }
+.cls-item-village { font-size: 11.5px; color: var(--ink-2); }
+.cls-item-village::before { content: "· "; }
+.cls-item-sub { font-family: var(--mono); font-size: 10px; color: var(--ink-2); margin-top: 1px; line-height: 1.5; }
+.cls-item-ctx { font-family: var(--mono); font-size: 9.5px; color: var(--wine); letter-spacing: .01em; margin-bottom: 1px; }
+.cls-item-note { margin-top: 2px; font-size: 12.3px; color: var(--ink-2); line-height: 1.55; }
+.cls-item-prod { margin-top: 2px; font-size: 11.5px; color: var(--ink-2); line-height: 1.5; }
+.cls-item-prod-k { font-size: 9.5px; color: var(--wine); margin-right: 4px; }
+.cls-search-list { list-style: none; margin: 0; padding: 0; }
+.cls-search-list > .cls-item { padding: 10px 12px; margin-bottom: 8px; border: 1px solid var(--rule); border-radius: 10px; background: var(--folio); }
+.cls-more-row { margin-top: 10px; }
+.cls-more-btn { width: 100%; }
+.d-cls-note { font-size: 13.3px; color: var(--ink-2); line-height: 1.62; margin-bottom: 8px; }
+
+/* ══ v2: 실제 사진 라벨 퀴즈 ═══════════════════════════════ */
+.pq-plate { position: relative; display: block; width: 100%; padding: 8px; border: 1px solid var(--rule-strong); border-radius: 12px; background: var(--paper); cursor: zoom-in; }
+.pq-plate::after { content: ""; position: absolute; inset: 4px; border: 1px solid var(--rule); border-radius: 8px; pointer-events: none; opacity: .7; }
+.pq-plate:active { transform: translateY(1px); }
+.pq-img { display: block; width: 100%; height: auto; max-height: 58vh; object-fit: contain; border-radius: 6px; background: var(--folio-2); }
+.pq-zoom-hint { position: absolute; right: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: rgba(36, 27, 25, .72); color: #f6eedd; font-family: var(--mono); font-size: 9.5px; letter-spacing: .02em; pointer-events: none; }
+.pq-credit { margin: 6px 2px 12px; font-size: 10.5px; line-height: 1.5; color: var(--ink-2); overflow-wrap: anywhere; }
+.pq-credit a { color: var(--wine); text-decoration: underline; text-underline-offset: 2px; }
+.pq-q { font-size: 18px; font-weight: 700; line-height: 1.5; letter-spacing: -.004em; margin: 2px 0 12px; }
+.pq-exp-title { font-size: 12px; font-weight: 800; color: var(--wine); letter-spacing: .01em; margin-bottom: 4px; }
+.pq-case { font-family: var(--mono); font-size: 9.5px; padding: 1px 5px; border: 1px solid var(--rule-strong); border-radius: 5px; }
+.pq-modal { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(16, 9, 8, .9); }
+.pq-modal-inner { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%; max-height: 100%; }
+.pq-modal-img { display: block; max-width: min(94vw, 780px); max-height: 76vh; width: auto; height: auto; border-radius: 8px; background: var(--paper); box-shadow: 0 24px 60px rgba(0, 0, 0, .65); }
+.pq-modal-cap { max-width: min(94vw, 780px); text-align: center; color: #f3e6cf; font-size: 11.5px; line-height: 1.55; word-break: keep-all; }
+.pq-modal-cap a { color: #e8c47a; text-decoration: underline; }
+.pq-modal-close { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 12px; z-index: 2; background: rgba(246, 238, 221, .12); color: #f6eedd; border-color: rgba(246, 238, 221, .45); }
+.pq-thumb { flex: none; width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid var(--rule); background: var(--folio-2); }
+.pq-start-row { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+@media (min-width: 640px) { .pq-start-row { flex-direction: row; flex-wrap: wrap; } .pq-start-row .btn { flex: 1 1 auto; } }
+.pq-modal-cap .pq-credit { margin: 2px 0 0; color: #d9c9b6; text-align: center; }
+.pq-res-item summary { gap: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="appbar">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="20" cy="20" r="15.5"/>
+        <path d="M4.8 15h30.4M4.8 25h30.4M20 4.5c4 4.3 6.1 9.3 6.1 15.5S24 31.2 20 35.5c-4-4.3-6.1-9.3-6.1-15.5S16 8.8 20 4.5z"/>
+        <path d="M20 15.6l1.7 3.5 3.8.6-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.6z" fill="currentColor" stroke="none"/>
+      </svg>
+    </span>
+    <div class="brand-text">
+      <div class="brand-title">와인 아틀라스</div>
+      <div class="brand-sub">SOMMELIER'S POCKET ATLAS · 45 ENTRIES · 49 PHOTOS</div>
+    </div>
+    <button class="theme-btn" id="theme-toggle" type="button" aria-label="테마 전환" aria-pressed="false"></button>
+  </header>
+
+  <div class="layout">
+    <nav class="tabbar" id="tabbar" role="tablist" aria-label="학습 모드" aria-orientation="horizontal">
+      <button class="tab-btn" type="button" role="tab" id="tab-atlas" data-tab="atlas" aria-controls="view-atlas" aria-selected="true" tabindex="0">
+        <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.4 9.2h17.2M3.4 14.8h17.2M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span>
+        <span class="tab-label">산지 탐험</span>
+      </button>
+      <button class="tab-btn" type="button" role="tab" id="tab-labels" data-tab="labels" aria-controls="view-labels" aria-selected="false" tabindex="-1">
+        <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.3 13.4l-6.9 6.9a2 2 0 0 1-2.8 0L4.5 14.2V4.5h9.7l6.1 6.1a2 2 0 0 1 0 2.8z"/><circle cx="8.8" cy="8.8" r="1.3"/></svg></span>
+        <span class="tab-label">라벨 해독</span>
+      </button>
+      <button class="tab-btn" type="button" role="tab" id="tab-photo" data-tab="photo" aria-controls="view-photo" aria-selected="false" tabindex="-1">
+        <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.2h3l1.6-2.4h6.8L17 8.2h3a1.6 1.6 0 0 1 1.6 1.6v8a1.6 1.6 0 0 1-1.6 1.6H4a1.6 1.6 0 0 1-1.6-1.6v-8A1.6 1.6 0 0 1 4 8.2z"/><circle cx="12" cy="13.4" r="3.3"/></svg></span>
+        <span class="tab-label">사진 퀴즈</span>
+      </button>
+      <button class="tab-btn" type="button" role="tab" id="tab-quiz" data-tab="quiz" aria-controls="view-quiz" aria-selected="false" tabindex="-1">
+        <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="3.6" width="15.6" height="16.8" rx="2.4"/><path d="M8 8.2h8M8 11.6h5"/><path d="M14.9 14.2a1.7 1.7 0 1 1 2.6 1.4c-.6.4-1 .8-1 1.5"/><circle cx="16.6" cy="18.6" r=".5" fill="currentColor"/></svg></span>
+        <span class="tab-label">실전 퀴즈</span>
+      </button>
+      <button class="tab-btn" type="button" role="tab" id="tab-classes" data-tab="classes" aria-controls="view-classes" aria-selected="false" tabindex="-1">
+        <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l2.5 1.7 3-.2.9 2.9 2.4 1.8-1 2.9 1 2.9-2.4 1.8-.9 2.9-3-.2L12 21.6l-2.5-1.7-3 .2-.9-2.9-2.4-1.8 1-2.9-1-2.9 2.4-1.8.9-2.9 3 .2z"/><path d="M9 12.4l2 2 4-4.2"/></svg></span>
+        <span class="tab-label">등급 명단</span>
+      </button>
+      <button class="tab-btn" type="button" role="tab" id="tab-matrix" data-tab="matrix" aria-controls="view-matrix" aria-selected="false" tabindex="-1">
+        <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15M15 4.5v15"/></svg></span>
+        <span class="tab-label">비교표</span>
+      </button>
+      <div class="rail-note">WINE ATLAS — 2026.12.25<br>45개 항목 · 202문항 · 174 라벨<br>49 사진 퀴즈 · 1,082 등급 명단<br>314개 법규 조항 수록</div>
+    </nav>
+
+    <main class="content" id="content">
+
+      <section class="view" id="view-atlas" role="tabpanel" aria-labelledby="tab-atlas">
+        <div id="mastery" class="mastery" aria-label="학습 마스터리"></div>
+        <div class="section-head">
+          <h1 class="view-title display">산지 탐험</h1>
+          <p class="view-sub">45개 항목을 지도 삼아 — 그룹으로 거르고, 산지명·품종·밭 이름·법규 숫자로 찾아 들어간다.</p>
+        </div>
+        <div class="search-box" role="search">
+          <span class="search-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.6"/><path d="M15.7 15.7l4.4 4.4"/></svg></span>
+          <input id="atlas-search" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="검색 예: 85%, Smaragd, 로마네, 김메리지안" aria-label="산지·품종·밭·법규 숫자 검색">
+          <button id="atlas-search-clear" class="search-clear" type="button" aria-label="검색어 지우기" hidden>×</button>
+        </div>
+        <div class="chips" id="atlas-chips" role="group" aria-label="지역 그룹 필터"></div>
+        <p class="result-line" id="atlas-count" aria-live="polite"></p>
+        <div class="region-grid" id="atlas-list"></div>
+        <p class="foot-note">데이터 원문: 2026-12-25 기준 INAO·BIVB·각국 규제기관 공식 문서와 2차 검증 자료. 수치는 시험 직전 최신 공고를 다시 확인할 것.</p>
+      </section>
+
+      <section class="view" id="view-labels" role="tabpanel" aria-labelledby="tab-labels" hidden>
+        <div class="section-head">
+          <h1 class="view-title display">라벨 해독</h1>
+          <p class="view-sub">앞면의 라벨을 먼저 읽어 보고, 탭해서 정확한 해독과 대조한다. 174개 실전 라벨.</p>
+        </div>
+        <p class="label-stats mono" id="label-stats"></p>
+        <div class="chips" id="label-group-chips" role="group" aria-label="라벨 국가·그룹 필터"></div>
+        <div class="filter-row">
+          <select id="label-region-select" class="ctl" aria-label="라벨 산지 필터"></select>
+          <button id="label-shuffle" class="tbtn" type="button" aria-pressed="false">랜덤 순서</button>
+          <button id="label-onlynew" class="tbtn" type="button" aria-pressed="false">안 외운 것만</button>
+        </div>
+        <div id="label-stage"></div>
+      </section>
+
+      <section class="view" id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+        <div id="quiz-stage"></div>
+      </section>
+
+      <section class="view" id="view-photo" role="tabpanel" aria-labelledby="tab-photo" hidden>
+        <div id="photo-stage"></div>
+      </section>
+
+      <section class="view" id="view-classes" role="tabpanel" aria-labelledby="tab-classes" hidden>
+        <div class="section-head">
+          <h1 class="view-title display">등급 명단</h1>
+          <p class="view-sub">공식 등급별 와이너리·포도밭 전체 명단 — 9개 산지 39개 등급 1,082개 항목을 이름·마을·등급으로 실시간 검색한다.</p>
+        </div>
+        <div class="search-box" role="search">
+          <span class="search-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.6"/><path d="M15.7 15.7l4.4 4.4"/></svg></span>
+          <input id="cls-search" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="검색 예: Mouton, Lynch, 크뤼 부르주아, Pauillac, Musigny" aria-label="등급·와이너리·밭·마을 검색">
+          <button id="cls-search-clear" class="search-clear" type="button" aria-label="검색어 지우기" hidden>×</button>
+        </div>
+        <div class="chips" id="cls-chips" role="group" aria-label="등급 명단 산지 필터"></div>
+        <p class="result-line" id="cls-count" aria-live="polite"></p>
+        <div id="cls-list"></div>
+        <p class="foot-note">출처: 각 등급 협회·정부 관보·INAO·VDP·TTB·D.O. Cava 등 1차 문서(2026-12-25 확인). ‘참고 목록’으로 표시된 항목은 공식 등급이 아닌 학습용 대표 예시다.</p>
+      </section>
+
+      <section class="view" id="view-matrix" role="tabpanel" aria-labelledby="tab-matrix" hidden>
+        <div class="section-head">
+          <h1 class="view-title display">핵심 비교표</h1>
+          <p class="view-sub">시험 직전에 훑는 네 장의 도판 — 숫자는 모두 데이터 원문의 법규 조항에서 뽑았다.</p>
+        </div>
+        <div id="matrix-stage"></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-label="산지 상세">
+  <div class="detail-inner">
+    <div class="detail-bar">
+      <button class="iconbtn" id="detail-back" type="button" aria-label="산지 목록으로 돌아가기">←</button>
+      <div class="detail-bar-title"><span id="detail-bar-flag" aria-hidden="true"></span><span id="detail-bar-name"></span></div>
+    </div>
+    <div id="detail-body"></div>
+  </div>
+</div>
+
+<script src="wine-data.js"></script>
+<script src="wine-maps.js"></script>
+<script src="wine-classifications.js"></script>
+<script src="wine-photo-quizzes.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ════════════════════════════════════════════════════════════
+     1. 데이터와 인덱스
+     ════════════════════════════════════════════════════════════ */
+  var DATA = window.WINE_ATLAS_DATA;
+  if (!DATA || !Array.isArray(DATA.regions)) {
+    var contentEl = document.getElementById('content');
+    if (contentEl) {
+      contentEl.textContent = '';
+      var errBox = document.createElement('div');
+      errBox.className = 'empty';
+      errBox.textContent = '데이터를 불러오지 못했어요. wine-data.js 파일이 index.html 옆에 있는지 확인해 주세요.';
+      contentEl.appendChild(errBox);
+    }
+    return;
+  }
+
+  const REGIONS = DATA.regions;
+  const GROUPS = DATA.groups;
+  const REGION_BY_ID = new Map(REGIONS.map(r => [r.id, r]));
+  const FRAMEWORK_REGIONS = new Map();
+  const QUIZZES = [];
+  const LABELS = [];
+  REGIONS.forEach(r => {
+    if (r.national_framework_id) {
+      if (!FRAMEWORK_REGIONS.has(r.national_framework_id)) FRAMEWORK_REGIONS.set(r.national_framework_id, []);
+      FRAMEWORK_REGIONS.get(r.national_framework_id).push(r);
+    }
+    r.quiz_questions.forEach(q => QUIZZES.push(Object.assign({ rid: r.id }, q)));
+    r.label_examples.forEach(l => LABELS.push(Object.assign({ rid: r.id }, l)));
+  });
+  const QUIZ_BY_ID = new Map(QUIZZES.map(q => [q.id, q]));
+  const INDEX_NO = new Map(REGIONS.map((r, i) => [r.id, i + 1]));
+  const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const EXTRA_KEYS = ['vdp_classification', 'pradikat_minimums', 'dac_system', 'wachau_vinea_styles', 'port_categories', 'madeira_sweetness_by_grape'];
+
+  /* ── v2 정적 데이터 (wine-maps.js · wine-classifications.js · wine-photo-quizzes.js) ── */
+  const MAPS_DATA = window.WINE_MAPS || null;
+  const MAPS = (MAPS_DATA && MAPS_DATA.maps) ? MAPS_DATA.maps : {};
+  const MAP_TIER_LEGEND = (MAPS_DATA && MAPS_DATA.meta && MAPS_DATA.meta.tier_legend) ? MAPS_DATA.meta.tier_legend : {};
+  const CLS_DATA = window.WINE_CLASSIFICATIONS || null;
+  const CLS_REGIONS = (CLS_DATA && CLS_DATA.regions) ? CLS_DATA.regions : {};
+  const CLS_REGION_ORDER = (CLS_DATA && CLS_DATA.meta && Array.isArray(CLS_DATA.meta.region_order)) ? CLS_DATA.meta.region_order : Object.keys(CLS_REGIONS);
+  const PHOTO_DATA = window.WINE_PHOTO_QUIZZES || null;
+  const PHOTO_QUIZZES = (PHOTO_DATA && Array.isArray(PHOTO_DATA.quizzes)) ? PHOTO_DATA.quizzes : [];
+  const PHOTO_BY_ID = new Map(PHOTO_QUIZZES.map(q => [q.id, q]));
+  const PHOTO_GROUPS = [
+    { key: 'all', label: '전체' },
+    { key: 'france', label: '프랑스' },
+    { key: 'italy', label: '이탈리아' },
+    { key: 'sp-pt', label: '스페인·포르투갈' },
+    { key: 'de-at', label: '독일·오스트리아' },
+    { key: 'new', label: '신대륙' }
+  ];
+  function validClsRegion(v) { return v === 'all' || Object.prototype.hasOwnProperty.call(CLS_REGIONS, v); }
+  function validPhotoGroup(v) { return PHOTO_GROUPS.some(g => g.key === v); }
+
+  /* ════════════════════════════════════════════════════════════
+     2. 저장소 — localStorage: 아이템별 개별 키에 '탭 시점에만' 기록
+        sessionStorage: 현재 탭·필터·테마·진행 중 세션 같은 UI 상태만
+     ════════════════════════════════════════════════════════════ */
+  const LS = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} },
+    remove: function (k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+  };
+  const SS = {
+    get: function (k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) {} },
+    remove: function (k) { try { window.sessionStorage.removeItem(k); } catch (e) {} },
+    getJSON: function (k) { try { var s = window.sessionStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } },
+    setJSON: function (k, v) { try { window.sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const K_DONE = id => 'wine_done_' + id;
+  const K_QUIZ = qid => 'wine_quiz_' + qid;
+  const K_LABEL = lid => 'wine_label_' + lid;
+  const K_PHOTO = pid => 'wine_photo_' + pid;
+
+  function validTab(t) { return ['atlas', 'labels', 'photo', 'quiz', 'classes', 'matrix'].indexOf(t) >= 0 ? t : 'atlas'; }
+  function validGroupName(g) { return g === 'all' || GROUPS.some(x => x.name === g); }
+
+  const state = {
+    tab: validTab(SS.get('wine_ui_tab') || 'atlas'),
+    atlas: {
+      group: validGroupName(SS.get('wine_ui_atlas_group')) ? SS.get('wine_ui_atlas_group') : 'all',
+      q: SS.get('wine_ui_atlas_q') || ''
+    },
+    labels: {
+      group: validGroupName(SS.get('wine_ui_label_group')) ? SS.get('wine_ui_label_group') : 'all',
+      region: SS.get('wine_ui_label_region') || 'all',
+      shuffle: SS.get('wine_ui_label_shuffle') === '1',
+      onlyNew: SS.get('wine_ui_label_onlynew') === '1',
+      idx: parseInt(SS.get('wine_ui_label_idx') || '0', 10) || 0,
+      seed: parseInt(SS.get('wine_ui_label_seed') || '0', 10) || 20261225
+    },
+    quiz: SS.getJSON('wine_ui_quiz') || null,
+    quizScope: {
+      group: validGroupName(SS.get('wine_ui_quiz_group')) && SS.get('wine_ui_quiz_group') !== 'all' ? SS.get('wine_ui_quiz_group') : GROUPS[0].name,
+      region: SS.get('wine_ui_quiz_region') || 'all'
+    },
+    classes: {
+      region: validClsRegion(SS.get('wine_ui_cls_region') || 'all') ? (SS.get('wine_ui_cls_region') || 'all') : 'all',
+      q: SS.get('wine_ui_cls_q') || ''
+    },
+    photo: SS.getJSON('wine_ui_photo') || null,
+    photoScope: {
+      group: validPhotoGroup(SS.get('wine_ui_photo_group')) ? SS.get('wine_ui_photo_group') : 'all'
+    }
+  };
+  if (state.labels.region !== 'all' && !REGION_BY_ID.has(state.labels.region)) state.labels.region = 'all';
+
+  /* ════════════════════════════════════════════════════════════
+     3. 작은 DOM 도우미
+     ════════════════════════════════════════════════════════════ */
+  function appendKids(el, kids) {
+    for (let i = 0; i < kids.length; i++) {
+      const kid = kids[i];
+      if (kid === null || kid === undefined || kid === false) continue;
+      if (Array.isArray(kid)) appendKids(el, kid);
+      else if (kid.nodeType) el.appendChild(kid);
+      else el.appendChild(document.createTextNode(String(kid)));
+    }
+  }
+  function h(tag, attrs) {
+    const el = document.createElement(tag);
+    if (attrs) {
+      for (const k in attrs) {
+        if (!Object.prototype.hasOwnProperty.call(attrs, k)) continue;
+        const v = attrs[k];
+        if (v === null || v === undefined || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'text') el.textContent = v;
+        else if (k === 'style') el.setAttribute('style', v);
+        else if (k.indexOf('on') === 0 && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+        else el.setAttribute(k, v === true ? '' : String(v));
+      }
+    }
+    if (arguments.length > 2) appendKids(el, Array.prototype.slice.call(arguments, 2));
+    return el;
+  }
+
+  /* 법규 숫자·비율·도수 하이라이트 (텍스트는 textContent로만 넣는다) */
+  /* 숫자 하이라이트: 단위가 붙은 숫자(85%, 18개월, 7.2 t/ha, 143 g/L …) 또는 두 자리 이상 숫자.
+     '1er Cru'의 '1'처럼 단위 없는 한 자리는 마크하지 않는다. */
+  const NUM_SRC = '(?:\\d+(?:[.,]\\d+)?\\s?(?:%|g\\/L|hL\\/ha|hl\\/ha|t\\/ha|kg\\/ha|°Oe|°|개월|년차|년|월|일|mL\\/L|mL|mm|cm|km|ha|m²|m|L|품종|가지|단계|AOC|DOCG|DOC|AVA|MGA|GI|주|곳|개|명))|(?:\\d{2,}(?:[.,]\\d+)?)';
+  function appendRich(parent, text) {
+    const s = text == null ? '' : String(text);
+    const re = new RegExp(NUM_SRC, 'g');
+    let last = 0;
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      if (m.index > last) parent.appendChild(document.createTextNode(s.slice(last, m.index)));
+      parent.appendChild(h('mark', { class: 'num' }, m[0]));
+      last = m.index + m[0].length;
+      if (m[0].length === 0) re.lastIndex++;
+    }
+    if (last < s.length) parent.appendChild(document.createTextNode(s.slice(last)));
+    return parent;
+  }
+  function richP(text, cls) {
+    const p = h('p', cls ? { class: cls } : null);
+    appendRich(p, text);
+    return p;
+  }
+  function bulletList(items, cls) {
+    if (!items || !items.length) return null;
+    return h('ul', { class: 'bullets' + (cls ? ' ' + cls : '') }, items.map(t => {
+      const li = h('li');
+      appendRich(li, t);
+      return li;
+    }));
+  }
+  function tagList(items) {
+    return h('div', { class: 'tag-list' }, items.map(t => {
+      const sp = h('span', { class: 'tag' });
+      appendRich(sp, t);
+      return sp;
+    }));
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     4. 테마 — 시스템 자동 + 상단 토글 (선택은 sessionStorage에만)
+     ════════════════════════════════════════════════════════════ */
+  const mqDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function currentTheme() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+  const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg>';
+  const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2z"/></svg>';
+  function updateThemeBtn() {
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    const dark = currentTheme() === 'dark';
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    btn.setAttribute('aria-label', dark ? '라이트 모드로 전환' : '다크 모드로 전환');
+    btn.title = dark ? '라이트 모드로 전환' : '다크 모드로 전환';
+    btn.innerHTML = (dark ? SUN_SVG : MOON_SVG) + '<span>' + (dark ? '라이트' : '다크') + '</span>';
+  }
+  function setTheme(t, persist) {
+    document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+    if (persist) SS.set('wine_ui_theme', t === 'dark' ? 'dark' : 'light');
+    updateThemeBtn();
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     5. 진도·통계 (읽기만; 쓰기는 탭 이벤트에서만)
+     ════════════════════════════════════════════════════════════ */
+  function getDoneCount() {
+    let n = 0;
+    for (const r of REGIONS) if (LS.get(K_DONE(r.id)) === '1') n++;
+    return n;
+  }
+  function getQuizStats() {
+    let correct = 0, wrong = 0;
+    for (const q of QUIZZES) {
+      const v = LS.get(K_QUIZ(q.id));
+      if (v === 'correct') correct++;
+      else if (v === 'wrong') wrong++;
+    }
+    const answered = correct + wrong;
+    return { correct: correct, wrong: wrong, answered: answered, total: QUIZZES.length, unanswered: QUIZZES.length - answered, pct: answered ? Math.round(correct / answered * 100) : null };
+  }
+  function getLabelStats() {
+    let done = 0;
+    for (const l of LABELS) if (LS.get(K_LABEL(l.lid)) === '1') done++;
+    return { done: done, total: LABELS.length };
+  }
+
+  function updateMastery() {
+    const box = document.getElementById('mastery');
+    if (!box) return;
+    const total = REGIONS.length;
+    const done = getDoneCount();
+    const qs = getQuizStats();
+    const donePct = Math.round(done / total * 100);
+    box.textContent = '';
+    box.appendChild(h('div', { class: 'mastery-head' },
+      h('h2', { class: 'mastery-title display' }, '학습 마스터리'),
+      h('span', { class: 'mastery-sub mono' }, total + '개 항목 · ' + QUIZZES.length + '문항 · ' + LABELS.length + '라벨')
+    ));
+    function mkBar(pct) {
+      return h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct) },
+        h('i', { style: 'width:' + pct + '%' }));
+    }
+    box.appendChild(h('div', { class: 'mastery-grid' },
+      h('div', { class: 'm-item' },
+        h('div', { class: 'm-row' }, h('span', null, '산지 학습 완료'), h('span', { class: 'm-val mono' }, done + ' / ' + total)),
+        mkBar(donePct)
+      ),
+      h('div', { class: 'm-item' },
+        h('div', { class: 'm-row' }, h('span', null, '퀴즈 정답률'), h('span', { class: 'm-val mono' }, qs.pct === null ? '— · 아직 응답 없음' : qs.pct + '% · ' + qs.answered + '/' + qs.total + ' 응답')),
+        mkBar(qs.pct || 0)
+      )
+    ));
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     6. 검색 — 정규화(악센트·공백 무시) + 한글→라틴 근사 + bigram 유사
+     ════════════════════════════════════════════════════════════ */
+  function normText(s) {
+    return String(s == null ? '' : s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase().replace(/[^a-z0-9가-힣]+/g, '');
+  }
+  function hasHangul(s) { return /[가-힣]/.test(s); }
+  const CHO = ['g', 'kk', 'n', 'd', 'tt', 'r', 'm', 'b', 'pp', 's', 'ss', '', 'j', 'jj', 'ch', 'k', 't', 'p', 'h'];
+  const JUNG = ['a', 'ae', 'ya', 'yae', 'eo', 'e', 'yeo', 'ye', 'o', 'wa', 'wae', 'oe', 'yo', 'u', 'wo', 'we', 'wi', 'yu', 'eu', 'ui', 'i'];
+  const JONG = ['', 'g', 'kk', 'gs', 'n', 'nj', 'nh', 'd', 'l', 'lg', 'lm', 'lb', 'ls', 'lt', 'lp', 'lh', 'm', 'b', 'bs', 's', 'ss', 'ng', 'j', 'ch', 'k', 't', 'p', 'h'];
+  function hangulToLatin(s) {
+    let out = '';
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      if (c >= 0xAC00 && c <= 0xD7A3) {
+        const n = c - 0xAC00;
+        out += CHO[Math.floor(n / 588)] + JUNG[Math.floor((n % 588) / 28)] + JONG[n % 28];
+      } else out += s.charAt(i);
+    }
+    return out;
+  }
+  function makeBigrams(s) {
+    const set = new Set();
+    for (let i = 0; i < s.length - 1; i++) set.add(s.slice(i, i + 2));
+    return set;
+  }
+  function buildSearchParts(r) {
+    const parts = [];
+    function add(kind, text, title) {
+      if (text === null || text === undefined) return;
+      const s = String(text).replace(/\s+/g, ' ').trim();
+      if (s) parts.push({ kind: kind, title: title || '', text: s });
+    }
+    add('산지명', r.name_ko + ' ' + r.name_en, r.name_ko);
+    add('국가', r.country_ko + ' ' + r.country);
+    add('개요', r.overview);
+    add('기후', [r.climate.type, r.climate.summary].concat(r.climate.key_points).join(' '));
+    add('토양', [r.soil.summary].concat(r.soil.key_points).join(' '));
+    r.key_grapes.forEach(g => add('품종', [g.grape, g.role, g.notes].join(' '), g.grape));
+    add('등급 피라미드', [r.classification_pyramid.summary].concat(r.classification_pyramid.levels.map(l => [l.level, l.count, l.production_share, l.notes].join(' '))).join(' '));
+    r.legal_rules.forEach(lr => add('법규', [lr.topic, lr.numbers, lr.detail].join(' '), lr.topic));
+    r.subregions_and_vineyards.forEach(s => add('세부 산지', [s.name_ko, s.name_en, s.details, s.style, s.climate, s.soil].concat(s.key_grapes, s.key_appellations, s.grand_crus, s.notable_vineyards_or_notes).join(' '), s.name_ko));
+    r.label_reading_tips.forEach(t => add('라벨 팁', t));
+    r.label_examples.forEach(l => add('라벨 예시', [l.label, l.decode].concat(l.key_points).join(' '), l.label.slice(0, 40)));
+    r.quiz_questions.forEach(q => add('퀴즈', [q.question].concat(q.options, [q.explanation]).join(' ')));
+    EXTRA_KEYS.forEach(k => { if (r[k]) add('부가 규정', JSON.stringify(r[k])); });
+    return parts;
+  }
+  const CORPUS_CACHE = new Map();
+  function getCorpus(r) {
+    let c = CORPUS_CACHE.get(r.id);
+    if (!c) {
+      const parts = buildSearchParts(r);
+      const normAll = normText(parts.map(p => p.text).join(' '));
+      c = { parts: parts, norm: normAll, bigrams: makeBigrams(normAll) };
+      CORPUS_CACHE.set(r.id, c);
+    }
+    return c;
+  }
+  function termMatchesCorpus(t, corpus) {
+    if (corpus.norm.indexOf(t) >= 0) return true;
+    if (hasHangul(t)) {
+      const lat = normText(hangulToLatin(t));
+      if (lat.length >= 2 && corpus.norm.indexOf(lat) >= 0) return true;
+    }
+    return false;
+  }
+  /* 같은 길이의 '창(window)'를 미끄러뜨려 bigram Dice 유사도를 잰다 —
+     전체 코퍼스 대비 포함률은 흔한 글자쌍 때문에 거의 모든 산지가 걸리므로 국소 창 비교를 쓴다. */
+  function localFuzzyScore(term, corpusNorm) {
+    const n = term.length;
+    if (n < 3) return 0;
+    const bigrams = new Set();
+    const positions = new Map();
+    for (let i = 0; i < n - 1; i++) {
+      const b = term.slice(i, i + 2);
+      bigrams.add(b);
+      if (!positions.has(b)) positions.set(b, []);
+      positions.get(b).push(i);
+    }
+    let best = 0, evals = 0;
+    positions.forEach(function (idxs, b) {
+      let from = 0;
+      while (evals <= 400) {
+        const p = corpusNorm.indexOf(b, from);
+        if (p < 0) break;
+        from = p + 1;
+        for (let k = 0; k < idxs.length; k++) {
+          const ws = p - idxs[k];
+          if (ws < 0 || ws + n > corpusNorm.length) continue;
+          let ov = 0;
+          const seen = new Set();
+          for (let j = 0; j < n - 1; j++) {
+            const wb = corpusNorm.slice(ws + j, ws + j + 2);
+            if (!seen.has(wb) && bigrams.has(wb)) { seen.add(wb); ov++; }
+          }
+          const dice = (2 * ov) / ((n - 1) + bigrams.size);
+          if (dice > best) best = dice;
+          evals++;
+        }
+        if (evals > 400) break;
+      }
+    });
+    return best;
+  }
+  function fuzzyScore(t, corpus) {
+    let best = localFuzzyScore(t, corpus.norm);
+    if (hasHangul(t)) {
+      const lat = normText(hangulToLatin(t));
+      if (lat.length >= 3) best = Math.max(best, localFuzzyScore(lat, corpus.norm));
+    }
+    return best;
+  }
+  function makeSnippet(corpus, tokens) {
+    for (const t of tokens) {
+      const lat = hasHangul(t) ? normText(hangulToLatin(t)) : '';
+      for (const p of corpus.parts) {
+        const pn = normText(p.text);
+        const hit = pn.indexOf(t) >= 0 || (lat.length >= 2 && pn.indexOf(lat) >= 0);
+        if (!hit) continue;
+        const flat = p.text;
+        const words = flat.split(' ');
+        const needle = lat.length >= 2 ? lat.slice(0, 4) : t.slice(0, 4);
+        let start = 0, acc = 0;
+        for (let i = 0; i < words.length; i++) {
+          if (normText(words[i]).indexOf(needle) >= 0) { start = Math.max(0, acc - 18); break; }
+          acc += words[i].length + 1;
+        }
+        const end = Math.min(flat.length, start + 104);
+        return { kind: p.kind, title: p.title || '', text: (start > 0 ? '…' : '') + flat.slice(start, end) + (end < flat.length ? '…' : '') };
+      }
+    }
+    return null;
+  }
+  function searchRegions(query, groupFilter) {
+    const raw = String(query == null ? '' : query).trim();
+    const pool = (groupFilter && groupFilter !== 'all') ? REGIONS.filter(r => r.group === groupFilter) : REGIONS;
+    const tokens = raw ? raw.split(/\s+/).map(normText).filter(Boolean) : [];
+    if (!tokens.length) return { items: pool.map(r => ({ r: r, snippet: null })), usedFuzzy: false };
+    const exact = [];
+    const fuzzy = [];
+    for (const r of pool) {
+      const c = getCorpus(r);
+      let allOk = true, sum = 0, min = 1;
+      for (const t of tokens) {
+        const m = termMatchesCorpus(t, c);
+        const f = m ? 1 : fuzzyScore(t, c);
+        if (!m) allOk = false;
+        sum += f;
+        if (f < min) min = f;
+      }
+      if (allOk) exact.push({ r: r, snippet: makeSnippet(c, tokens) });
+      else if (tokens.every(t => t.length >= 3) && min >= 0.5) fuzzy.push({ r: r, score: sum / tokens.length, snippet: null });
+    }
+    if (exact.length) {
+      exact.sort((a, b) => INDEX_NO.get(a.r.id) - INDEX_NO.get(b.r.id));
+      return { items: exact, usedFuzzy: false };
+    }
+    fuzzy.sort((a, b) => b.score - a.score || INDEX_NO.get(a.r.id) - INDEX_NO.get(b.r.id));
+    return { items: fuzzy, usedFuzzy: fuzzy.length > 0 };
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     7. 산지 탐험 (Atlas)
+     ════════════════════════════════════════════════════════════ */
+  function paintSearchClear() {
+    const input = document.getElementById('atlas-search');
+    const clear = document.getElementById('atlas-search-clear');
+    if (input && clear) clear.hidden = !input.value;
+  }
+  function buildAtlasChips() {
+    const el = document.getElementById('atlas-chips');
+    el.textContent = '';
+    function mk(name, label, count) {
+      const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': state.atlas.group === name ? 'true' : 'false' },
+        h('span', null, label), h('span', { class: 'chip-n' }, String(count)));
+      b.addEventListener('click', () => {
+        state.atlas.group = name;
+        SS.set('wine_ui_atlas_group', name);
+        el.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false'));
+        b.setAttribute('aria-pressed', 'true');
+        renderAtlasList();
+      });
+      el.appendChild(b);
+    }
+    mk('all', '전체', REGIONS.length);
+    GROUPS.forEach(g => mk(g.name, g.flag + ' ' + g.name, g.count));
+  }
+  function renderAtlasList() {
+    const listEl = document.getElementById('atlas-list');
+    const countEl = document.getElementById('atlas-count');
+    if (!listEl) return;
+    const res = searchRegions(state.atlas.q, state.atlas.group);
+    listEl.textContent = '';
+    countEl.textContent = '';
+    const items = res.items;
+    if (!items.length) {
+      countEl.appendChild(h('span', null, '검색 결과 없음'));
+      listEl.appendChild(h('div', { class: 'empty' },
+        h('strong', null, '일치하는 산지가 없어요'),
+        '다른 키워드로 찾아보세요. 예: 85%, Smaragd, 로마네, 키메리지언'));
+      return;
+    }
+    const groupTxt = state.atlas.group === 'all' ? '전체 그룹' : state.atlas.group;
+    countEl.appendChild(h('span', { class: 'mono' }, items.length + '건'));
+    countEl.appendChild(h('span', null, state.atlas.q ? '“' + state.atlas.q + '” 검색 · ' + groupTxt : groupTxt));
+    if (res.usedFuzzy) countEl.appendChild(h('span', { class: 'fuzzy-tag' }, '정확 일치 없음 · 비슷한 이름 근사 검색'));
+    items.forEach(function (item) {
+      const r = item.r;
+      const done = LS.get(K_DONE(r.id)) === '1';
+      const meta = (r.entry_type === 'national_framework' ? '국가 개요 · ' : '') + '법규 ' + r.counts.legal + ' · 산지 ' + r.counts.subregions + ' · 퀴즈 ' + r.counts.quizzes + ' · 라벨 ' + r.counts.labels;
+      const main = h('span', { class: 'rc-main' },
+        h('span', { class: 'rc-name' }, r.name_ko),
+        h('span', { class: 'rc-en' }, r.name_en),
+        h('span', { class: 'rc-meta mono' }, meta)
+      );
+      if (item.snippet) {
+        main.appendChild(h('span', { class: 'rc-snippet' },
+          h('b', null, item.snippet.kind + (item.snippet.title ? ' · ' + item.snippet.title : '')),
+          ' ' + item.snippet.text));
+      }
+      const side = h('span', { class: 'rc-side' },
+        h('span', { class: 'rc-no mono' }, 'No.' + String(INDEX_NO.get(r.id)).padStart(2, '0')),
+        done ? h('span', { class: 'rc-seal', 'aria-hidden': 'true' }, '✓') : null,
+        h('span', { class: 'rc-go', 'aria-hidden': 'true' }, '›')
+      );
+      const card = h('button', { class: 'region-card', type: 'button', 'aria-label': r.name_ko + ' 상세 보기' + (done ? ' (학습 완료)' : '') },
+        h('span', { class: 'rc-flag', 'aria-hidden': 'true' }, r.flag),
+        main, side
+      );
+      card.addEventListener('click', () => openDetail(r.id));
+      listEl.appendChild(card);
+    });
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     8. 산지 상세 (드릴다운 오버레이)
+     ════════════════════════════════════════════════════════════ */
+  const detailEl = document.getElementById('detail');
+  const detailBody = document.getElementById('detail-body');
+  let detailHistoryActive = false;
+  let lastFocusEl = null;
+
+  function openDetail(id, opts) {
+    opts = opts || {};
+    const r = REGION_BY_ID.get(id);
+    if (!r) return;
+    if (detailEl.hidden) {
+      lastFocusEl = document.activeElement;
+      if (opts.pushHistory !== false && window.history && window.history.pushState) {
+        try { window.history.pushState({ wineDetail: id }, ''); detailHistoryActive = true; } catch (e) {}
+      }
+    } else if (opts.pushHistory !== false && window.history && window.history.replaceState) {
+      try { window.history.replaceState({ wineDetail: id }, ''); } catch (e) {}
+    }
+    SS.set('wine_ui_detail', id);
+    detailEl.hidden = false;
+    detailEl.scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+    renderDetail(r);
+    const backBtn = document.getElementById('detail-back');
+    if (backBtn) { try { backBtn.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function closeDetail(opts) {
+    opts = opts || {};
+    if (detailEl.hidden) return;
+    detailEl.hidden = true;
+    document.body.style.overflow = '';
+    SS.remove('wine_ui_detail');
+    renderAtlasList();
+    updateMastery();
+    const wasHistory = detailHistoryActive;
+    detailHistoryActive = false;
+    if (wasHistory && !opts.fromPop && window.history && window.history.back) {
+      try { window.history.back(); } catch (e) {}
+    }
+    if (lastFocusEl && lastFocusEl.focus) { try { lastFocusEl.focus({ preventScroll: true }); } catch (e) {} }
+    lastFocusEl = null;
+  }
+
+  function kvBlock(k, text) {
+    const v = h('div', { class: 'kv-v' });
+    appendRich(v, text);
+    return h('div', { class: 'kv' }, h('div', { class: 'kv-k' }, k), v);
+  }
+  function kvTagList(k, items) {
+    return h('div', { class: 'kv' }, h('div', { class: 'kv-k' }, k), tagList(items));
+  }
+  function kvBullets(k, items) {
+    return h('div', { class: 'kv' }, h('div', { class: 'kv-k' }, k), bulletList(items));
+  }
+
+  function xgridCards(items) {
+    return h('div', { class: 'xgrid' }, items.map(x => h('div', { class: 'xcard' },
+      h('div', { class: 'xcard-head' },
+        x.name ? h('span', { class: 'xcard-name display' }, x.name) : null,
+        x.ko ? h('span', { class: 'xcard-ko' }, x.ko) : null),
+      x.sub ? h('div', { class: 'xcard-sub' }, x.sub) : null,
+      x.rule ? richP(x.rule, 'xcard-rule') : null
+    )));
+  }
+  function buildPradikatTable(arr) {
+    const rowsDef = [['kabinett', 'Kabinett'], ['spatlese', 'Spätlese'], ['auslese', 'Auslese'], ['beerenauslese', 'Beerenauslese'], ['eiswein', 'Eiswein'], ['trockenbeerenauslese', 'Trockenbeerenauslese']];
+    const cols = arr.map(a => a.region);
+    const table = h('table', { class: 'mtable', style: 'min-width:480px' },
+      h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Prädikat (°Oe)'), cols.map(c => h('th', { scope: 'col' }, c)))),
+      h('tbody', null, rowsDef.map(function (rd) {
+        return h('tr', null,
+          h('th', { scope: 'row' }, rd[1]),
+          arr.map(a => h('td', { class: 'numc' }, a[rd[0]] != null ? String(a[rd[0]]) : '—')));
+      }))
+    );
+    const block = h('div', { class: 'mtable-block' },
+      h('p', { class: 'scroll-hint mono', 'aria-hidden': 'true' }, '← 가로로 밀어 보기 →'),
+      h('div', { class: 'table-wrap', role: 'region', 'aria-label': '프래디카트 최소 당도 표', tabindex: '0' }, table)
+    );
+    arr.forEach(a => {
+      if (a.note) block.appendChild(h('p', { class: 'mtable-foot' }, a.region + (a.unit ? ' (' + a.unit + ')' : '') + ': ' + a.note));
+    });
+    return block;
+  }
+
+  function buildLegalBlocks(r) {
+    const srcMap = new Map(r.sources.map(s => [s.id, s]));
+    return r.legal_rules.map(function (lr) {
+      const p = h('p', { class: 'lr-detail' });
+      appendRich(p, lr.detail);
+      const srcs = (lr.sources_key || []).map(k => srcMap.get(k)).filter(Boolean);
+      let srcRow = null;
+      if (srcs.length) {
+        srcRow = h('div', { class: 'lr-src' },
+          h('span', { class: 'lr-src-label mono' }, '출처'),
+          srcs.map(function (s) {
+            const nm = s.name.length > 44 ? s.name.slice(0, 42) + '…' : s.name;
+            return h('a', { class: 'src-link', href: s.url, target: '_blank', rel: 'noopener noreferrer', title: s.name }, nm);
+          })
+        );
+      }
+      return h('article', { class: 'lr' },
+        h('div', { class: 'lr-head' },
+          h('h3', { class: 'lr-topic' }, lr.topic),
+          lr.numbers ? h('span', { class: 'lr-numbers' }, lr.numbers) : null),
+        p, srcRow);
+    });
+  }
+
+  function buildSubAccordion(s, i) {
+    const body = h('div', { class: 'acc-body' });
+    if (s.details) { const p = h('p'); appendRich(p, s.details); body.appendChild(p); }
+    if (s.style) body.appendChild(kvBlock('스타일', s.style));
+    if (s.climate) body.appendChild(kvBlock('기후', s.climate));
+    if (s.soil) body.appendChild(kvBlock('토양', s.soil));
+    if (s.key_grapes.length) body.appendChild(kvTagList('주요 품종', s.key_grapes));
+    if (s.key_appellations.length) body.appendChild(kvTagList('주요 명칭·아펠라시옹', s.key_appellations));
+    if (s.grand_crus.length) body.appendChild(kvTagList('그랑 크뤼·클리마', s.grand_crus));
+    if (s.notable_vineyards_or_notes.length) body.appendChild(kvBullets('주요 밭·메모', s.notable_vineyards_or_notes));
+    return h('details', { class: 'acc' },
+      h('summary', { class: 'acc-sum' },
+        h('span', { class: 'acc-no', 'aria-hidden': 'true' }, String(i + 1).padStart(2, '0')),
+        h('span', { class: 'acc-name' },
+          h('span', { class: 'acc-ko' }, s.name_ko),
+          s.name_en ? h('span', { class: 'acc-en' }, s.name_en) : null),
+        h('span', { class: 'acc-arrow', 'aria-hidden': 'true' }, '▸')),
+      body);
+  }
+
+  function buildLabelExample(l) {
+    const btn = h('button', { class: 'btn toggle', type: 'button', 'aria-pressed': LS.get(K_LABEL(l.lid)) === '1' ? 'true' : 'false' });
+    function paint() {
+      const on = LS.get(K_LABEL(l.lid)) === '1';
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = on ? '✓ 익혔어요' : '익혔어요';
+    }
+    btn.addEventListener('click', () => {
+      if (LS.get(K_LABEL(l.lid)) === '1') LS.remove(K_LABEL(l.lid));
+      else LS.set(K_LABEL(l.lid), '1');
+      paint();
+      updateLabelStatsUI();
+    });
+    paint();
+    return h('article', { class: 'dl-ex' },
+      h('div', { class: 'dl-plate' },
+        h('div', { class: 'dl-kicker' }, 'LABEL'),
+        h('div', { class: 'dl-label' }, l.label)),
+      h('div', { class: 'dl-body' },
+        richP(l.decode, 'dl-decode'),
+        l.key_points.length ? bulletList(l.key_points, 'kp-list') : null,
+        h('div', { class: 'dl-actions' }, btn)));
+  }
+
+  function buildInlineQuiz(q) {
+    const outer = h('article', { class: 'qcard qcard-inline' });
+    const prev = LS.get(K_QUIZ(q.id));
+    if (prev) outer.appendChild(h('p', { class: 'q-prev mono' }, prev === 'correct' ? '지난번: 정답 ✓' : '지난번: 오답 — 다시 풀어 보세요'));
+    const wrap = h('div');
+    outer.appendChild(wrap);
+    function draw(selected) {
+      wrap.textContent = '';
+      wrap.appendChild(h('div', { class: 'q-tag' }, h('span', { class: 'q-id mono' }, q.id)));
+      wrap.appendChild(h('h3', { class: 'q-text display' }, q.question));
+      const optsEl = h('div', { class: 'q-opts', role: 'group', 'aria-label': '선택지' });
+      q.options.forEach(function (opt, idx) {
+        const b = h('button', { class: 'opt', type: 'button' },
+          h('span', { class: 'opt-key mono', 'aria-hidden': 'true' }, LETTERS[idx] || String(idx + 1)),
+          h('span', { class: 'opt-text' }, opt));
+        if (selected !== null) {
+          const isAns = idx === q.answer_index;
+          const isPick = idx === selected;
+          b.disabled = true;
+          if (isAns) b.classList.add('is-correct');
+          else if (isPick) b.classList.add('is-wrong');
+          else b.classList.add('is-dim');
+          if (isAns) b.appendChild(h('span', { class: 'opt-mark', 'aria-hidden': 'true' }, '✓'));
+          else if (isPick) b.appendChild(h('span', { class: 'opt-mark', 'aria-hidden': 'true' }, '✕'));
+        } else {
+          b.addEventListener('click', () => {
+            LS.set(K_QUIZ(q.id), idx === q.answer_index ? 'correct' : 'wrong');
+            updateMastery();
+            const note = outer.querySelector('.q-prev');
+            if (note) note.remove();
+            draw(idx);
+          });
+        }
+        optsEl.appendChild(b);
+      });
+      wrap.appendChild(optsEl);
+      if (selected !== null) {
+        const ok = selected === q.answer_index;
+        wrap.appendChild(h('div', { class: 'q-explain', role: 'status' },
+          h('p', { class: 'q-verdict ' + (ok ? 'is-ok' : 'is-bad') }, ok ? '정답입니다' : '오답 — 정답은 ' + LETTERS[q.answer_index] + ' “' + q.options[q.answer_index] + '”'),
+          h('p', { class: 'q-exp' }, q.explanation),
+          h('div', { class: 'q-inline-actions' },
+            h('button', { class: 'btn ghost small', type: 'button', onclick: () => draw(null) }, '다시 풀기'))));
+      }
+    }
+    draw(null);
+    return outer;
+  }
+
+  function buildSourcesAccordion(r) {
+    return h('details', { class: 'acc' },
+      h('summary', { class: 'acc-sum' },
+        h('span', { class: 'acc-name' },
+          h('span', { class: 'acc-ko' }, '출처 목록 (' + r.sources.length + '건)'),
+          h('span', { class: 'acc-en' }, '규제기관 공식 문서와 2차 검증 자료')),
+        h('span', { class: 'acc-arrow', 'aria-hidden': 'true' }, '▸')),
+      h('div', { class: 'acc-body' }, r.sources.map(function (s) {
+        return h('div', { class: 'src-item' },
+          h('a', { class: 'src-link', href: s.url, target: '_blank', rel: 'noopener noreferrer' }, s.name),
+          s.used_for ? h('div', { class: 'src-used' }, '용도: ' + s.used_for) : null);
+      })));
+  }
+
+  function renderDetail(r) {
+    const barFlag = document.getElementById('detail-bar-flag');
+    const barName = document.getElementById('detail-bar-name');
+    if (barFlag) barFlag.textContent = r.flag;
+    if (barName) barName.textContent = r.name_ko;
+    detailBody.textContent = '';
+    let secNo = 0;
+    function sec(title) {
+      secNo++;
+      const children = Array.prototype.slice.call(arguments, 1);
+      const s = h('section', { class: 'd-sec' },
+        h('header', { class: 'd-sec-head' },
+          h('span', { class: 'plate-no mono', 'aria-hidden': 'true' }, String(secNo).padStart(2, '0')),
+          h('h2', { class: 'd-sec-title display' }, title)),
+        h('div', { class: 'd-sec-body' }));
+      appendKids(s.lastChild, children);
+      return s;
+    }
+
+    /* 표지 hero */
+    const heroTags = [h('span', { class: 'd-tag' }, r.flag + ' ' + r.group)];
+    if (r.country_ko && r.country_ko !== r.group) heroTags.push(h('span', { class: 'd-tag' }, r.country_ko));
+    heroTags.push(h('span', { class: 'd-tag' }, r.entry_type === 'national_framework' ? '국가 개요' : '산지 항목'));
+    detailBody.appendChild(h('header', { class: 'd-hero' },
+      h('div', { class: 'd-hero-kicker' }, heroTags),
+      h('h1', { class: 'display' }, r.name_ko),
+      r.name_en ? h('p', { class: 'd-hero-en' }, r.name_en) : null));
+
+    /* 관련 항목 (상위 제도 ↔ 적용 산지) */
+    const relLinks = [];
+    if (r.national_framework_id && REGION_BY_ID.has(r.national_framework_id)) {
+      const fw = REGION_BY_ID.get(r.national_framework_id);
+      relLinks.push(h('button', { class: 'rel-link', type: 'button', onclick: () => openDetail(fw.id) }, '국가 개요: ' + fw.flag + ' ' + fw.name_ko + ' →'));
+    }
+    (FRAMEWORK_REGIONS.get(r.id) || []).forEach(lr => {
+      relLinks.push(h('button', { class: 'rel-link', type: 'button', onclick: () => openDetail(lr.id) }, lr.flag + ' ' + lr.name_ko + ' →'));
+    });
+    if (relLinks.length) {
+      detailBody.appendChild(h('div', { class: 'rel-row' },
+        h('span', { class: 'rel-label mono' }, r.entry_type === 'national_framework' ? '이 제도가 적용되는 산지' : '상위 제도'),
+        h('div', { class: 'rel-links' }, relLinks)));
+    }
+
+    /* 산지 지도 — 인터랙티브 SVG (지도 ↔ 세부 산지 아코디언 양방향) */
+    let mapCtrl = null;
+    const mapBuilt = buildRegionMap(r);
+    if (mapBuilt) {
+      mapCtrl = mapBuilt.ctrl;
+      detailBody.appendChild(sec('산지 지도', mapBuilt.el));
+    }
+
+    /* 01 개요 */
+    detailBody.appendChild(sec('개요', richP(r.overview)));
+
+    /* 02 기후와 토양 */
+    const climateKids = [];
+    if (r.climate.type) climateKids.push(richP(r.climate.type, 'lead'));
+    if (r.climate.summary) climateKids.push(richP(r.climate.summary));
+    climateKids.push(bulletList(r.climate.key_points));
+    const soilKids = [richP(r.soil.summary), bulletList(r.soil.key_points)];
+    detailBody.appendChild(sec('기후와 토양',
+      h('div', { class: 'two-col' },
+        h('div', { class: 'col' }, h('h3', { class: 'sub-h' }, '기후'), climateKids),
+        h('div', { class: 'col' }, h('h3', { class: 'sub-h' }, '토양'), soilKids))));
+
+    /* 03 주력 품종 */
+    if (r.key_grapes.length) {
+      detailBody.appendChild(sec('주력 품종', h('div', { class: 'grapes' }, r.key_grapes.map(g =>
+        h('div', { class: 'grape' },
+          h('div', { class: 'grape-name' }, g.grape),
+          g.role ? h('div', { class: 'grape-role mono' }, g.role) : null,
+          g.notes ? richP(g.notes, 'grape-notes') : null)))));
+    }
+
+    /* 04 등급 피라미드 */
+    if (r.classification_pyramid.summary || r.classification_pyramid.levels.length) {
+      const kids = [];
+      if (r.classification_pyramid.summary) kids.push(richP(r.classification_pyramid.summary));
+      if (r.classification_pyramid.levels.length) {
+        kids.push(h('div', { class: 'pyr', role: 'list' }, r.classification_pyramid.levels.map((lv, i) =>
+          h('div', { class: 'pyr-item', role: 'listitem', style: '--tier:' + i },
+            h('div', { class: 'pyr-head' },
+              h('span', { class: 'pyr-rank mono', 'aria-hidden': 'true' }, String(i + 1).padStart(2, '0')),
+              h('span', { class: 'pyr-level display' }, lv.level)),
+            lv.count ? h('div', { class: 'pyr-count mono' }, lv.count) : null,
+            lv.production_share ? h('div', { class: 'pyr-share' }, '생산 비중 ', h('span', { class: 'mono' }, lv.production_share)) : null,
+            lv.notes ? richP(lv.notes, 'pyr-notes') : null))));
+      }
+      detailBody.appendChild(sec('등급 피라미드', kids));
+    }
+
+    /* 등급별 와이너리·밭 전체 명단 — 보르도·반고뉴·샘페인·알자스·론·독일·이탈리아·스페인·나파 */
+    const clsInfo = clsForDetailRegion(r.id);
+    if (clsInfo) {
+      let clsTotal = 0;
+      clsInfo.families.forEach(function (f) { clsTotal += f.total; });
+      const clsKids = [];
+      if (clsInfo.raw.note) clsKids.push(h('p', { class: 'd-cls-note' }, clsInfo.raw.note));
+      clsKids.push(h('p', { class: 'd-note' }, clsInfo.families.length + '개 등급 분류 · ' + clsTotal + '개 항목 — 등급을 탭하면 전체 명단이 펼쳐진다.'));
+      clsInfo.families.forEach(function (fam, fi) {
+        const d = clsFamilyDetails(fam);
+        if (fi === 0) d.open = true;
+        clsKids.push(d);
+      });
+      clsKids.push(h('div', { class: 'cls-more-row' },
+        h('button', { class: 'btn small cls-more-btn', type: 'button', onclick: function () {
+          const mapped = CLS_DETAIL_MAP[r.id];
+          if (!mapped) return;
+          state.classes.region = mapped.rid;
+          state.classes.q = '';
+          SS.set('wine_ui_cls_region', mapped.rid);
+          SS.set('wine_ui_cls_q', '');
+          const ci = document.getElementById('cls-search');
+          if (ci) ci.value = '';
+          paintClsClear();
+          closeDetail();
+          setTab('classes');
+        } }, '「등급 명단」 탭에서 전체 검색 →')));
+      detailBody.appendChild(sec('등급별 와이너리·밭 전체 명단', clsKids));
+    }
+
+    /* 05 부가 규정 (독일·오스트리아·포르투갈 항목의 특수 구조) */
+    if (r.vdp_classification && r.vdp_classification.length) {
+      detailBody.appendChild(sec('VDP 4단계 분류', xgridCards(r.vdp_classification.map(x => ({ name: x.tier, ko: x.name_ko, sub: x.name_en, rule: x.rule })))));
+    }
+    if (r.pradikat_minimums && r.pradikat_minimums.length) {
+      detailBody.appendChild(sec('프래디카트 최소 당도(°Oe)', buildPradikatTable(r.pradikat_minimums)));
+    }
+    if (r.dac_system && r.dac_system.length) {
+      detailBody.appendChild(sec('오스트리아 DAC 체계', xgridCards(r.dac_system.map(x => ({ name: x.name, ko: x.year, sub: x.grapes, rule: x.rule })))));
+    }
+    if (r.wachau_vinea_styles && r.wachau_vinea_styles.length) {
+      detailBody.appendChild(sec('바하우 Vinea Wachau 3스타일', xgridCards(r.wachau_vinea_styles.map(x => ({ name: x.name, ko: x.name_ko, rule: x.rule })))));
+    }
+    if (r.port_categories && r.port_categories.length) {
+      detailBody.appendChild(sec('포트 카테고리', xgridCards(r.port_categories.map(x => ({ name: x.name, ko: x.name_ko, sub: x.aging, rule: x.rule })))));
+    }
+    if (r.madeira_sweetness_by_grape && r.madeira_sweetness_by_grape.length) {
+      detailBody.appendChild(sec('마데이라 품종별 당도', xgridCards(r.madeira_sweetness_by_grape.map(x => ({ name: x.grape, ko: x.name_ko, sub: '허용 당도 · ' + x.sweetness, rule: x.note })))));
+    }
+
+    /* 06 법규 */
+    if (r.legal_rules.length) {
+      detailBody.appendChild(sec('법규 — 숫자로 읽기', buildLegalBlocks(r)));
+    }
+
+    /* 07 세부 산지·클리마 — 아코디언 ↔ 지도 양방향 */
+    if (r.subregions_and_vineyards.length) {
+      const subAccs = r.subregions_and_vineyards.map(function (s, i) {
+        const d = buildSubAccordion(s, i);
+        d.setAttribute('data-sub-idx', String(i));
+        d.addEventListener('toggle', function () { if (d.open && mapCtrl) mapCtrl.focusSub(i); });
+        if (mapCtrl) {
+          const body = d.querySelector('.acc-body');
+          if (body) body.appendChild(h('div', { class: 'acc-map-row' },
+            h('button', { class: 'btn ghost small acc-map-btn', type: 'button', onclick: function (ev) {
+              ev.preventDefault(); ev.stopPropagation();
+              mapCtrl.focusSub(i);
+              mapCtrl.scrollToMap();
+            } }, '↑ 지도에서 위치 보기')));
+        }
+        return d;
+      });
+      detailBody.appendChild(sec('세부 산지·클리마(밭)',
+        h('p', { class: 'd-note' }, r.subregions_and_vineyards.length + '개 항목 · 탭해서 펼치기 — 펼치면 위 지도의 대응 요소가 강조된다'),
+        subAccs));
+    }
+
+    /* 08 라벨 읽기 팁 */
+    if (r.label_reading_tips.length) {
+      detailBody.appendChild(sec('라벨 읽기 팁', h('ol', { class: 'tips' }, r.label_reading_tips.map(function (t) {
+        const li = h('li'); appendRich(li, t); return li;
+      }))));
+    }
+
+    /* 09 라벨 예시 */
+    if (r.label_examples.length) {
+      detailBody.appendChild(sec('라벨 예시', r.label_examples.map(buildLabelExample)));
+    }
+
+    /* 10 이 산지 퀴즈 */
+    if (r.quiz_questions.length) {
+      detailBody.appendChild(sec('이 산지 퀴즈',
+        h('p', { class: 'd-note' }, '전체 ' + r.quiz_questions.length + '문항 · 탭해서 바로 채점'),
+        r.quiz_questions.map(buildInlineQuiz)));
+    }
+
+    /* 11 출처 */
+    if (r.sources.length) detailBody.appendChild(sec('출처', buildSourcesAccordion(r)));
+
+    /* 학습 완료 체크 (하단 고정 바) */
+    const doneBtn = h('button', { class: 'btn primary block', type: 'button', id: 'detail-done-btn' });
+    function paintDone() {
+      const done = LS.get(K_DONE(r.id)) === '1';
+      doneBtn.setAttribute('aria-pressed', done ? 'true' : 'false');
+      doneBtn.classList.toggle('is-done', done);
+      doneBtn.textContent = done ? '✓ 학습 완료됨 — 다시 누르면 해제' : '학습 완료 체크';
+    }
+    doneBtn.addEventListener('click', () => {
+      if (LS.get(K_DONE(r.id)) === '1') LS.remove(K_DONE(r.id));
+      else LS.set(K_DONE(r.id), '1');
+      paintDone();
+      updateMastery();
+    });
+    paintDone();
+    detailBody.appendChild(h('div', { class: 'donebar' }, doneBtn));
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     8-B. 인터랙티브 산지 SVG 지도 (wine-maps.js)
+       렌더 순서: 배경 → geo_features(배열 순서: 확대도 프레임이 맨 앞 → 내부 요소가 위) → 지형 라벨
+                  → plot polygon/pin → 라벨·지시선 → 나침반·제목. 좌표는 모두 viewBox px 그대로.
+     ════════════════════════════════════════════════════════════ */
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      for (const k in attrs) {
+        if (!Object.prototype.hasOwnProperty.call(attrs, k)) continue;
+        const v = attrs[k];
+        if (v === null || v === undefined || v === false) continue;
+        el.setAttribute(k, String(v));
+      }
+    }
+    for (let i = 2; i < arguments.length; i++) {
+      const kid = arguments[i];
+      if (kid === null || kid === undefined || kid === false) continue;
+      el.appendChild(kid);
+    }
+    return el;
+  }
+  function tierLabel(t) { return (MAP_TIER_LEGEND[t] && MAP_TIER_LEGEND[t].label_ko) || t || ''; }
+  function tierStyle(t) { return '--tier-color: var(--tc-' + String(t || 'subregion') + ')'; }
+
+  function buildRegionMap(r) {
+    const m = MAPS[r.id];
+    if (!m) return null;
+    const W = m.width || 400, H = m.height || 300;
+    const plots = m.regions_or_plots || [];
+    const geo = m.geo_features || [];
+    const subs = r.subregions_and_vineyards || [];
+    const plotById = new Map(plots.map(p => [p.id, p]));
+    const ZMAX = 4;
+    let zoom = 1, tx = 0, ty = 0;
+    let activeIds = [];
+    let activeSub = -1;
+    let dragging = false, dragged = false, pointerCapture = false;
+    let startX = 0, startY = 0, startTx = 0, startTy = 0;
+    let suppressClickUntil = 0;
+
+    /* 도구 막대 · 팝카드 · 범례 (함수들이 참조하므로 먼저 선언) */
+    const pop = h('div', { class: 'map-pop', id: 'map-pop', 'aria-live': 'polite' });
+    const legend = h('div', { class: 'map-legend', 'aria-label': '등급 범례' });
+    const usedTiers = [];
+    Object.keys(MAP_TIER_LEGEND).forEach(function (t) { if (plots.some(function (p) { return p.tier === t; })) usedTiers.push(t); });
+    plots.forEach(function (p) { if (usedTiers.indexOf(p.tier) < 0) usedTiers.push(p.tier); });
+    usedTiers.forEach(function (t) {
+      legend.appendChild(h('span', { class: 'map-leg' }, h('i', { style: 'background: var(--tc-' + t + ')' }), tierLabel(t)));
+    });
+    const zout = h('button', { class: 'map-zbtn', id: 'map-zoom-out', type: 'button', 'aria-label': '지도 축소', title: '축소' }, '−');
+    const zval = h('span', { class: 'map-zval mono', id: 'map-zoom-val', 'aria-live': 'polite' }, '100%');
+    const zin = h('button', { class: 'map-zbtn', id: 'map-zoom-in', type: 'button', 'aria-label': '지도 확대', title: '확대' }, '＋');
+    const zreset = h('button', { class: 'map-zbtn reset', id: 'map-zoom-reset', type: 'button', 'aria-label': '지도 초기화', title: '초기화' }, '초기화');
+
+    const stage = h('div', { class: 'map-stage', id: 'map-stage-' + r.id });
+    const svg = svgEl('svg', {
+      viewBox: m.viewBox || ('0 0 ' + W + ' ' + H), class: 'map-svg', role: 'img',
+      'aria-label': (m.short_name_ko || r.name_ko) + ' 산지 지도 — 탭 가능한 밭·마을·AVA ' + plots.length + '개'
+    });
+    const vp = svgEl('g', { class: 'map-viewport' });
+    svg.appendChild(vp);
+    vp.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, class: 'map-bg' }));
+    vp.appendChild(svgEl('rect', { x: 6, y: 6, width: W - 12, height: H - 12, rx: 2, class: 'map-frame-outer' }));
+
+    /* 1) 배경 지형 — 배열 순서 유지 (inset_frame 이 맨 앞이므로 확대도 내부 요소가 그 위에 그려진다) */
+    const geoLayer = svgEl('g', { class: 'geo-layer', 'aria-hidden': 'true' });
+    vp.appendChild(geoLayer);
+    geo.forEach(function (g) {
+      const k = g.kind;
+      if (k === 'inset_frame' && g.rect) {
+        const rc = g.rect;
+        geoLayer.appendChild(svgEl('rect', { x: rc[0], y: rc[1], width: rc[2], height: rc[3], rx: 2, class: 'geo-inset-bg' }));
+        geoLayer.appendChild(svgEl('rect', { x: rc[0], y: rc[1], width: rc[2], height: rc[3], rx: 2, class: 'geo-inset-frame' }));
+        return;
+      }
+      if (!g.path) return;
+      if (k === 'water') geoLayer.appendChild(svgEl('path', { d: g.path, class: 'geo-water' }));
+      else if (k === 'island') geoLayer.appendChild(svgEl('path', { d: g.path, class: 'geo-island' }));
+      else if (k === 'area' || k === 'inset') geoLayer.appendChild(svgEl('path', { d: g.path, class: 'geo-area' }));
+      else if (k === 'river') geoLayer.appendChild(svgEl('path', { d: g.path, class: 'geo-river', style: 'stroke-width:' + (g.width || 1.8) }));
+      else if (k === 'ridge') geoLayer.appendChild(svgEl('path', { d: g.path, class: 'geo-ridge', style: 'stroke-width:' + (g.width || 1.4) }));
+      else if (k === 'border') geoLayer.appendChild(svgEl('path', { d: g.path, class: 'geo-border' }));
+      else if (k === 'coast') geoLayer.appendChild(svgEl('path', { d: g.path, class: 'geo-coast' }));
+    });
+    /* 지형 이름표 — 형태 위에 한 번에 */
+    const geoLabelLayer = svgEl('g', { class: 'geo-label-layer', 'aria-hidden': 'true' });
+    vp.appendChild(geoLabelLayer);
+    geo.forEach(function (g) {
+      if (g.label_ko && g.label_x !== undefined && g.label_x !== null) {
+        geoLabelLayer.appendChild(svgEl('text', {
+          x: g.label_x, y: g.label_y, 'font-size': g.label_size || 8, 'text-anchor': g.label_anchor || 'middle',
+          class: 'geo-label' + (g.kind === 'inset_frame' ? ' geo-inset-title' : '')
+        }, document.createTextNode(g.label_ko)));
+      }
+    });
+
+    /* 2) 클릭 요소 — 도형 레이어 · 라벨 레이어 */
+    const shapesLayer = svgEl('g', { class: 'plot-shape-layer' });
+    const labelsLayer = svgEl('g', { class: 'plot-label-layer' });
+    vp.appendChild(shapesLayer);
+    vp.appendChild(labelsLayer);
+    const shapeGroups = new Map();
+    const labelGroups = new Map();
+
+    plots.forEach(function (p) {
+      const sg = svgEl('g', {
+        class: 'plot plot-' + p.shape_type, 'data-pid': p.id, tabindex: 0, role: 'button',
+        'aria-label': p.name_ko + ' (' + tierLabel(p.tier) + ')', style: tierStyle(p.tier)
+      });
+      if (p.shape_type === 'polygon') {
+        sg.appendChild(svgEl('path', { d: p.path, class: 'plot-shape' }));
+        sg.appendChild(svgEl('path', { d: p.path, class: 'plot-hit' }));
+      } else {
+        const cx = p.cx, cy = p.cy, rr = p.r || 4.5;
+        sg.appendChild(svgEl('circle', { cx: cx, cy: cy, r: rr, class: 'plot-pin-dot' }));
+        sg.appendChild(svgEl('circle', { cx: cx, cy: cy, r: rr + 2.4, class: 'plot-pin-ring' }));
+        sg.appendChild(svgEl('circle', { cx: cx, cy: cy, r: Math.max(rr + 5, 9.5), class: 'plot-hit' }));
+      }
+      sg.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (Date.now() < suppressClickUntil) return;
+        activatePlot(p.id);
+      });
+      sg.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); activatePlot(p.id); }
+      });
+      shapesLayer.appendChild(sg);
+      shapeGroups.set(p.id, sg);
+
+      const lg = svgEl('g', { class: 'plot-label-g', 'data-label-pid': p.id });
+      if (p.label_leader) {
+        const bx = p.label_bbox || [p.label_x, p.label_y - 8, p.label_x, p.label_y];
+        const lx1 = Math.min(Math.max(p.cx, bx[0]), bx[2]);
+        const ly1 = Math.min(Math.max(p.cy, bx[1]), bx[3]);
+        lg.appendChild(svgEl('line', { x1: p.cx, y1: p.cy, x2: lx1, y2: ly1, class: 'plot-leader' }));
+      }
+      const txt = svgEl('text', {
+        x: p.label_x, y: p.label_y, 'font-size': p.label_size || 8, 'text-anchor': p.label_anchor || 'start', class: 'plot-label'
+      }, document.createTextNode(p.label_text || p.name_ko));
+      txt.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (Date.now() < suppressClickUntil) return;
+        activatePlot(p.id);
+      });
+      lg.appendChild(txt);
+      labelsLayer.appendChild(lg);
+      labelGroups.set(p.id, lg);
+    });
+
+    /* 3) 나침반 · 지도 제목 — 맨 위(이벤트는 통과) */
+    const chrome = svgEl('g', { class: 'map-chrome', 'aria-hidden': 'true' });
+    vp.appendChild(chrome);
+    (function () {
+      const cx = W - 30, cy = 26;
+      const cp = svgEl('g', { class: 'map-compass' });
+      if (m.compass && m.compass.note) { const t = svgEl('title', null); t.textContent = m.compass.note; cp.appendChild(t); }
+      cp.appendChild(svgEl('circle', { cx: cx, cy: cy, r: 15 }));
+      cp.appendChild(svgEl('path', { d: 'M ' + cx + ' ' + (cy - 10) + ' L ' + (cx + 4.5) + ' ' + (cy + 6) + ' L ' + cx + ' ' + (cy + 3) + ' L ' + (cx - 4.5) + ' ' + (cy + 6) + ' Z' }));
+      cp.appendChild(svgEl('text', { x: cx, y: cy + 13, 'font-size': 6.5, 'text-anchor': 'middle' }, document.createTextNode((m.compass && m.compass.label) || 'N')));
+      chrome.appendChild(cp);
+    })();
+    chrome.appendChild(svgEl('text', { x: 14, y: 23, 'font-size': 13.5, class: 'map-svg-title' }, document.createTextNode(m.short_name_ko || r.name_ko)));
+
+    /* 확대·축소·이동 */
+    function clampPan() {
+      tx = Math.min(0, Math.max(W * (1 - zoom), tx));
+      ty = Math.min(0, Math.max(H * (1 - zoom), ty));
+    }
+    function applyTransform() {
+      vp.setAttribute('transform', 'translate(' + tx.toFixed(2) + ' ' + ty.toFixed(2) + ') scale(' + zoom.toFixed(3) + ')');
+      stage.classList.toggle('is-zoomed', zoom > 1.001);
+      zval.textContent = Math.round(zoom * 100) + '%';
+      zout.disabled = zoom <= 1.001;
+      zin.disabled = zoom >= ZMAX - 0.001;
+    }
+    function focusPoint() {
+      if (activeIds.length) {
+        let sx = 0, sy = 0, n = 0;
+        activeIds.forEach(function (id) { const p = plotById.get(id); if (p) { sx += p.cx; sy += p.cy; n++; } });
+        if (n) return { x: sx / n, y: sy / n };
+      }
+      return { x: (W / 2 - tx) / zoom, y: (H / 2 - ty) / zoom };
+    }
+    function zoomTo(k, f) {
+      k = Math.max(1, Math.min(ZMAX, k));
+      /* 화면 좌표 s = p*k + t 가 같은 자리에 남도록: t' = f*(zoom - k) + t */
+      tx = f.x * (zoom - k) + tx;
+      ty = f.y * (zoom - k) + ty;
+      zoom = k;
+      clampPan();
+      applyTransform();
+    }
+    zin.addEventListener('click', function () { zoomTo(zoom * 1.45, focusPoint()); });
+    zout.addEventListener('click', function () { zoomTo(zoom / 1.45, focusPoint()); });
+    zreset.addEventListener('click', function () { zoom = 1; tx = 0; ty = 0; applyTransform(); });
+
+    svg.addEventListener('pointerdown', function (ev) {
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      if (zoom <= 1.001) return;
+      dragging = true; dragged = false; pointerCapture = false;
+      startX = ev.clientX; startY = ev.clientY; startTx = tx; startTy = ty;
+    });
+    svg.addEventListener('pointermove', function (ev) {
+      if (!dragging) return;
+      const dxPx = ev.clientX - startX, dyPx = ev.clientY - startY;
+      if (!dragged && Math.abs(dxPx) + Math.abs(dyPx) > 6) {
+        dragged = true;
+        stage.classList.add('is-dragging');
+        if (!pointerCapture && ev.pointerId !== undefined && svg.setPointerCapture) {
+          try { svg.setPointerCapture(ev.pointerId); pointerCapture = true; } catch (e) {}
+        }
+      }
+      if (!dragged) return;
+      const rect = svg.getBoundingClientRect();
+      const k = W / (rect.width || W) / zoom;
+      tx = startTx + dxPx * k; ty = startTy + dyPx * k;
+      clampPan(); applyTransform();
+    });
+    function endPan(ev) {
+      if (!dragging) return;
+      dragging = false;
+      stage.classList.remove('is-dragging');
+      if (pointerCapture && ev && ev.pointerId !== undefined && svg.releasePointerCapture) {
+        try { svg.releasePointerCapture(ev.pointerId); } catch (e) {}
+      }
+      pointerCapture = false;
+      if (dragged) suppressClickUntil = Date.now() + 150;
+      dragged = false;
+    }
+    svg.addEventListener('pointerup', endPan);
+    svg.addEventListener('pointercancel', endPan);
+    svg.addEventListener('pointerleave', endPan);
+
+    /* 활성·해제 */
+    function paintActive() {
+      shapeGroups.forEach(function (g, id) {
+        const on = activeIds.indexOf(id) >= 0;
+        g.classList.toggle('is-active', on);
+        if (on) shapesLayer.appendChild(g);
+      });
+      labelGroups.forEach(function (g, id) {
+        const on = activeIds.indexOf(id) >= 0;
+        g.classList.toggle('is-active', on);
+        if (on) labelsLayer.appendChild(g);
+      });
+    }
+    function findSubIndexForPlot(p) {
+      const mt = p.subregion_match || '';
+      for (let i = 0; i < subs.length; i++) {
+        const s = subs[i];
+        if ((s.name_ko && s.name_ko.indexOf(mt) >= 0) || (s.name_en && s.name_en.indexOf(mt) >= 0)) return i;
+      }
+      return -1;
+    }
+    function activatePlot(id) {
+      const p = plotById.get(id);
+      if (!p) return;
+      activeIds = [id];
+      activeSub = findSubIndexForPlot(p);
+      paintActive();
+      renderPop();
+    }
+    function focusSub(i) {
+      const s = subs[i];
+      if (!s) return;
+      const ids = [];
+      plots.forEach(function (p) {
+        const mt = p.subregion_match || '';
+        if ((s.name_ko && s.name_ko.indexOf(mt) >= 0) || (s.name_en && s.name_en.indexOf(mt) >= 0)) ids.push(p.id);
+      });
+      activeIds = ids;
+      activeSub = i;
+      paintActive();
+      if (!ids.length) {
+        pop.textContent = '';
+        pop.appendChild(h('p', { class: 'map-pop-empty' }, '“' + s.name_ko + '” 항목에 대응하는 지도 요소가 없습니다. 이 항목은 목록 설명으로만 다룬다.'));
+        return;
+      }
+      renderPop();
+    }
+    function jumpToSub(i) {
+      const det = detailBody.querySelector('details.acc[data-sub-idx="' + i + '"]');
+      if (!det) return;
+      if (!det.open) det.open = true;
+      try { det.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { det.scrollIntoView(true); } catch (e2) {} }
+      const sm = det.querySelector('summary');
+      if (sm) { try { sm.focus({ preventScroll: true }); } catch (e) {} }
+    }
+    function scrollToMap() {
+      try { stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { try { stage.scrollIntoView(); } catch (e2) {} }
+    }
+    function renderPop() {
+      pop.textContent = '';
+      const list = activeIds.map(function (id) { return plotById.get(id); }).filter(Boolean);
+      if (!list.length) {
+        pop.appendChild(h('p', { class: 'map-pop-empty' }, '지도 위의 밭·마을·AVA 영역이나 핀을 탭하면 여기에 설명이 표시됩니다.'));
+        return;
+      }
+      if (list.length === 1) {
+        const p = list[0];
+        const subIdx = findSubIndexForPlot(p);
+        pop.appendChild(h('div', { class: 'map-pop-head' },
+          h('span', { class: 'map-pop-badge', style: tierStyle(p.tier) }, tierLabel(p.tier)),
+          h('h3', { class: 'map-pop-name display' }, p.name_ko),
+          p.name_en ? h('span', { class: 'map-pop-en' }, p.name_en) : null));
+        if (p.short_note) pop.appendChild(h('p', { class: 'map-pop-note' }, p.short_note));
+        if (subIdx >= 0) {
+          const s = subs[subIdx];
+          pop.appendChild(h('div', { class: 'map-pop-actions' },
+            h('button', { class: 'map-pop-link', id: 'map-pop-jump', type: 'button', onclick: function () { jumpToSub(subIdx); } }, '세부 산지 아코디언 열기: ' + s.name_ko + ' →')));
+        }
+        return;
+      }
+      const s = activeSub >= 0 ? subs[activeSub] : null;
+      pop.appendChild(h('div', { class: 'map-pop-head' },
+        h('h3', { class: 'map-pop-name display' }, s ? s.name_ko : '지도 위 ' + list.length + '개 요소'),
+        h('span', { class: 'map-pop-en' }, '대응하는 지도 요소 ' + list.length + '개 강조 중 — 하나를 탭하면 설명이 열린다')));
+      pop.appendChild(h('div', { class: 'map-pop-actions' }, list.map(function (p) {
+        return h('button', { class: 'map-pop-chip', type: 'button', style: tierStyle(p.tier), onclick: function () { activatePlot(p.id); } }, p.name_ko);
+      })));
+      if (activeSub >= 0) {
+        pop.appendChild(h('div', { class: 'map-pop-actions' },
+          h('button', { class: 'map-pop-link', id: 'map-pop-jump', type: 'button', onclick: function () { jumpToSub(activeSub); } }, '세부 산지 아코디언으로 이동 →')));
+      }
+    }
+
+    /* 도구 막대 · 팝카드 · 범례는 함수 위에서 이미 만듦 */
+    stage.appendChild(svg);
+
+    const shell = h('div', { class: 'map-shell', id: 'region-map' },
+      h('div', { class: 'map-toolbar' },
+        h('span', { class: 'map-kicker mono' }, 'MAP · ' + plots.length + '개 요소'),
+        h('div', { class: 'map-zoom', role: 'group', 'aria-label': '지도 확대·축소' }, zout, zval, zin, zreset)),
+      stage,
+      h('p', { class: 'map-hint' }, '핀·영역을 탭하면 아래에 설명이 열린다 · ＋ 로 확대, 확대 후 드래그로 이동'),
+      pop,
+      legend,
+      h('p', { class: 'map-caption' },
+        h('span', { class: 'mono' }, '축척 · '), m.scale_note || '',
+        m.compass && m.compass.note ? ' · 나침반: ' + m.compass.note : ''));
+
+    applyTransform();
+    renderPop();
+    return { el: shell, ctrl: { focusSub: focusSub, activatePlot: activatePlot, scrollToMap: scrollToMap } };
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     8-C. 등급별 와이너리·밭 전체 명단 (wine-classifications.js)
+     ════════════════════════════════════════════════════════════ */
+  const CLS_DETAIL_MAP = {
+    bordeaux: { rid: 'bordeaux' },
+    burgundy: { rid: 'burgundy' },
+    champagne: { rid: 'champagne' },
+    alsace: { rid: 'alsace' },
+    rhone: { rid: 'rhone' },
+    germany: { rid: 'germany' },
+    usa_napa_valley: { rid: 'usa_napa_valley' },
+    'italy-piemonte': { rid: 'italy', ids: ['italy_barolo_comuni', 'italy_barolo_mga'] },
+    'italy-toscana': { rid: 'italy', ids: ['italy_chianti_classico_gs', 'italy_bolgheri', 'italy_brunello'] },
+    'spain-rioja': { rid: 'spain', ids: ['spain_rioja_bodegas'] },
+    'spain-cava': { rid: 'spain', ids: ['spain_cava_paraje_calificado', 'spain_cava_guarda_superior'] }
+  };
+  const CLS_COUNTRY_FLAGS = { France: '🇫🇷', Italy: '🇮🇹', Spain: '🇪🇸', Germany: '🇩🇪', 'United States': '🇺🇸' };
+
+  function clsIsReference(cl) {
+    if (cl.official_year === null || cl.official_year === undefined) return true;
+    return /참고|공식 등급 아님|공식 등급 없음/.test((cl.tier_name || '') + ' ' + (cl.classification || ''));
+  }
+  function clsHost(url) {
+    try { return String(url).replace(/^https?:\/\//, '').split('/')[0].replace(/^www\./, ''); } catch (e) { return 'link'; }
+  }
+  function clsBuildFamilies(raw, classes) {
+    const fams = [];
+    const byName = new Map();
+    (classes || []).forEach(function (cl) {
+      const key = cl.classification || cl.tier_name || cl.id;
+      let f = byName.get(key);
+      if (!f) {
+        f = { key: raw.region_id + '::' + key, name: key, regionId: raw.region_id, regionName: raw.name_ko, tiers: [], total: 0, years: [], refCount: 0 };
+        byName.set(key, f); fams.push(f);
+      }
+      f.tiers.push(cl);
+      f.total += (cl.total_count != null ? cl.total_count : (cl.items || []).length);
+      if (cl.official_year != null && f.years.indexOf(cl.official_year) < 0) f.years.push(cl.official_year);
+      if (clsIsReference(cl)) f.refCount++;
+    });
+    fams.forEach(function (f) {
+      f.allRef = f.refCount === f.tiers.length;
+      f.official = !f.allRef;
+      f.yearText = f.years.length ? f.years.slice().sort(function (a, b) { return a - b; }).join('·') + '년 분류' : '기준 연도 없음';
+    });
+    return fams;
+  }
+  const CLS_DETAIL_CACHE = new Map();
+  function clsForDetailRegion(regionId) {
+    if (CLS_DETAIL_CACHE.has(regionId)) return CLS_DETAIL_CACHE.get(regionId);
+    const map = CLS_DETAIL_MAP[regionId];
+    let out = null;
+    if (map && CLS_REGIONS[map.rid]) {
+      const raw = CLS_REGIONS[map.rid];
+      let classes = raw.classifications || [];
+      if (map.ids) classes = classes.filter(function (c) { return map.ids.indexOf(c.id) >= 0; });
+      if (classes.length) out = { raw: raw, classes: classes, families: clsBuildFamilies(raw, classes) };
+    }
+    CLS_DETAIL_CACHE.set(regionId, out);
+    return out;
+  }
+
+  function clsItemEl(it, opts) {
+    opts = opts || {};
+    const metaBits = [];
+    if (it.appellation) metaBits.push(it.appellation);
+    if (it.aoc) metaBits.push(it.aoc + ' AOC');
+    if (it.color) metaBits.push(it.color);
+    if (it.style) metaBits.push(it.style);
+    if (it.grape) metaBits.push(it.grape);
+    if (it.speciality) metaBits.push(it.speciality);
+    if (it.paraje) metaBits.push('Paraje ' + it.paraje);
+    if (it.aging_months) metaBits.push('숙성 ' + it.aging_months + '개월');
+    const kids = [];
+    if (opts.ctx) kids.push(h('div', { class: 'cls-item-ctx' }, opts.ctx));
+    kids.push(h('div', { class: 'cls-item-head' },
+      h('span', { class: 'cls-item-name' }, it.name),
+      it.village_or_subregion ? h('span', { class: 'cls-item-village' }, it.village_or_subregion) : null));
+    if (metaBits.length) kids.push(h('div', { class: 'cls-item-sub' }, metaBits.join(' · ')));
+    if (it.note) kids.push(h('p', { class: 'cls-item-note' }, it.note));
+    if (it.producers && it.producers.length) kids.push(h('p', { class: 'cls-item-prod' }, h('span', { class: 'cls-item-prod-k mono' }, '대표 생산자'), ' ' + it.producers.join(' · ')));
+    return h('li', { class: 'cls-item' }, kids);
+  }
+
+  function clsTierBlock(cl) {
+    const ref = clsIsReference(cl);
+    const scopeBits = [];
+    if (cl.official_scope) scopeBits.push(cl.official_scope);
+    if (cl.amended && cl.amended.length) scopeBits.push('개정 ' + cl.amended.join('·'));
+    if (cl.official_year_detail) scopeBits.push(cl.official_year_detail);
+    const src = cl.source_url
+      ? h('a', { class: 'cls-src', href: cl.source_url, target: '_blank', rel: 'noopener noreferrer', title: cl.source_url }, '출처 · ' + clsHost(cl.source_url) + ' ↗')
+      : null;
+    const items = cl.items || [];
+    return h('div', { class: 'cls-tier' + (ref ? ' is-ref' : '') },
+      h('div', { class: 'cls-tier-head' },
+        h('h4', { class: 'cls-tier-name display' }, cl.tier_name),
+        h('span', { class: 'cls-badge cls-badge-count mono' }, (cl.total_count != null ? cl.total_count : items.length) + '개'),
+        cl.official_year != null ? h('span', { class: 'cls-badge mono' }, cl.official_year + '년') : null,
+        ref ? h('span', { class: 'cls-badge cls-badge-ref' }, '참고 목록 · 공식 등급 아님') : null),
+      (scopeBits.length || src) ? h('div', { class: 'cls-tier-meta' }, scopeBits.map(function (b) { return h('span', null, b); }), src) : null,
+      cl.note ? h('p', { class: 'cls-tier-note' }, cl.note) : null,
+      h('ol', { class: 'cls-items' }, items.map(function (it) { return clsItemEl(it); })));
+  }
+
+  function clsFamilyDetails(fam) {
+    const d = h('details', { class: 'acc cls-fam' + (fam.allRef ? ' is-ref' : ''), 'data-fam': fam.key },
+      h('summary', { class: 'acc-sum cls-fam-sum' },
+        h('span', { class: 'acc-name' },
+          h('span', { class: 'cls-fam-name' }, fam.name),
+          h('span', { class: 'cls-fam-meta mono' }, [fam.yearText, fmtNum(fam.total) + '개', fam.allRef ? '참고 목록 · 공식 등급 아님' : '공식 등급'].join(' · '))),
+        h('span', { class: 'acc-arrow', 'aria-hidden': 'true' }, '▸')),
+      h('div', { class: 'acc-body cls-fam-body' }));
+    const body = d.lastChild;
+    if (fam.allRef) body.appendChild(h('p', { class: 'cls-ref-warn' }, '⚠ 공식 등급 목록이 아닙니다 — 학습용 대표 예시이며 순위가 아니다.'));
+    fam.tiers.forEach(function (cl) { body.appendChild(clsTierBlock(cl)); });
+    return d;
+  }
+
+  let CLS_INDEX = null;
+  function getClsIndex() {
+    if (CLS_INDEX) return CLS_INDEX;
+    const idx = [];
+    CLS_REGION_ORDER.forEach(function (rid) {
+      const raw = CLS_REGIONS[rid];
+      if (!raw) return;
+      const fams = clsBuildFamilies(raw, raw.classifications || []);
+      fams.forEach(function (fam) {
+        fam.tiers.forEach(function (cl) {
+          (cl.items || []).forEach(function (it) {
+            const bits = [it.name, it.village_or_subregion, it.appellation, it.aoc, it.note, it.color, it.style, it.grape, it.speciality, it.paraje, (it.producers || []).join(' '), cl.tier_name, cl.classification, cl.official_year, raw.name_ko, raw.name_en, raw.country, raw.region_id];
+            idx.push({ rid: rid, raw: raw, fam: fam, cl: cl, it: it, norm: normText(bits.join(' ')) });
+          });
+        });
+      });
+    });
+    CLS_INDEX = idx;
+    return idx;
+  }
+  function clsRegionItemCount(raw) {
+    return (raw.classifications || []).reduce(function (a, cl) { return a + (cl.items ? cl.items.length : 0); }, 0);
+  }
+  function fmtNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function clsAllItemCount() {
+    return CLS_REGION_ORDER.reduce(function (s, rid) { return s + (CLS_REGIONS[rid] ? clsRegionItemCount(CLS_REGIONS[rid]) : 0); }, 0);
+  }
+  function clsAllClassCount() {
+    return CLS_REGION_ORDER.reduce(function (s, rid) { return s + ((CLS_REGIONS[rid] && CLS_REGIONS[rid].classifications) || []).length; }, 0);
+  }
+  function paintClsClear() {
+    const input = document.getElementById('cls-search');
+    const clear = document.getElementById('cls-search-clear');
+    if (input && clear) clear.hidden = !input.value;
+  }
+
+  function renderClasses() {
+    const listEl = document.getElementById('cls-list');
+    const countEl = document.getElementById('cls-count');
+    const chipsEl = document.getElementById('cls-chips');
+    if (!listEl || !chipsEl || !countEl) return;
+    chipsEl.textContent = '';
+    const allTotal = clsAllItemCount();
+    function mkChip(key, label, count) {
+      const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': state.classes.region === key ? 'true' : 'false' },
+        h('span', null, label), h('span', { class: 'chip-n' }, fmtNum(count)));
+      b.addEventListener('click', function () {
+        state.classes.region = key;
+        SS.set('wine_ui_cls_region', key);
+        renderClasses();
+      });
+      chipsEl.appendChild(b);
+    }
+    mkChip('all', '전체', allTotal);
+    CLS_REGION_ORDER.forEach(function (rid) {
+      const raw = CLS_REGIONS[rid];
+      if (raw) mkChip(rid, raw.name_ko, clsRegionItemCount(raw));
+    });
+
+    const q = state.classes.q;
+    const region = state.classes.region;
+    listEl.textContent = '';
+    countEl.textContent = '';
+
+    /* 검색 모드 — 산지 필터와 무관하게 전체 1,082개 항목에서 검색 (산지명도 검색어에 포함 가능) */
+    if (q.trim()) {
+      const tokens = q.trim().split(/\s+/).map(normText).filter(Boolean);
+      const idx = getClsIndex();
+      const hits = idx.filter(function (e) {
+        for (let i = 0; i < tokens.length; i++) if (e.norm.indexOf(tokens[i]) < 0) return false;
+        return true;
+      });
+      countEl.appendChild(h('span', { class: 'mono' }, hits.length + '건'));
+      countEl.appendChild(h('span', null, '“' + q.trim() + '” 검색 · 전체 산지 ' + CLS_REGION_ORDER.length + '곳'));
+      if (!hits.length) {
+        listEl.appendChild(h('div', { class: 'empty' },
+          h('strong', null, '일치하는 등급 항목이 없어요'),
+          '다른 이름·마을·등급으로 찾아보세요. 예: Mouton, Lynch, 크뤼 부르주아, Pauillac, Musigny'));
+        return;
+      }
+      const ul = h('ul', { class: 'cls-search-list' });
+      hits.forEach(function (e) {
+        ul.appendChild(clsItemEl(e.it, { ctx: e.raw.name_ko + ' · ' + e.fam.name + ' · ' + e.cl.tier_name }));
+      });
+      listEl.appendChild(ul);
+      return;
+    }
+
+    /* 전체 — 산지 카드 */
+    if (region === 'all') {
+      countEl.appendChild(h('span', { class: 'mono' }, fmtNum(allTotal) + '개 항목'));
+      countEl.appendChild(h('span', null, CLS_REGION_ORDER.length + '개 산지 · ' + clsAllClassCount() + '개 등급 분류 — 산지 카드를 탭하거나 위 검색창에서 바로 찾아보세요'));
+      const grid = h('div', { class: 'cls-region-grid' });
+      CLS_REGION_ORDER.forEach(function (rid) {
+        const raw = CLS_REGIONS[rid];
+        if (!raw) return;
+        const nCls = (raw.classifications || []).length;
+        const nItems = clsRegionItemCount(raw);
+        const card = h('button', { class: 'region-card cls-region-card', type: 'button', 'aria-label': raw.name_ko + ' 등급 명단 보기' },
+          h('span', { class: 'rc-flag', 'aria-hidden': 'true' }, CLS_COUNTRY_FLAGS[raw.country] || '📜'),
+          h('span', { class: 'rc-main' },
+            h('span', { class: 'rc-name' }, raw.name_ko),
+            h('span', { class: 'rc-en' }, raw.name_en || ''),
+            h('span', { class: 'rc-meta mono' }, '등급 ' + nCls + ' · 항목 ' + fmtNum(nItems)),
+            raw.note ? h('span', { class: 'cls-region-note' }, raw.note) : null),
+          h('span', { class: 'rc-side' }, h('span', { class: 'rc-go', 'aria-hidden': 'true' }, '›')));
+        card.addEventListener('click', function () {
+          state.classes.region = rid;
+          SS.set('wine_ui_cls_region', rid);
+          renderClasses();
+          window.scrollTo(0, 0);
+        });
+        grid.appendChild(card);
+      });
+      listEl.appendChild(grid);
+      return;
+    }
+
+    /* 선택 산지 — 등급(family) 아코디언 */
+    const raw = CLS_REGIONS[region];
+    if (!raw) return;
+    const fams = clsBuildFamilies(raw, raw.classifications || []);
+    const nItems = fams.reduce(function (a, f) { return a + f.total; }, 0);
+    countEl.appendChild(h('span', { class: 'mono' }, fmtNum(nItems) + '개 항목'));
+    countEl.appendChild(h('span', null, raw.name_ko + ' · ' + fams.length + '개 등급 분류'));
+    listEl.appendChild(h('div', { class: 'cls-region-head' },
+      h('h2', { class: 'display' }, (CLS_COUNTRY_FLAGS[raw.country] || '') + ' ' + raw.name_ko),
+      h('p', null, raw.note || '')));
+    fams.forEach(function (fam, i) {
+      const d = clsFamilyDetails(fam);
+      if (i === 0) d.open = true;
+      listEl.appendChild(d);
+    });
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     8-D. 실제 사진 라벨 퀴즈 (wine-photo-quizzes.js)
+     ════════════════════════════════════════════════════════════ */
+  function getPhotoStats() {
+    let correct = 0, wrong = 0;
+    for (const q of PHOTO_QUIZZES) {
+      const v = LS.get(K_PHOTO(q.id));
+      if (v === 'correct') correct++;
+      else if (v === 'wrong') wrong++;
+    }
+    const answered = correct + wrong;
+    return { correct: correct, wrong: wrong, answered: answered, total: PHOTO_QUIZZES.length, unanswered: PHOTO_QUIZZES.length - answered, pct: answered ? Math.round(correct / answered * 100) : null };
+  }
+  function photoPool() {
+    const g = state.photoScope.group;
+    return PHOTO_QUIZZES.filter(function (q) { return g === 'all' || q.group === g; });
+  }
+  function photoGroupLabel(key) {
+    const g = PHOTO_GROUPS.filter(function (x) { return x.key === key; })[0];
+    return g ? g.label : '전체';
+  }
+  function savePhotoSession() {
+    if (state.photo) SS.setJSON('wine_ui_photo', state.photo);
+    else SS.remove('wine_ui_photo');
+  }
+  function startPhotoQuiz(ids, mode, title) {
+    if (!ids || !ids.length) return;
+    state.photo = { ids: ids, i: 0, answers: ids.map(function () { return null; }), mode: mode, title: title };
+    savePhotoSession();
+    renderPhoto();
+    window.scrollTo(0, 0);
+  }
+  function closePhotoModal() {
+    const m = document.getElementById('pq-modal');
+    if (m) m.remove();
+  }
+  function photoCreditEl(q) {
+    const c = q.credit || {};
+    const authorNode = c.source_page
+      ? h('a', { href: c.source_page, target: '_blank', rel: 'noopener noreferrer', title: (c.commons_title || 'Wikimedia Commons') + ' — 원본 사진 페이지' }, c.author || 'Wikimedia Commons')
+      : h('span', null, c.author || 'Wikimedia Commons');
+    return h('p', { class: 'pq-credit' }, '사진: ', authorNode, c.license ? ' · ' + c.license : '', ' · Wikimedia Commons 자유 라이선스');
+  }
+  function openPhotoModal(q) {
+    closePhotoModal();
+    const modal = h('div', { class: 'pq-modal', id: 'pq-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': '라벨 사진 크게 보기' },
+      h('button', { class: 'iconbtn pq-modal-close', type: 'button', 'aria-label': '크게 보기 닫기', onclick: closePhotoModal }, '×'),
+      h('div', { class: 'pq-modal-inner' },
+        h('img', { class: 'pq-modal-img', src: q.image_path, alt: q.case_tag + ' 라벨 사진 확대' }),
+        h('div', { class: 'pq-modal-cap' },
+          h('div', null, q.case_tag + ' · ' + q.id),
+          photoCreditEl(q))));
+    modal.addEventListener('click', function (ev) { if (ev.target === modal) closePhotoModal(); });
+    document.body.appendChild(modal);
+    const cb = modal.querySelector('.pq-modal-close');
+    if (cb) { try { cb.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function renderPhoto() {
+    const stage = document.getElementById('photo-stage');
+    if (!stage) return;
+    stage.textContent = '';
+    if (state.photo) renderPhotoSession(stage);
+    else renderPhotoHome(stage);
+  }
+
+  function renderPhotoHome(stage) {
+    const st = getPhotoStats();
+    stage.appendChild(h('div', { class: 'section-head' },
+      h('h1', { class: 'view-title display' }, '📸 실제 라벨 사진 퀴즈'),
+      h('p', { class: 'view-sub' }, 'Wikimedia Commons 자유 라이선스 실제 와인 라벨 사진 ' + PHOTO_QUIZZES.length + '장 — 사진 속 등급·지명·규정 표기를 읽고 4지선다로 푼다.')));
+    stage.appendChild(h('div', { class: 'qstats' },
+      statBox('푼 문제', st.answered + '/' + st.total),
+      statBox('정답', String(st.correct)),
+      statBox('오답', String(st.wrong)),
+      statBox('정답률', st.pct === null ? '—' : st.pct + '%')));
+
+    const pool = photoPool();
+    const gLabel = photoGroupLabel(state.photoScope.group);
+
+    /* 01 지역·국가 필터 + 시작 */
+    const chips = h('div', { class: 'chips', role: 'group', 'aria-label': '사진 퀴즈 지역·국가 필터' });
+    PHOTO_GROUPS.forEach(function (g) {
+      const n = g.key === 'all' ? PHOTO_QUIZZES.length : PHOTO_QUIZZES.filter(function (q) { return q.group === g.key; }).length;
+      const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': state.photoScope.group === g.key ? 'true' : 'false' },
+        h('span', null, g.label), h('span', { class: 'chip-n' }, String(n)));
+      b.addEventListener('click', function () {
+        state.photoScope.group = g.key;
+        SS.set('wine_ui_photo_group', g.key);
+        renderPhoto();
+      });
+      chips.appendChild(b);
+    });
+    const randN = Math.min(10, pool.length);
+    const btnRandom = h('button', { class: 'btn primary block', id: 'photo-start-random', type: 'button', onclick: function () {
+      const p = photoPool();
+      startPhotoQuiz(shuffleWith(p, Math.random).slice(0, Math.min(10, p.length)).map(function (q) { return q.id; }), 'random', photoGroupLabel(state.photoScope.group) + ' 랜덤 ' + Math.min(10, p.length) + '문항');
+    } }, '랜덤 ' + randN + '문항 풀기 →');
+    const btnAll = h('button', { class: 'btn block', id: 'photo-start-all', type: 'button', onclick: function () {
+      const p = photoPool();
+      startPhotoQuiz(p.map(function (q) { return q.id; }), 'all', photoGroupLabel(state.photoScope.group) + ' 전체 ' + p.length + '문항');
+    } }, '전체 풀기 (' + pool.length + '문항)');
+    stage.appendChild(h('article', { class: 'qmode' },
+      h('div', { class: 'qmode-head' }, h('span', { class: 'qmode-no mono' }, '01'), h('h2', { class: 'qmode-title display' }, '지역·국가 고르고 풀기')),
+      h('p', { class: 'qmode-desc' }, '필터 범위: ' + gLabel + ' (' + pool.length + '문항). 랜덤 10문항 또는 전체를 순서대로 푼다. 선지를 탭하면 즉시 채점되고 ‘라벨에서 읽는 포인트 → 법규 해설’이 열린다.'),
+      chips,
+      h('div', { class: 'pq-start-row' }, btnRandom, btnAll)));
+
+    /* 02 틀린 문제 복습 */
+    const wrongIds = PHOTO_QUIZZES.filter(function (q) { return LS.get(K_PHOTO(q.id)) === 'wrong'; }).map(function (q) { return q.id; });
+    const reviewBtn = h('button', { class: 'btn primary block', id: 'photo-start-wrong', type: 'button' }, '틀린 사진 문제 다시 풀기 (' + wrongIds.length + ')');
+    if (!wrongIds.length) { reviewBtn.disabled = true; reviewBtn.textContent = '틀린 사진 문제가 없어요'; }
+    else reviewBtn.addEventListener('click', function () { startPhotoQuiz(shuffleWith(wrongIds, Math.random), 'review', '틀린 사진 문제 다시 풀기 (' + wrongIds.length + ')'); });
+    stage.appendChild(h('article', { class: 'qmode' },
+      h('div', { class: 'qmode-head' }, h('span', { class: 'qmode-no mono' }, '02'), h('h2', { class: 'qmode-title display' }, '틀린 사진 문제 복습')),
+      h('p', { class: 'qmode-desc' }, wrongIds.length ? '틀린 ' + wrongIds.length + '문항을 다시 낸다. 맞히면 복습 목록에서 빠진다.' : '아직 틀린 사진 문제가 없다. 위에서 시작해 보자.'),
+      reviewBtn));
+
+    stage.appendChild(h('p', { class: 'foot-note' }, '사진 출처: Wikimedia Commons의 CC BY · CC BY-SA · Public domain 이미지 ' + PHOTO_QUIZZES.length + '장. 각 사진 아래에 저자·라이선스·원본 페이지 링크를 표기한다. 응답은 사진 문제별 키(wine_photo_{id})에 저장된다.'));
+  }
+
+  function renderPhotoSession(stage) {
+    const s = state.photo;
+    const validIds = s && Array.isArray(s.ids) && s.ids.length > 0 && s.ids.every(function (id) { return PHOTO_BY_ID.has(id); });
+    if (!validIds) { state.photo = null; savePhotoSession(); renderPhotoHome(stage); return; }
+    if (!Array.isArray(s.answers) || s.answers.length !== s.ids.length) s.answers = s.ids.map(function () { return null; });
+    if (s.done || s.i >= s.ids.length) { renderPhotoResult(stage); return; }
+    const q = PHOTO_BY_ID.get(s.ids[s.i]);
+    const r = REGION_BY_ID.get(q.region_id);
+    const chosen = s.answers[s.i];
+    const total = s.ids.length;
+    const doneCount = s.i + (chosen !== null && chosen !== undefined ? 1 : 0);
+    stage.textContent = '';
+    stage.appendChild(h('div', { class: 'quiz-top' },
+      h('button', { class: 'iconbtn', type: 'button', 'aria-label': '사진 퀴즈 그만두기', onclick: function () { closePhotoModal(); state.photo = null; savePhotoSession(); renderPhoto(); } }, '×'),
+      h('div', { class: 'quiz-title display' }, s.title),
+      h('span', { class: 'quiz-counter mono' }, (s.i + 1) + ' / ' + total)));
+    stage.appendChild(h('div', { class: 'bar quiz-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(doneCount) },
+      h('i', { style: 'width:' + Math.round(doneCount / total * 100) + '%' })));
+
+    const plate = h('button', { class: 'pq-plate', type: 'button', 'aria-label': '라벨 사진 크게 보기: ' + q.case_tag, onclick: function () { openPhotoModal(q); } },
+      h('img', { class: 'pq-img', src: q.image_path, alt: q.case_tag + ' 라벨 사진', loading: 'eager', decoding: 'async' }),
+      h('span', { class: 'pq-zoom-hint', 'aria-hidden': 'true' }, '🔍 탭해서 확대'));
+
+    const optsEl = h('div', { class: 'q-opts', role: 'group', 'aria-label': '선택지' });
+    q.options.forEach(function (opt, idx) {
+      const b = h('button', { class: 'opt', type: 'button' },
+        h('span', { class: 'opt-key mono', 'aria-hidden': 'true' }, LETTERS[idx] || String(idx + 1)),
+        h('span', { class: 'opt-text' }, opt));
+      if (chosen !== null && chosen !== undefined) {
+        const isAns = idx === q.answer_index;
+        const isPick = idx === chosen;
+        b.disabled = true;
+        if (isAns) b.classList.add('is-correct');
+        else if (isPick) b.classList.add('is-wrong');
+        else b.classList.add('is-dim');
+        if (isAns) b.appendChild(h('span', { class: 'opt-mark', 'aria-hidden': 'true' }, '✓'));
+        else if (isPick) b.appendChild(h('span', { class: 'opt-mark', 'aria-hidden': 'true' }, '✕'));
+      } else {
+        b.addEventListener('click', function () {
+          s.answers[s.i] = idx;
+          LS.set(K_PHOTO(q.id), idx === q.answer_index ? 'correct' : 'wrong');
+          savePhotoSession();
+          renderPhotoSession(stage);
+          const nb = document.getElementById('photo-next');
+          if (nb) { try { nb.focus({ preventScroll: true }); } catch (e) {} }
+        });
+      }
+      optsEl.appendChild(b);
+    });
+
+    const cardKids = [
+      h('div', { class: 'q-tag' },
+        h('span', { 'aria-hidden': 'true' }, r ? r.flag : ''),
+        h('span', null, r ? r.name_ko : q.region_id),
+        h('span', { class: 'pq-case' }, q.case_tag),
+        h('span', { class: 'q-id' }, q.id)),
+      plate,
+      photoCreditEl(q),
+      h('h2', { class: 'pq-q display' }, q.question),
+      optsEl
+    ];
+    if (chosen !== null && chosen !== undefined) {
+      const ok = chosen === q.answer_index;
+      const isLast = s.i + 1 >= total;
+      const nextBtn = h('button', { class: 'btn primary block', type: 'button', id: 'photo-next', onclick: function () {
+        if (isLast) { s.done = true; savePhotoSession(); renderPhotoResult(stage); }
+        else { s.i += 1; savePhotoSession(); renderPhotoSession(stage); }
+        window.scrollTo(0, 0);
+      } }, isLast ? '결과 보기 →' : '다음 문제 →');
+      cardKids.push(h('div', { class: 'q-explain', role: 'status', tabindex: '-1' },
+        h('p', { class: 'q-verdict ' + (ok ? 'is-ok' : 'is-bad') }, ok ? '정답입니다' : '오답 — 정답은 ' + LETTERS[q.answer_index] + ' “' + q.options[q.answer_index] + '”'),
+        h('p', { class: 'pq-exp-title' }, '라벨에서 읽는 포인트 → 법규 해설'),
+        h('p', { class: 'q-exp' }, q.explanation),
+        nextBtn));
+    } else {
+      cardKids.push(h('p', { class: 'q-hint' }, '사진 속 라벨 문구(등급·지역명·빈티지·품종·생산자)를 읽고 선지를 탭하세요. 사진을 탭하면 크게 볼 수 있습니다.'));
+    }
+    stage.appendChild(h('article', { class: 'qcard pq-card', 'data-photo-id': q.id }, cardKids));
+  }
+
+  function renderPhotoResult(stage) {
+    const s = state.photo;
+    const total = s.ids.length;
+    let correct = 0;
+    const wrongItems = [];
+    s.ids.forEach(function (id, i) {
+      const q = PHOTO_BY_ID.get(id);
+      const pick = s.answers[i];
+      if (pick === q.answer_index) correct++;
+      else wrongItems.push({ q: q, pick: pick });
+    });
+    const pct = Math.round(correct / total * 100);
+    stage.textContent = '';
+    stage.appendChild(h('div', { class: 'quiz-top' },
+      h('button', { class: 'iconbtn', type: 'button', 'aria-label': '사진 퀴즈 홈으로', onclick: function () { state.photo = null; savePhotoSession(); renderPhoto(); } }, '×'),
+      h('div', { class: 'quiz-title display' }, s.title),
+      h('span', { class: 'quiz-counter mono' }, '결과')));
+    stage.appendChild(h('div', { class: 'res-hero' },
+      h('p', { class: 'res-score display' }, correct + ' / ' + total),
+      h('p', { class: 'res-pct mono' }, '정답률 ' + pct + '%'),
+      h('p', { class: 'res-msg' }, pct === 100 ? '전부 정답 — 완벽하다.' : pct >= 80 ? '좋다. 틀린 것만 다시 짚고 넘어가면 된다.' : pct >= 50 ? '절반 이상 맞혔다. 오답 해설을 읽고 다시 풀어 보자.' : '오답 풀이가 가장 빠른 길이다. 틀린 문제를 펼쳐 해설을 읽어 보자.')));
+    const actions = [];
+    if (wrongItems.length) {
+      actions.push(h('button', { class: 'btn primary block', type: 'button', onclick: function () {
+        startPhotoQuiz(wrongItems.map(function (w) { return w.q.id; }), 'review', '틀린 사진 문제 다시 풀기 (' + wrongItems.length + ')');
+      } }, '틀린 문제만 다시 풀기 (' + wrongItems.length + ')'));
+    }
+    actions.push(h('button', { class: 'btn', type: 'button', onclick: function () { startPhotoQuiz(s.ids.slice(), s.mode || 'all', s.title); } }, '이 세션 그대로 다시 풀기'));
+    actions.push(h('button', { class: 'btn', type: 'button', onclick: function () { state.photo = null; savePhotoSession(); renderPhoto(); } }, '사진 퀴즈 홈으로'));
+    stage.appendChild(h('div', { class: 'res-actions' }, actions));
+    if (wrongItems.length) {
+      stage.appendChild(h('h3', { class: 'res-sub display' }, '틀린 사진 문제 ' + wrongItems.length + '개 — 해설'));
+      wrongItems.forEach(function (w) {
+        const q = w.q;
+        const r = REGION_BY_ID.get(q.region_id);
+        stage.appendChild(h('details', { class: 'res-item pq-res-item' },
+          h('summary', null,
+            h('img', { class: 'pq-thumb', src: q.image_path, alt: '' }),
+            h('span', { class: 'res-sum-main' },
+              h('span', { class: 'res-reg' }, (r ? r.flag + ' ' + r.name_ko : q.region_id) + ' · ' + q.case_tag),
+              h('span', { class: 'res-qtext' }, q.question)),
+            h('span', { class: 'acc-arrow', 'aria-hidden': 'true' }, '▸')),
+          h('div', { class: 'res-body' },
+            h('p', null, h('strong', null, '내 답: '), (w.pick === null || w.pick === undefined) ? '미응답' : LETTERS[w.pick] + ' “' + q.options[w.pick] + '”'),
+            h('p', null, h('strong', null, '정답: '), LETTERS[q.answer_index] + ' “' + q.options[q.answer_index] + '”'),
+            h('p', null, q.explanation),
+            photoCreditEl(q))));
+      });
+    }
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     9. 라벨 해독 — 액티브 리콜 플래시카드
+     ════════════════════════════════════════════════════════════ */
+  let labelDeck = [];
+  let labelFlipped = false;
+
+  function rng32(seed) {
+    let t = seed >>> 0;
+    return function () {
+      t += 0x6D2B79F5;
+      let r = Math.imul(t ^ (t >>> 15), 1 | t);
+      r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffleWith(arr, rand) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+  function buildLabelDeck() {
+    const g = state.labels.group, rg = state.labels.region, onlyNew = state.labels.onlyNew;
+    let arr = LABELS.filter(l => {
+      const r = REGION_BY_ID.get(l.rid);
+      if (g !== 'all' && r.group !== g) return false;
+      if (rg !== 'all' && l.rid !== rg) return false;
+      if (onlyNew && LS.get(K_LABEL(l.lid)) === '1') return false;
+      return true;
+    });
+    if (state.labels.shuffle) arr = shuffleWith(arr, rng32(state.labels.seed));
+    return arr;
+  }
+  function refreshLabelDeck(resetIdx) {
+    labelDeck = buildLabelDeck();
+    if (resetIdx) { state.labels.idx = 0; labelFlipped = false; }
+    if (labelDeck.length) state.labels.idx = Math.max(0, Math.min(labelDeck.length - 1, state.labels.idx));
+    else state.labels.idx = 0;
+    SS.set('wine_ui_label_idx', String(state.labels.idx));
+  }
+  function updateLabelStatsUI() {
+    const el = document.getElementById('label-stats');
+    if (!el) return;
+    const st = getLabelStats();
+    el.textContent = '';
+    el.appendChild(document.createTextNode('익힌 라벨 '));
+    el.appendChild(h('strong', null, String(st.done)));
+    el.appendChild(document.createTextNode(' / ' + st.total));
+  }
+  function fillLabelRegionSelect() {
+    const sel = document.getElementById('label-region-select');
+    if (!sel) return;
+    sel.textContent = '';
+    sel.appendChild(h('option', { value: 'all' }, state.labels.group === 'all' ? '전체 산지' : state.labels.group + ' · 전체 산지'));
+    if (state.labels.group === 'all') {
+      GROUPS.forEach(function (g) {
+        const og = h('optgroup', { label: g.flag + ' ' + g.name });
+        REGIONS.filter(r => r.group === g.name).forEach(r => og.appendChild(h('option', { value: r.id }, r.flag + ' ' + r.name_ko)));
+        sel.appendChild(og);
+      });
+    } else {
+      REGIONS.filter(r => r.group === state.labels.group).forEach(r => sel.appendChild(h('option', { value: r.id }, r.flag + ' ' + r.name_ko)));
+    }
+    const ok = state.labels.region === 'all' || REGIONS.some(r => r.id === state.labels.region && (state.labels.group === 'all' || r.group === state.labels.group));
+    if (!ok) { state.labels.region = 'all'; SS.set('wine_ui_label_region', 'all'); }
+    sel.value = state.labels.region;
+  }
+  function renderLabelControls() {
+    updateLabelStatsUI();
+    const chipsEl = document.getElementById('label-group-chips');
+    chipsEl.textContent = '';
+    function mk(name, label, count) {
+      const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': state.labels.group === name ? 'true' : 'false' },
+        h('span', null, label), h('span', { class: 'chip-n' }, String(count)));
+      b.addEventListener('click', () => {
+        state.labels.group = name;
+        state.labels.region = 'all';
+        SS.set('wine_ui_label_group', name);
+        SS.set('wine_ui_label_region', 'all');
+        refreshLabelDeck(true);
+        renderLabelControls();
+        const active = chipsEl.querySelector('[aria-pressed="true"]');
+        if (active) { try { active.focus({ preventScroll: true }); } catch (e) {} }
+        renderLabelStage();
+      });
+      chipsEl.appendChild(b);
+    }
+    mk('all', '전체', LABELS.length);
+    GROUPS.forEach(g => mk(g.name, g.flag + ' ' + g.name, g.labels));
+    fillLabelRegionSelect();
+    const sh = document.getElementById('label-shuffle');
+    sh.setAttribute('aria-pressed', state.labels.shuffle ? 'true' : 'false');
+    sh.onclick = function () {
+      state.labels.shuffle = !state.labels.shuffle;
+      SS.set('wine_ui_label_shuffle', state.labels.shuffle ? '1' : '0');
+      if (state.labels.shuffle) {
+        state.labels.seed = ((Date.now() % 1000000000) | 0) || 1;
+        SS.set('wine_ui_label_seed', String(state.labels.seed));
+      }
+      sh.setAttribute('aria-pressed', state.labels.shuffle ? 'true' : 'false');
+      refreshLabelDeck(true);
+      renderLabelStage();
+    };
+    const on = document.getElementById('label-onlynew');
+    on.setAttribute('aria-pressed', state.labels.onlyNew ? 'true' : 'false');
+    on.onclick = function () {
+      state.labels.onlyNew = !state.labels.onlyNew;
+      SS.set('wine_ui_label_onlynew', state.labels.onlyNew ? '1' : '0');
+      on.setAttribute('aria-pressed', state.labels.onlyNew ? 'true' : 'false');
+      refreshLabelDeck(true);
+      renderLabelStage();
+    };
+  }
+  function labelStep(d, viaKeyboard) {
+    if (!labelDeck.length) return;
+    const n = labelDeck.length;
+    state.labels.idx = (state.labels.idx + d + n) % n;
+    SS.set('wine_ui_label_idx', String(state.labels.idx));
+    labelFlipped = false;
+    renderLabelStage();
+    if (viaKeyboard) {
+      const f = document.querySelector('#label-stage .fc-front');
+      if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} }
+    }
+  }
+  function renderLabelStage() {
+    const stage = document.getElementById('label-stage');
+    if (!stage) return;
+    stage.textContent = '';
+    if (!labelDeck.length) {
+      stage.appendChild(h('div', { class: 'empty' },
+        h('strong', null, '표시할 라벨이 없어요'),
+        state.labels.onlyNew ? '이 범위의 라벨은 모두 익혔어요. “안 외운 것만”을 끄면 전체 라벨을 다시 볼 수 있어요.' : '다른 그룹이나 산지를 골라 보세요.'));
+      return;
+    }
+    const l = labelDeck[state.labels.idx];
+    const r = REGION_BY_ID.get(l.rid);
+    const total = labelDeck.length;
+    const deckName = (state.labels.group === 'all' ? '전체 그룹' : state.labels.group)
+      + (state.labels.region !== 'all' ? ' · ' + r.name_ko : '')
+      + (state.labels.shuffle ? ' · 랜덤' : '');
+    const top = h('div', { class: 'fc-top' },
+      h('span', { class: 'fc-count mono' }, (state.labels.idx + 1) + ' / ' + total),
+      h('span', { class: 'fc-deck' }, deckName));
+    const front = h('button', { class: 'fc-front', type: 'button', 'aria-label': '라벨: ' + l.label + '. 탭해서 해독 보기' },
+      h('span', { class: 'fc-kicker' }, 'WINE LABEL'),
+      h('span', { class: 'fc-label' }, l.label),
+      h('span', { class: 'fc-hint' }, h('span', { 'aria-hidden': 'true' }, r.flag), '산지 힌트 · ' + r.group + ' · ' + r.name_ko),
+      h('span', { class: 'fc-tap' }, '탭해서 해독 펼치기 →'));
+    const mastered = LS.get(K_LABEL(l.lid)) === '1';
+    const masteredBtn = h('button', { class: 'btn toggle', type: 'button', 'aria-pressed': mastered ? 'true' : 'false' }, mastered ? '✓ 익혔어요' : '익혔어요');
+    masteredBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (LS.get(K_LABEL(l.lid)) === '1') {
+        LS.remove(K_LABEL(l.lid));
+        masteredBtn.setAttribute('aria-pressed', 'false');
+        masteredBtn.textContent = '익혔어요';
+      } else {
+        LS.set(K_LABEL(l.lid), '1');
+        masteredBtn.setAttribute('aria-pressed', 'true');
+        masteredBtn.textContent = '✓ 익혔어요';
+      }
+      updateLabelStatsUI();
+    });
+    const back = h('div', { class: 'fc-back', hidden: true, tabindex: '-1' },
+      h('div', { class: 'fc-kicker' }, '해독 · DECODE'),
+      h('p', { class: 'fc-decode' }, l.decode),
+      l.key_points.length ? h('div', { class: 'fc-kp' },
+        h('h3', { class: 'fc-kp-title display' }, '핵심 포인트'),
+        bulletList(l.key_points)) : null,
+      h('div', { class: 'fc-actions' },
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => flip(false) }, '← 라벨 다시 보기'),
+        masteredBtn));
+    function flip(showBack) {
+      labelFlipped = showBack;
+      front.hidden = showBack;
+      back.hidden = !showBack;
+      try { (showBack ? back : front).focus({ preventScroll: true }); } catch (e) {}
+    }
+    front.addEventListener('click', () => flip(true));
+    if (labelFlipped) { front.hidden = true; back.hidden = false; }
+    const card = h('div', { class: 'flashcard', id: 'flashcard' }, front, back);
+    const prev = h('button', { class: 'btn ghost', type: 'button', onclick: () => labelStep(-1, false) }, '← 이전');
+    const next = h('button', { class: 'btn primary', type: 'button', onclick: () => labelStep(1, false) }, '다음 →');
+    stage.appendChild(top);
+    stage.appendChild(card);
+    stage.appendChild(h('div', { class: 'fc-nav' }, prev, next));
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     10. 실전 퀴즈
+     ════════════════════════════════════════════════════════════ */
+  function saveQuizSession() {
+    if (state.quiz) SS.setJSON('wine_ui_quiz', state.quiz);
+    else SS.remove('wine_ui_quiz');
+  }
+  function startQuiz(ids, mode, title) {
+    if (!ids.length) return;
+    state.quiz = { ids: ids, i: 0, answers: ids.map(() => null), mode: mode, title: title };
+    saveQuizSession();
+    renderQuiz();
+    window.scrollTo(0, 0);
+  }
+  function quizScopePool() {
+    const g = state.quizScope.group, rid = state.quizScope.region;
+    return QUIZZES.filter(function (q) {
+      const r = REGION_BY_ID.get(q.rid);
+      if (g && g !== 'all' && r.group !== g) return false;
+      if (rid && rid !== 'all' && q.rid !== rid) return false;
+      return true;
+    });
+  }
+  function startScopeQuiz() {
+    const pool = quizScopePool();
+    if (!pool.length) return;
+    let title = '전체 집중';
+    if (state.quizScope.region !== 'all') title = REGION_BY_ID.get(state.quizScope.region).name_ko + ' 집중';
+    else if (state.quizScope.group !== 'all') title = state.quizScope.group + ' 집중';
+    const n = Math.min(10, pool.length);
+    startQuiz(shuffleWith(pool, Math.random).slice(0, n).map(q => q.id), 'scope', title);
+  }
+  function startReviewQuiz() {
+    const wrong = [], unans = [];
+    for (const q of QUIZZES) {
+      const v = LS.get(K_QUIZ(q.id));
+      if (v === 'wrong') wrong.push(q.id);
+      else if (v !== 'correct') unans.push(q.id);
+    }
+    const ordered = shuffleWith(wrong, Math.random).concat(shuffleWith(unans, Math.random));
+    if (!ordered.length) return;
+    const ids = ordered.slice(0, 20);
+    const title = ordered.length > ids.length ? '틀린·안 푼 문제 복습 (' + ordered.length + '문항 중 ' + ids.length + ')' : '틀린·안 푼 문제 복습';
+    startQuiz(ids, 'review', title);
+  }
+  function statBox(label, val) {
+    return h('div', { class: 'qstat' }, h('b', { class: 'mono' }, val), h('span', null, label));
+  }
+
+  function renderQuiz() {
+    const stage = document.getElementById('quiz-stage');
+    if (!stage) return;
+    stage.textContent = '';
+    if (state.quiz) renderQuizSession(stage);
+    else renderQuizHome(stage);
+  }
+
+  function renderQuizHome(stage) {
+    const st = getQuizStats();
+    stage.appendChild(h('div', { class: 'section-head' },
+      h('h1', { class: 'view-title display' }, '실전 퀴즈'),
+      h('p', { class: 'view-sub' }, QUIZZES.length + '문항 준전문가 퀴즈 — 선지를 탭하면 즉시 채점과 법규 해설이 펼쳐진다.')));
+    stage.appendChild(h('div', { class: 'qstats' },
+      statBox('푼 문제', st.answered + '/' + st.total),
+      statBox('정답', String(st.correct)),
+      statBox('오답', String(st.wrong)),
+      statBox('정답률', st.pct === null ? '—' : st.pct + '%')));
+
+    /* 01 전체 랜덤 10문제 */
+    stage.appendChild(h('article', { class: 'qmode' },
+      h('div', { class: 'qmode-head' }, h('span', { class: 'qmode-no mono' }, '01'), h('h2', { class: 'qmode-title display' }, '전체 랜덤 10문제')),
+      h('p', { class: 'qmode-desc' }, '45개 항목 전체(' + QUIZZES.length + '문항)에서 무작위로 10문항.'),
+      h('button', { class: 'btn primary block', type: 'button', id: 'quiz-start-random', onclick: function () {
+        startQuiz(shuffleWith(QUIZZES, Math.random).slice(0, 10).map(q => q.id), 'random', '전체 랜덤 10문제');
+      } }, '바로 시작 →')));
+
+    /* 02 국가·권역별 집중 */
+    const sel = h('select', { class: 'ctl', id: 'quiz-region-select', 'aria-label': '집중할 산지 선택', onchange: function (e) {
+      state.quizScope.region = e.target.value;
+      SS.set('wine_ui_quiz_region', state.quizScope.region);
+    } });
+    function fillQuizRegionSelect() {
+      if (!GROUPS.some(g => g.name === state.quizScope.group)) state.quizScope.group = GROUPS[0].name;
+      const member = REGIONS.filter(r => r.group === state.quizScope.group);
+      const totalQ = member.reduce((s, r) => s + r.counts.quizzes, 0);
+      sel.textContent = '';
+      sel.appendChild(h('option', { value: 'all' }, state.quizScope.group + ' 전체 · ' + totalQ + '문항'));
+      member.forEach(r => sel.appendChild(h('option', { value: r.id }, r.flag + ' ' + r.name_ko + ' · ' + r.counts.quizzes + '문항')));
+      if (state.quizScope.region !== 'all' && !member.some(r => r.id === state.quizScope.region)) {
+        state.quizScope.region = 'all';
+        SS.set('wine_ui_quiz_region', 'all');
+      }
+      sel.value = state.quizScope.region;
+    }
+    const scopeChips = h('div', { class: 'chips', role: 'group', 'aria-label': '퀴즈 집중 그룹' });
+    GROUPS.forEach(function (g) {
+      const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': state.quizScope.group === g.name ? 'true' : 'false' },
+        h('span', null, g.flag + ' ' + g.name), h('span', { class: 'chip-n' }, String(g.quizzes)));
+      b.addEventListener('click', function () {
+        state.quizScope.group = g.name;
+        state.quizScope.region = 'all';
+        SS.set('wine_ui_quiz_group', g.name);
+        SS.set('wine_ui_quiz_region', 'all');
+        scopeChips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false'));
+        b.setAttribute('aria-pressed', 'true');
+        fillQuizRegionSelect();
+      });
+      scopeChips.appendChild(b);
+    });
+    stage.appendChild(h('article', { class: 'qmode' },
+      h('div', { class: 'qmode-head' }, h('span', { class: 'qmode-no mono' }, '02'), h('h2', { class: 'qmode-title display' }, '국가·권역별 집중')),
+      h('p', { class: 'qmode-desc' }, '그룹을 고르고, 원하면 산지 하나로 좁혀 최대 10문항을 낸다.'),
+      scopeChips,
+      h('div', { class: 'filter-row' }, sel),
+      h('button', { class: 'btn primary block', type: 'button', id: 'quiz-start-scope', onclick: startScopeQuiz }, '이 범위로 출제 →')));
+    fillQuizRegionSelect();
+
+    /* 03 틀린·안 푼 문제 복습 */
+    const remaining = st.total - st.correct;
+    const reviewDesc = remaining
+      ? '틀린 ' + st.wrong + '문항 + 안 푼 ' + st.unanswered + '문항 = ' + remaining + '문항. 한 세션에 최대 20문항(틀린 문제 먼저).'
+      : '틀린 문제도, 안 푼 문제도 없어요. 전체 랜덤이나 국가·권역별 집중으로 새 문제를 풀어 보세요.';
+    const reviewBtn = h('button', { class: 'btn primary block', type: 'button', id: 'quiz-start-review' }, '복습 시작 →');
+    if (!remaining) {
+      reviewBtn.disabled = true;
+      reviewBtn.textContent = '복습할 문제가 없어요';
+    } else {
+      reviewBtn.addEventListener('click', startReviewQuiz);
+    }
+    stage.appendChild(h('article', { class: 'qmode' },
+      h('div', { class: 'qmode-head' }, h('span', { class: 'qmode-no mono' }, '03'), h('h2', { class: 'qmode-title display' }, '틀린·안 푼 문제 복습')),
+      h('p', { class: 'qmode-desc' }, reviewDesc),
+      reviewBtn));
+    stage.appendChild(h('p', { class: 'foot-note' }, '응답은 문제별 키(wine_quiz_{id})에 저장된다 — 맞힌 문제는 복습 목록에서 빠지고, 틀린 문제는 다시 풀어 맞히면 맞힌 것으로 바뀐다.'));
+  }
+
+  function renderQuizSession(stage) {
+    const s = state.quiz;
+    const validIds = s && Array.isArray(s.ids) && s.ids.length > 0 && s.ids.every(id => QUIZ_BY_ID.has(id));
+    if (!validIds) {
+      state.quiz = null;
+      saveQuizSession();
+      renderQuizHome(stage);
+      return;
+    }
+    if (!Array.isArray(s.answers) || s.answers.length !== s.ids.length) s.answers = s.ids.map(() => null);
+    if (s.done || s.i >= s.ids.length) { renderQuizResult(stage); return; }
+    const q = QUIZ_BY_ID.get(s.ids[s.i]);
+    const r = REGION_BY_ID.get(q.rid);
+    const chosen = s.answers[s.i];
+    const total = s.ids.length;
+    const doneCount = s.i + (chosen !== null && chosen !== undefined ? 1 : 0);
+    stage.textContent = '';
+    stage.appendChild(h('div', { class: 'quiz-top' },
+      h('button', { class: 'iconbtn', type: 'button', 'aria-label': '퀴즈 그만두기', onclick: function () {
+        state.quiz = null; saveQuizSession(); renderQuiz();
+      } }, '×'),
+      h('div', { class: 'quiz-title display' }, s.title),
+      h('span', { class: 'quiz-counter mono' }, (s.i + 1) + ' / ' + total)));
+    stage.appendChild(h('div', { class: 'bar quiz-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(doneCount) },
+      h('i', { style: 'width:' + Math.round(doneCount / total * 100) + '%' })));
+    const optsEl = h('div', { class: 'q-opts', role: 'group', 'aria-label': '선택지' });
+    q.options.forEach(function (opt, idx) {
+      const b = h('button', { class: 'opt', type: 'button' },
+        h('span', { class: 'opt-key mono', 'aria-hidden': 'true' }, LETTERS[idx] || String(idx + 1)),
+        h('span', { class: 'opt-text' }, opt));
+      if (chosen !== null && chosen !== undefined) {
+        const isAns = idx === q.answer_index;
+        const isPick = idx === chosen;
+        b.disabled = true;
+        if (isAns) b.classList.add('is-correct');
+        else if (isPick) b.classList.add('is-wrong');
+        else b.classList.add('is-dim');
+        if (isAns) b.appendChild(h('span', { class: 'opt-mark', 'aria-hidden': 'true' }, '✓'));
+        else if (isPick) b.appendChild(h('span', { class: 'opt-mark', 'aria-hidden': 'true' }, '✕'));
+      } else {
+        b.addEventListener('click', function () {
+          s.answers[s.i] = idx;
+          LS.set(K_QUIZ(q.id), idx === q.answer_index ? 'correct' : 'wrong');
+          saveQuizSession();
+          updateMastery();
+          renderQuizSession(stage);
+          const nb = document.getElementById('quiz-next');
+          if (nb) { try { nb.focus({ preventScroll: true }); } catch (e) {} }
+        });
+      }
+      optsEl.appendChild(b);
+    });
+    const cardKids = [
+      h('div', { class: 'q-tag' },
+        h('span', { 'aria-hidden': 'true' }, r.flag),
+        h('span', null, r.name_ko),
+        h('span', { class: 'q-type' }, r.entry_type === 'national_framework' ? '국가 개요' : '산지'),
+        h('span', { class: 'q-id' }, q.id)),
+      h('h2', { class: 'q-text display' }, q.question),
+      optsEl
+    ];
+    if (chosen !== null && chosen !== undefined) {
+      const ok = chosen === q.answer_index;
+      const isLast = s.i + 1 >= total;
+      const nextBtn = h('button', { class: 'btn primary block', type: 'button', id: 'quiz-next', onclick: function () {
+        if (isLast) {
+          s.done = true;
+          saveQuizSession();
+          renderQuizSession(stage);
+        } else {
+          s.i += 1;
+          saveQuizSession();
+          renderQuizSession(stage);
+        }
+        window.scrollTo(0, 0);
+      } }, isLast ? '결과 보기 →' : '다음 문제 →');
+      cardKids.push(h('div', { class: 'q-explain', role: 'status', tabindex: '-1' },
+        h('p', { class: 'q-verdict ' + (ok ? 'is-ok' : 'is-bad') }, ok ? '정답입니다' : '오답 — 정답은 ' + LETTERS[q.answer_index] + ' “' + q.options[q.answer_index] + '”'),
+        h('p', { class: 'q-exp' }, q.explanation),
+        nextBtn));
+    } else {
+      cardKids.push(h('p', { class: 'q-hint' }, '선지를 탭하면 바로 정답과 해설이 나온다.'));
+    }
+    stage.appendChild(h('article', { class: 'qcard' }, cardKids));
+  }
+
+  function renderQuizResult(stage) {
+    const s = state.quiz;
+    const total = s.ids.length;
+    let correct = 0;
+    const wrongItems = [];
+    s.ids.forEach(function (id, i) {
+      const q = QUIZ_BY_ID.get(id);
+      const pick = s.answers[i];
+      if (pick === q.answer_index) correct++;
+      else wrongItems.push({ q: q, pick: pick });
+    });
+    const pct = Math.round(correct / total * 100);
+    stage.textContent = '';
+    stage.appendChild(h('div', { class: 'quiz-top' },
+      h('button', { class: 'iconbtn', type: 'button', 'aria-label': '퀴즈 홈으로', onclick: function () {
+        state.quiz = null; saveQuizSession(); renderQuiz();
+      } }, '×'),
+      h('div', { class: 'quiz-title display' }, s.title),
+      h('span', { class: 'quiz-counter mono' }, '결과')));
+    stage.appendChild(h('div', { class: 'res-hero' },
+      h('p', { class: 'res-score display' }, correct + ' / ' + total),
+      h('p', { class: 'res-pct mono' }, '정답률 ' + pct + '%'),
+      h('p', { class: 'res-msg' }, pct === 100 ? '전부 정답 — 완벽하다.' : pct >= 80 ? '좋다. 틀린 것만 다시 짚고 넘어가면 된다.' : pct >= 50 ? '절반 이상 맞혔다. 오답 해설을 읽고 다시 풀어 보자.' : '오답 풀이가 가장 빠른 길이다. 틀린 문제를 펼쳐 해설을 읽어 보자.')));
+    const actions = [];
+    if (wrongItems.length) {
+      actions.push(h('button', { class: 'btn primary block', type: 'button', onclick: function () {
+        startQuiz(wrongItems.map(w => w.q.id), 'review', '틀린 문제 다시 풀기 (' + wrongItems.length + ')');
+      } }, '틀린 문제만 다시 풀기 (' + wrongItems.length + ')'));
+    }
+    actions.push(h('button', { class: 'btn', type: 'button', onclick: function () {
+      startQuiz(s.ids.slice(), s.mode || 'random', s.title);
+    } }, '이 세션 그대로 다시 풀기'));
+    actions.push(h('button', { class: 'btn', type: 'button', onclick: function () {
+      state.quiz = null; saveQuizSession(); renderQuiz();
+    } }, '퀴즈 홈으로'));
+    stage.appendChild(h('div', { class: 'res-actions' }, actions));
+    if (wrongItems.length) {
+      stage.appendChild(h('h3', { class: 'res-sub display' }, '틀린 문제 ' + wrongItems.length + '개 — 해설'));
+      wrongItems.forEach(function (w) {
+        const q = w.q;
+        const r = REGION_BY_ID.get(q.rid);
+        stage.appendChild(h('details', { class: 'res-item' },
+          h('summary', null,
+            h('span', { class: 'res-sum-main' },
+              h('span', { class: 'res-reg' }, r.flag + ' ' + r.name_ko),
+              h('span', { class: 'res-qtext' }, q.question)),
+            h('span', { class: 'acc-arrow', 'aria-hidden': 'true' }, '▸')),
+          h('div', { class: 'res-body' },
+            h('p', null, h('strong', null, '내 답: '), (w.pick === null || w.pick === undefined) ? '미응답' : LETTERS[w.pick] + ' “' + q.options[w.pick] + '”'),
+            h('p', null, h('strong', null, '정답: '), LETTERS[q.answer_index] + ' “' + q.options[q.answer_index] + '”'),
+            h('p', null, q.explanation))));
+      });
+    }
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     11. 핵심 비교표 (Matrix) — 데이터 원문 법규 조항에서 뽑은 수치
+     ════════════════════════════════════════════════════════════ */
+  const MATRIX = [
+    {
+      kicker: '도판 I · LABEL LAW',
+      title: '국가별 라벨 표기 최소 비율',
+      desc: '품종·빈티지·원산지·싱글 빈야드를 라벨에 쓰려면 와인의 몇 %가 그 주장을 충족해야 하는가. 각 국가 개요·산지 항목의 법규 원문에서 뽑았다.',
+      tables: [
+        {
+          title: '단일 품종 · 빈티지 · 원산지 · 싱글 빈야드 최소 비율',
+          minWidth: 880,
+          cols: ['국가·제도', '단일 품종', '빈티지', '원산지(지리명)', '싱글 빈야드·포도밭', '메모'],
+          rows: [
+            ['EU 공통\n(2019/33)', '85%', '85%', 'GI 85%\n(PGI 정의)', '—', 'EU로 수출되는 와인에도 이 기준이 적용된다(칠레 사례).'],
+            ['프랑스 AOC', '알자스 AOC 100%\n보르도 85%\n(2품종 이상 각 ≥15%)', '—', 'AOC 산지 규정', '—', '부르고뉴 그랑 크뤼는 품종 표기 금지. 론 에르미타주 시라 ≥85%.'],
+            ['이탈리아', '바롤로·바르바레스코 네비올로 100%\n프로세코 글레라 ≥85%', '—', 'DOCG·DOC 산지 규정', '‘vigna’ 단일밭 100%', 'Vigna는 MGA(추가지명)와 함께 표기.'],
+            ['스페인', '리오하 허가 적포도 5품종\n≥95%(제거 양조)\n≥85%(송이째 양조)', 'Reserva·Gran Reserva\n빈티지 필수', 'Rioja Vino de Zona·Pueblo ≥85%', 'Viñedo Singular는\n별도 고급 등급', '지명은 가장 작은 단위를 라벨·봉인에 표시.'],
+            ['독일', 'Qualitätswein(g.U.)\n한 Anbaugebiet 100%', '—', 'Landwein ≥85%', '—', 'Deutscher Wein은 주요 품종명 표기 제한.'],
+            ['포르투갈', 'Alvarinho(비뉴 베르드)\n단독 100% · 혼합 표기 ≥30%', '—', 'DOP·IGP 산지 규정', '—', '마데이라 품종명은 85% 이상 함유 시 표기 가능.'],
+            ['미국 연방(TTB)', '75%\n(예외 51%)', 'AVA 95%\n비 AVA 85%', '주·카운티 75%\nAVA 85%', '포도밭 이름 95%\nSingle Vineyard 100%', '복수 품종은 각 비율(%) 표시(±2%).'],
+            ['미국 캘리포니아', '연방 75%', '연방 기준', '‘California’·하위 지명\n100% 캘리포니아산', '연방 기준', '캘리포니아 주법(17 CCR §17015)이 연방보다 엄격.'],
+            ['미국 오리건', '90%\n(18품종 75%)', '연방: AVA 95%', '100% 오리건산\n+ 95% 해당 구획', '연방 기준', 'Pinot Noir·Chardonnay·Pinot Gris·Riesling은 90%.'],
+            ['미국 워싱턴', '연방 75%', '연방 95%', '95% 워싱턴산', '연방 기준', '주법 품종 최소비율은 없다.'],
+            ['호주', '85%', '85%', '단일 GI 85%\n복수 GI 총 95%', '—', 'LIP 기록을 7년 보관.'],
+            ['뉴질랜드', '85%', '85%', 'GI 85%\n+ 잔여 15%도 뉴질랜드산', '—', '블렌드는 내림차순, 표기 누락 금지.'],
+            ['아르헨티나', '85%', '85%', '등록된 IP·IG·DOC 명칭만', '—', '2~3품종 합계 85%·내림차순.'],
+            ['칠레', '75%\n(EU 수출 85%)', '75%', 'DO 75%\n(Costa·Andes 85%)', '—', 'EU 수출 와인은 EU 기준 85%를 맞춘다.'],
+            ['남아프리카공화국', '85%', '85%', 'WO 100%', 'Single Vineyard 100%\n(최대 6ha)', '2025년 Single Vine Wine 신설.']
+          ],
+          foot: '출처: 국가 개요 항목(usa_national_ttb, australia_national_lip_gi, new_zealand_national_gi, argentina_national_inv, chile_national_do, south_africa_national_wo)과 각 산지 항목의 legal_rules. EU 기준은 chile_national_do의 수출 기준 조항에서 확인한 Commission Delegated Reg. (EU) 2019/33 Art.50(1)(a)(i)·Art.49(1), Reg. (EU) No 1308/2013 Art.93(1)(b)(iii).'
+        }
+      ]
+    },
+    {
+      kicker: '도판 II · AGING LAW',
+      title: '이탈리아·스페인 숙성 규정',
+      desc: '최소 숙성 기간은 언제부터 계산하고, 그중 오크·병 숙성은 얼마나 요구하는가. 출시 가능 시점까지 함께 읽는다.',
+      tables: [
+        {
+          title: '이탈리아 — 바롤로 · 바르바레스코 · 브루넬로 · 키안티 클라시코 (+ 비노 노빌레)',
+          minWidth: 880,
+          cols: ['와인', '등급·유형', '최소 숙성', '오크·목재', '병 숙성', '출시·비고'],
+          rows: [
+            ['바롤로 DOCG', '기본', '38개월', '18개월 이상', '—', '수확 4년차 1/1부터 출시 · 네비올로 100%'],
+            ['바롤로 DOCG', 'Riserva', '62개월', '18개월 이상', '—', '수확 6년차 1/1부터 출시'],
+            ['바르바레스코 DOCG', '기본', '26개월', '9개월 이상', '—', '수확 3년차 1/1부터 출시'],
+            ['바르바레스코 DOCG', 'Riserva', '50개월', '9개월 이상', '—', '수확 5년차 1/1부터 출시'],
+            ['브루넬로 디 몬탈치노 DOCG', '기본', '오크 24개월 + 병 4개월', '24개월 (크기 무관)', '4개월', '수확 포함 5년이 끝난 다음 해 1/1부터 출시'],
+            ['브루넬로 디 몬탈치노 DOCG', 'Riserva', '오크 24개월 + 병 6개월', '24개월', '6개월', '수확 포함 6년이 끝난 다음 해 1/1부터 출시'],
+            ['키안티 클라시코', 'Annata(기본)', '규정 숙성 없음\n(컨소시엄 요약 12개월)', '—', '—', '수확 이듬해 10/1부터 출시 · 총 알코올 ≥12.0%'],
+            ['키안티 클라시코', 'Riserva', '24개월', '—', '3개월 이상', '총 알코올 ≥12.5%'],
+            ['키안티 클라시코', 'Gran Selezione', '30개월', '—', '3개월 이상', '총 알코올 ≥13.0% · UGA 표기는 Gran Selezione에만'],
+            ['비노 노빌레 디 몬테풀치아노 DOCG', '기본', '24개월\n(수확 이듬해 1/1부터)', '24개월 또는 18개월(+기타 용기) 또는 12개월(+병 6개월)', '선택 3안에 포함', '산지오베제 ≥70% · 3가지 숙성 조합 중 선택'],
+            ['비노 노빌레 디 몬테풀치아노 DOCG', 'Riserva', '36개월', '—', '6개월 포함', '총 알코올 ≥13.0%']
+          ],
+          foot: '출처: italy-piemonte·italy-toscana 항목의 legal_rules. 바롤로·바르바레스코는 수확 연도 11월 1일부터 기간을 계산한다.'
+        },
+        {
+          title: '스페인 — 리오하 · 리베라 델 두에로 · 카바',
+          minWidth: 880,
+          cols: ['와인·등급', '유형', '최소 숙성', '오크·목재', '병 숙성', '출시·비고'],
+          rows: [
+            ['리오하 DOCa', 'Crianza (적포도)', '24개월', '12개월', '나머지 병 숙성', '약 225L 오크통 기준'],
+            ['리오하 DOCa', 'Reserva (적포도)', '36개월', '12개월', '6개월 이상', '빈티지 연도 표기 필수'],
+            ['리오하 DOCa', 'Gran Reserva (적포도)', '60개월', '24개월', '24개월', '빈티지 연도 표기 필수'],
+            ['리오하 DOCa', 'Crianza / Reserva / Gran Reserva (백·로사도)', '18 / 24 / 48개월', '6개월', '—', '2019년 승인으로 백·로사도 Crianza 24 → 18개월'],
+            ['리오하 품질 스파클링', 'Reserva / Gran Añada', '24 / 36개월', '—', '—', '티라주~디고즈망 기준 · Gran Añada는 빈티지 표기'],
+            ['리베라 델 두에로 DO', 'Crianza (적포도)', '24개월', '12개월', '—', '오크통 최대 330L(주로 225L)'],
+            ['리베라 델 두에로 DO', 'Reserva (적포도)', '36개월', '12개월', '나머지 병 숙성', '숙성 기간은 오크통 입고 시점부터'],
+            ['리베라 델 두에로 DO', 'Gran Reserva (적포도)', '60개월', '24개월', '나머지 병 숙성', '백·로사도는 Crianza 18 / Reserva 24 / Gran Reserva 48개월(오크 6개월)'],
+            ['카바 DO', 'Cava de Guarda', '9개월', '—', '—', '티라주~디고즈망을 같은 병에서'],
+            ['카바 DO', 'Guarda Superior Reserva', '18개월', '—', '—', '2024년 개정 (2020년 규정은 15개월)'],
+            ['카바 DO', 'Guarda Superior Gran Reserva', '30개월', '—', '—', '유기농 인증 포도밭·수령 10년·최대 10,000 kg/ha'],
+            ['카바 DO', 'Guarda Superior Paraje Calificado', '36개월', '—', '—', '손 수확·포도송이째 입고']
+          ],
+          foot: '출처: spain-rioja·spain-ribera-del-duero·spain-cava 항목의 legal_rules. 리베라 델 두에로에는 Roble/Barrica(오크통 최소 3개월) 같은 간소화 표기도 있다.'
+        }
+      ]
+    },
+    {
+      kicker: '도판 III · CHAMPAGNE',
+      title: '샴페인 도사주 & 생산자 코드',
+      desc: '라벨 끝의 두 글자와 당도 명칭만 읽어도 병입 주체와 스타일이 드러난다.',
+      tables: [
+        {
+          title: '당도 표기와 잔당(g/L)',
+          minWidth: 460,
+          cols: ['당도 표기', '잔당(g/L)'],
+          rows: [
+            ['Brut Nature / Pas Dosé / Dosage Zéro', '<3 (당 첨가 없음)'],
+            ['Extra Brut', '0–6'],
+            ['Brut', '<12'],
+            ['Extra Dry', '12–17'],
+            ['Sec', '17–32'],
+            ['Demi-Sec', '32–50'],
+            ['Doux', '>50']
+          ],
+          foot: '샴페인의 약 90%가 Brut. 법정 최소 숙성: NV 15개월(그중 lees 12개월) · Vintage 36개월. 최소 당도 143 g/L·자연 알코올 9%.'
+        },
+        {
+          title: '생산자 코드 (라벨 하단 두 글자 + 등록번호)',
+          minWidth: 640,
+          cols: ['코드', '풀네임', '뜻'],
+          rows: [
+            ['NM', 'Négociant-Manipulant', '포도·포도즙·와인을 사서 자기 양조장에서 양조·판매하는 메종'],
+            ['RM', 'Récoltant-Manipulant', '자기 포도만으로 자기 양조장에서 양조·판매하는 그르워'],
+            ['CM', 'Coopérative de Manipulation', '조합이 조합원 포도로 양조'],
+            ['RC', 'Récoltant-Coopérateur', '조합원이 조합이 만든 와인을 자기 라벨로 판매'],
+            ['SR', 'Société de Récoltants', '주로 가족인 재배자들이 모여 공동 라벨로 판매'],
+            ['ND', 'Négociant-Distributeur', '완성된 병을 사서 자기 양조장에서 라벨링'],
+            ['MA', 'Marque d’Acheteur / Marque Auxiliaire', '생산자가 아닌 제3자(유통사·식당 등)의 브랜드']
+          ],
+          foot: '출처: champagne 항목 legal_rules 「당도(dosage) 표기」·「생산자 코드」·「법정 최소 숙성」.'
+        }
+      ]
+    },
+    {
+      kicker: '도판 IV · GERMANY & AUSTRIA',
+      title: '프래디카트(°Oe) · VDP 4단계 · 바하우 3단계',
+      desc: '독일은 수확 당도(°Oe)로, VDP는 포도밭 등급으로, 오스트리아 바하우는 알코올 도수로 스타일을 가른다.',
+      tables: [
+        {
+          title: '독일 프래디카트 최소 당도 (°Oe)',
+          minWidth: 480,
+          cols: ['Prädikat', 'Mosel', 'Rheingau', 'Pfalz'],
+          rows: [
+            ['Kabinett', '73', '75', '73'],
+            ['Spätlese', '80', '85', '85'],
+            ['Auslese', '88', '95', '92'],
+            ['Beerenauslese', '110', '125', '120'],
+            ['Eiswein', '110', '125', '120'],
+            ['Trockenbeerenauslese', '150', '150', '150']
+          ],
+          foot: '리슬링 기준(°Oe). Mosel: 엘블링 카비네트 70, 기타 백포도 슈펫레제 85·아우스레제 93, 적포도 80·88. Rheingau: 아우스레제 95는 리슬링 기준(기타 백 100·적 105), 카비네트 75는 모든 백포도주. Pfalz: 슈펫레제·아우스레제는 기타 품종에 90·100 적용.'
+        },
+        {
+          title: 'VDP 4단계 분류',
+          minWidth: 680,
+          cols: ['VDP 등급', '한글', '핵심 규정', '최대 수확량'],
+          rows: [
+            ['VDP.Grosse Lage', '그로세 라게', '최상위 밭. 건조 와인은 Grosses Gewächs(GG), 단 포도·귀부는 전통 Prädikat. 손 수확·완전 성숙·시험위원회 검증. GG 백포도는 수확 이듬해 9월경부터 출시', '50 hl/ha'],
+            ['VDP.Erste Lage', '에르스테 라게', '1급 밭. 건조 와인은 Qualitätswein trocken + 1G 엠블럼. 손 수확·최소 성숙도 보장·검증. 마을명+밭명 표기', '60 hl/ha'],
+            ['VDP.Ortswein', '오르츠바인', '한 마을 안의 좋은 밭. 지역 품종만 사용, 마을명으로 원산지 표시', '75 hl/ha'],
+            ['VDP.Gutswein', '구츠바인', 'VDP의 기초 와인. 자기 포도밭, 지역 전통 품종 최소 80%', '75 hl/ha']
+          ],
+          foot: '출처: germany 항목 vdp_classification.'
+        },
+        {
+          title: '오스트리아 바하우 Vinea Wachau 3스타일',
+          minWidth: 560,
+          cols: ['스타일', '알코올', '설명'],
+          rows: [
+            ['Steinfeder\n(슈타인페더)', '최대 11.5% vol', '가볍고 향기로운 스타일. 이름은 바하우 테라스의 유럽 깃털풀에서.'],
+            ['Federspiel\n(페더슈필)', '최대 12.5% vol\n(통상 11.5~12.5%)', '우아함과 깊이의 균형. 이름은 매 사냥의 미끼 ‘페더슈필’에서.'],
+            ['Smaragd\n(슈마라크트)', '최소 12.5% vol\n(보통 12.5~14.5%)', '가장 복합적이고 장수하는 스타일. 이름은 초록 도마뱀 ‘Smaragdeidechse’에서.']
+          ],
+          foot: '세 스타일 모두 화이트·드라이·오크 향 없음·보당 금지·손 수확을 전제로 한다. 2023년부터 회원은 Sustainable Austria 인증을 받아야 한다. 별도로 오스트리아 DAC 체계는 17개 DAC로 운영된다.'
+        }
+      ]
+    }
+  ];
+
+  function buildMatrixTable(t) {
+    const table = h('table', { class: 'mtable', style: 'min-width:' + (t.minWidth || 620) + 'px' },
+      h('thead', null, h('tr', null, t.cols.map(c => h('th', { scope: 'col' }, c)))),
+      h('tbody', null, t.rows.map(function (row) {
+        return h('tr', null, row.map(function (cell, ci) {
+          const el = h(ci === 0 ? 'th' : 'td', ci === 0 ? { scope: 'row' } : null);
+          appendRich(el, cell);
+          return el;
+        }));
+      }))
+    );
+    return h('div', { class: 'mtable-block' },
+      t.title ? h('h3', { class: 'mtable-title display' }, t.title) : null,
+      h('p', { class: 'scroll-hint', 'aria-hidden': 'true' }, '← 표를 옆으로 밀어서 보기 →'),
+      h('div', { class: 'table-wrap', role: 'region', 'aria-label': t.ariaLabel || t.title || '비교표', tabindex: '0' }, table),
+      t.foot ? h('p', { class: 'mtable-foot' }, t.foot) : null
+    );
+  }
+  function renderMatrix() {
+    const stage = document.getElementById('matrix-stage');
+    if (!stage || stage.getAttribute('data-rendered') === '1') return;
+    stage.setAttribute('data-rendered', '1');
+    MATRIX.forEach(function (p) {
+      const plate = h('section', { class: 'plate' },
+        h('div', { class: 'plate-kicker' }, p.kicker),
+        h('h2', { class: 'plate-title display' }, p.title),
+        p.desc ? h('p', { class: 'plate-desc' }, p.desc) : null,
+        p.tables.map(buildMatrixTable));
+      stage.appendChild(plate);
+    });
+    stage.appendChild(h('p', { class: 'foot-note' }, '수치는 2026-12-25 기준 데이터 원문(2026-12-25 확인)의 legal_rules·부가 구조에서 옮겼다. AOC·DO 등 생산규정은 자주 개정되므로 시험 직전 최신 공고를 다시 확인할 것.'));
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     12. 탭 전환 · 초기화
+     ════════════════════════════════════════════════════════════ */
+  function setTab(tab, opts) {
+    opts = opts || {};
+    tab = validTab(tab);
+    state.tab = tab;
+    SS.set('wine_ui_tab', tab);
+    closePhotoModal();
+    Array.prototype.forEach.call(document.querySelectorAll('.view'), function (v) {
+      v.hidden = v.id !== 'view-' + tab;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function (b) {
+      const on = b.getAttribute('data-tab') === tab;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    if (tab === 'atlas') {
+      updateMastery();
+      renderAtlasList();
+    } else if (tab === 'labels') {
+      refreshLabelDeck(false);
+      renderLabelControls();
+      renderLabelStage();
+    } else if (tab === 'photo') {
+      renderPhoto();
+    } else if (tab === 'quiz') {
+      renderQuiz();
+    } else if (tab === 'classes') {
+      renderClasses();
+    } else if (tab === 'matrix') {
+      renderMatrix();
+    }
+    if (!opts.keepScroll) window.scrollTo(0, 0);
+  }
+
+  function updateChromeMetrics() {
+    const ab = document.querySelector('.appbar');
+    if (ab) document.documentElement.style.setProperty('--appbar-h', ab.offsetHeight + 'px');
+    const tb = document.getElementById('tabbar');
+    if (tb) {
+      if (window.matchMedia && window.matchMedia('(min-width: 900px)').matches) tb.setAttribute('aria-orientation', 'vertical');
+      else tb.setAttribute('aria-orientation', 'horizontal');
+    }
+  }
+
+  function initChrome() {
+    const tabbar = document.getElementById('tabbar');
+    Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function (b) {
+      b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+    });
+    tabbar.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const btns = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+      const idx = btns.indexOf(document.activeElement);
+      if (idx < 0) return;
+      e.preventDefault();
+      const dir = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1;
+      btns[(idx + dir + btns.length) % btns.length].focus();
+    });
+
+    document.getElementById('theme-toggle').addEventListener('click', function () {
+      setTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
+    });
+    updateThemeBtn();
+    if (!SS.get('wine_ui_theme') && mqDark && mqDark.addEventListener) {
+      mqDark.addEventListener('change', function (e) {
+        if (!SS.get('wine_ui_theme')) setTheme(e.matches ? 'dark' : 'light', false);
+      });
+    }
+
+    document.getElementById('detail-back').addEventListener('click', function () { closeDetail(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && document.getElementById('pq-modal')) { closePhotoModal(); return; }
+      if (e.key === 'Escape' && !detailEl.hidden) { closeDetail(); return; }
+      if (!detailEl.hidden) return;
+      const tag = (e.target && e.target.tagName) || '';
+      if (state.tab === 'labels' && !/^(INPUT|SELECT|TEXTAREA)$/.test(tag)) {
+        if (e.key === 'ArrowRight') { e.preventDefault(); labelStep(1, true); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); labelStep(-1, true); }
+      }
+    });
+
+    const input = document.getElementById('atlas-search');
+    const clear = document.getElementById('atlas-search-clear');
+    input.value = state.atlas.q;
+    paintSearchClear();
+    input.addEventListener('input', function () {
+      state.atlas.q = input.value;
+      SS.set('wine_ui_atlas_q', state.atlas.q);
+      paintSearchClear();
+      renderAtlasList();
+    });
+    clear.addEventListener('click', function () {
+      input.value = '';
+      state.atlas.q = '';
+      SS.set('wine_ui_atlas_q', '');
+      paintSearchClear();
+      renderAtlasList();
+      input.focus();
+    });
+    buildAtlasChips();
+
+    document.getElementById('label-region-select').addEventListener('change', function (e) {
+      state.labels.region = e.target.value;
+      SS.set('wine_ui_label_region', e.target.value);
+      refreshLabelDeck(true);
+      renderLabelStage();
+    });
+
+    /* v2: 등급 명단 검색 */
+    const clsInput = document.getElementById('cls-search');
+    const clsClear = document.getElementById('cls-search-clear');
+    if (clsInput && clsClear) {
+      clsInput.value = state.classes.q;
+      paintClsClear();
+      clsInput.addEventListener('input', function () {
+        state.classes.q = clsInput.value;
+        SS.set('wine_ui_cls_q', state.classes.q);
+        paintClsClear();
+        renderClasses();
+      });
+      clsClear.addEventListener('click', function () {
+        clsInput.value = '';
+        state.classes.q = '';
+        SS.set('wine_ui_cls_q', '');
+        paintClsClear();
+        renderClasses();
+        clsInput.focus();
+      });
+    }
+  }
+
+  window.addEventListener('popstate', function () {
+    if (!detailEl.hidden) closeDetail({ fromPop: true });
+  });
+  window.addEventListener('resize', updateChromeMetrics);
+
+  function init() {
+    initChrome();
+    updateChromeMetrics();
+    labelDeck = buildLabelDeck();
+    setTab(state.tab, { keepScroll: true });
+    window.scrollTo(0, 0);
+    const did = SS.get('wine_ui_detail');
+    if (did && REGION_BY_ID.has(did)) openDetail(did, { pushHistory: false });
+  }
+  init();
+})();
+</script>
+</body>
+</html>
