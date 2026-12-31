@@ -1135,6 +1135,11 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
           <h1 class="view-title display">등급 명단</h1>
           <p class="view-sub">공식 등급별 와이너리·포도밭 전체 명단 — 9개 산지 39개 등급 1,082개 항목을 이름·마을·등급으로 실시간 검색한다.</p>
         </div>
+        <button class="ls-open" id="ls-open-btn" type="button" aria-haspopup="dialog" aria-label="와인 라벨 스캔 — 라벨 사진으로 등급 찾기">
+          <span class="ls-open-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.2h3l1.6-2.4h6.8L17 8.2h3a1.6 1.6 0 0 1 1.6 1.6v8a1.6 1.6 0 0 1-1.6 1.6H4a1.6 1.6 0 0 1-1.6-1.6v-8A1.6 1.6 0 0 1 4 8.2z"/><circle cx="12" cy="13.4" r="3.3"/></svg></span>
+          <span class="ls-open-txt"><span class="ls-open-title">📷 라벨 스캔</span><span class="ls-open-sub">와인 라벨 사진 한 장으로 등급·와이너리 찾기 (브라우저 안에서만 인식)</span></span>
+          <span class="ls-open-go" aria-hidden="true">›</span>
+        </button>
         <div class="search-box" role="search">
           <span class="search-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.6"/><path d="M15.7 15.7l4.4 4.4"/></svg></span>
           <input id="cls-search" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="검색 예: Mouton, Lynch, 크뤼 부르주아, Pauillac, Musigny" aria-label="등급·와이너리·밭·마을 검색">
@@ -6086,7 +6091,15 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     if (did && REGION_BY_ID.has(did)) openDetail(did, { pushHistory: false });
   }
   init();
+  /* v5 라벨 스캐너(wine-label-scanner.js)가 앱 화면 이동에 쓸 수 있게 공개 */
+  window.WINE_ATLAS_BRIDGE = {
+    wikiGoCls: wikiGoCls,
+    openWineryProfile: openWineryProfile,
+    showOnWineryMap: showOnWineryMap,
+    setTab: setTab
+  };
 })();
 </script>
+<script src="wine-label-scanner.js"></script>
 </body>
 </html>
