@@ -243,6 +243,30 @@
       });
     });
 
+    /* 2-C2. 산지 아틀라스의 아펠라시옹(빌라주·지역 AOC)과 산지 영문 이름 — 마을급 라벨 대응 */
+    var appKeys = {};
+    function addApp(nm, rid, regionKo, sub, country) {
+      nm = String(nm == null ? '' : nm).replace(/\([^)]*\)/g, ' ').replace(/\/.*$/, '').replace(/\s+/g, ' ').trim();
+      if (!nm || !/[a-zA-Z]{3,}/.test(nm) || /[가-힣]/.test(nm)) return;
+      var key = toksKey(tokenize(nm));
+      if (!key || clsKeys[key] || winKeys[key] || wineKeys[key] || appKeys[key]) return;
+      var e = { idx: entities.length, kind: 'app', key: key, name: nm, cls: null, moreCls: [], win: null, wine: null, altNames: [], scoreHints: null,
+                app: { rid: rid, regionKo: regionKo, subregion: sub || '', country: country || '' } };
+      entities.push(e); appKeys[key] = e;
+    }
+    var AD = W.WINE_ATLAS_DATA || {};
+    (AD.regions || []).forEach(function (reg) {
+      (reg.subregions_and_vineyards || []).forEach(function (sr) {
+        (sr.key_appellations || []).forEach(function (ap) { addApp(ap, reg.id, reg.name_ko || reg.id, sr.name_en || sr.name_ko || '', reg.country || ''); });
+      });
+    });
+    var WG = W.WINE_WINMAP_GEO || {};
+    (WG.zones || []).forEach(function (z) {
+      if (z.sub) return;
+      var rid = String(z.id || '').replace(/^de-.*$/, 'germany').replace(/^bd-.*$/, 'bordeaux');
+      String(z.en || '').split(/\s*\/\s*/).forEach(function (nm) { addApp(nm, rid, z.label || rid, '', ''); });
+    });
+
     /* 2-D. 와이너리 별칭(영문) — 다른 엔티티의 이름과 겹치지 않는 것만 이름에 더한다 */
     var allKeys = {};
     Object.keys(clsKeys).forEach(function (k) { allKeys[k] = 1; });
@@ -445,8 +469,23 @@
         var qcov = den ? num / den : 0;
         var fullPhrase = ns.fullStr.length >= 4 && qFull.indexOf(ns.fullStr) >= 0;
         var distPhrase = !!(ns.distStr && qDistStr.indexOf(ns.distStr) >= 0);
-        var phrase = fullPhrase || distPhrase;
-        var score = 0.72 * ccov + 0.28 * qcov + (fullPhrase ? 0.12 : (distPhrase ? 0.06 : 0));   /* 문구 일치 보너스 — 1.0 초과 가능, 순위용 */
+        /* OCR 오차 허용 문구 일치: 이름 토큰이 질의 토큰에 연달아 sim≥0.8로 나타나면(예: ORTON-CHARLEMAGNE→Corton-Charlemagne) 문구 일치로 본다 */
+        var fuzzyPhrase = false;
+        if (!fullPhrase && !distPhrase && ns.toks.length >= 2 && ns.toks.length <= 5) {
+          var anyDistinct = false;
+          for (var fk = 0; fk < ns.toks.length; fk++) if (!ns.toks[fk].g) { anyDistinct = true; break; }
+          if (anyDistinct) {
+            for (var fs = 0; fs + ns.toks.length <= qUniq.length && !fuzzyPhrase; fs++) {
+              var okAll = true;
+              for (var fk2 = 0; fk2 < ns.toks.length; fk2++) {
+                if (simQ(qUniq[fs + fk2], ns.toks[fk2].t) < 0.8) { okAll = false; break; }
+              }
+              if (okAll) fuzzyPhrase = true;
+            }
+          }
+        }
+        var phrase = fullPhrase || distPhrase || fuzzyPhrase;
+        var score = 0.72 * ccov + 0.28 * qcov + (fullPhrase ? 0.12 : (distPhrase ? 0.06 : (fuzzyPhrase ? 0.12 : 0)));   /* 문구 일치 보너스 — 1.0 초과 가능, 순위용 */
         var candRes = { ns: ns, ccov: ccov, qcov: qcov, phrase: phrase, score: score, strong: strong, matched: matchedInfo };
         if (!bestName || candRes.score > bestName.score) bestName = candRes;
       }
@@ -468,8 +507,10 @@
       if (bestName.ccov < 0.45 && !bestName.phrase) return;
       if (bestName.score < MED_CONF) return;
 
+      /* 아펠라시옹·산지 이름은 등급·와이너리보다 한 단계 낮춰, 같은 글씨에 등급/와이너리가 함께 걸리면 그쪽이 앞선다 */
+      var finalScore = e.kind === 'app' ? bestName.score * 0.95 : bestName.score;
       scored.push({
-        entity: e, score: bestName.score, ccov: bestName.ccov, qcov: bestName.qcov, phrase: bestName.phrase,
+        entity: e, score: finalScore, ccov: bestName.ccov, qcov: bestName.qcov, phrase: bestName.phrase,
         strong: bestName.strong, matched: bestName.matched, singleCap: capNote
       });
     });
@@ -902,39 +943,62 @@
     img.src = url;
   }
 
-  /* 오프스크린 캔버스: 큰 사진은 긴 변 1500px로 줄이고(작은 사진은 그대로 — 실측에서 확대·샤픈은 오히려 OCR 저하),
-     enhance=true면 그레이스케일 + 대비 신장(최소~최대)을 적용한다. 2차 인식 fallback으로만 쓴다. */
-  function preprocessToCanvas(src, enhance) {
+  /* 오프스크린 캔버스 전처리 — mode: 'raw' | 'gray' | 'bin'
+     raw: 색 그대로(긴 변 1500px 제한) · gray: 그레이스케일 + 1~99% 대비 신장 · bin: Otsu 이진화(어두운 배경이면 자동 반전).
+     작은 사진(긴 변<700px)은 gray/bin에서 2배 확대해 Tesseract가 글자 높이를 잡기 쉽게 한다. */
+  function preprocessToCanvas(src, mode) {
+    mode = mode || 'raw';
     var w = src.videoWidth || src.naturalWidth || src.width;
     var h = src.videoHeight || src.naturalHeight || src.height;
-    var scale = 1;
     var long = Math.max(w, h);
-    if (long > 1500) scale = 1500 / long;
-    var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+    var scale = long > 1500 ? 1500 / long : 1;
+    var up = (mode !== 'raw' && long * scale < 700) ? 2 : 1;
+    var cw = Math.max(1, Math.round(w * scale * up)), ch = Math.max(1, Math.round(h * scale * up));
     var c = document.createElement('canvas');
     c.width = cw; c.height = ch;
     var ctx = c.getContext('2d', { willReadFrequently: true });
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(src, 0, 0, cw, ch);
-    if (enhance) {
-      try {
-        var id = ctx.getImageData(0, 0, cw, ch);
-        var d = id.data, n = cw * ch, g = new Float32Array(n), i, j;
-        var mn = 255, mx = 0;
+    if (mode === 'raw') return c;
+    try {
+      var id = ctx.getImageData(0, 0, cw, ch), d = id.data, n = cw * ch;
+      var g = new Uint8ClampedArray(n), hist = new Uint32Array(256), i, j, v;
+      for (i = 0, j = 0; i < d.length; i += 4, j++) {
+        v = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        g[j] = v; hist[v]++;
+      }
+      if (mode === 'gray') {
+        var lo = 0, hi = 255, acc = 0, cut = n * 0.01;
+        for (v = 0; v < 256; v++) { acc += hist[v]; if (acc > cut) { lo = v; break; } }
+        acc = 0;
+        for (v = 255; v >= 0; v--) { acc += hist[v]; if (acc > cut) { hi = v; break; } }
+        var rng = Math.max(1, hi - lo);
         for (i = 0, j = 0; i < d.length; i += 4, j++) {
-          var v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          g[j] = v; if (v < mn) mn = v; if (v > mx) mx = v;
-        }
-        var range = Math.max(1, mx - mn);
-        for (i = 0, j = 0; i < d.length; i += 4, j++) {
-          var q = Math.round((g[j] - mn) / range * 255);
+          var q = Math.round((g[j] - lo) / rng * 255);
           q = q < 0 ? 0 : (q > 255 ? 255 : q);
           d[i] = q; d[i + 1] = q; d[i + 2] = q; d[i + 3] = 255;
         }
-        ctx.putImageData(id, 0, 0);
-      } catch (e) { /* 캔버스 읽기 실패 시 원본 그대로 OCR */ }
-    }
+      } else {
+        var sum = 0; for (v = 0; v < 256; v++) sum += v * hist[v];
+        var sumB = 0, wB = 0, best = 0, thr = 128;
+        for (v = 0; v < 256; v++) {
+          wB += hist[v]; if (!wB) continue;
+          var wF = n - wB; if (!wF) break;
+          sumB += v * hist[v];
+          var mB = sumB / wB, mF = (sum - sumB) / wF;
+          var bt = wB * wF * (mB - mF) * (mB - mF);
+          if (bt > best) { best = bt; thr = v; }
+        }
+        var dark = 0; for (v = 0; v <= thr; v++) dark += hist[v];
+        var lightText = dark > n * 0.5;   /* 어두운 픽셀이 다수 → 밝은 글씨(어두운 병·배경) → 반전 */
+        for (i = 0, j = 0; i < d.length; i += 4, j++) {
+          var qb = lightText ? (g[j] > thr ? 0 : 255) : (g[j] > thr ? 255 : 0);
+          d[i] = qb; d[i + 1] = qb; d[i + 2] = qb; d[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(id, 0, 0);
+    } catch (e) { /* 캔버스 읽기 실패 시 원본 그대로 OCR */ }
     return c;
   }
 
@@ -1039,8 +1103,15 @@
     UI.result.appendChild(el('p', { class: 'ls-note' }, '사진을 처리하지 못했어요(' + ((e && e.message) || '알 수 없는 오류') + '). 다른 사진으로 다시 시도해 주세요.'));
   }
 
-  /* 파이프라인: 캔버스/이미지 → (1차) 원본 색·크기만 정리해 OCR → 매칭.
-     명단에 없음이면 (2차) 그레이스케일+대비 신장 이미지로 한 번 더 읽어 더 나은 쪽을 쓴다. */
+  /* 파이프라인: 캔버스/이미지 → 최대 4개 패스(원본 → 대비 보정 → 이진화 → 흑백 부분 판독)로 OCR·매칭.
+     패스마다 판정(높음/후보/없음)과 점수를 비교해 가장 좋은 결과를 쓰고, 높음(≥0.86)이면 조기 종료. */
+  var OCR_PASSES = [
+    { mode: 'raw', psm: '6', tag: '' },
+    { mode: 'raw', psm: '11', tag: '부분 판독 2차' },
+    { mode: 'gray', psm: '3', tag: '대비 보정 3차' },
+    { mode: 'gray', psm: '11', tag: '대비 보정 부분 판독 4차' },
+    { mode: 'bin', psm: '11', tag: '이진화 5차' }
+  ];
   function verdictRank(r) {
     if (!r) return -1;
     return (r.verdict === 'high' ? 2 : (r.verdict === 'medium' ? 1 : 0)) * 10 + (r.top ? r.top.score : 0);
@@ -1048,7 +1119,7 @@
 
   function runPipeline(source) {
     var canvas;
-    try { canvas = preprocessToCanvas(source, false); } catch (e) { showPipelineError(e); return; }
+    try { canvas = preprocessToCanvas(source, 'raw'); } catch (e) { showPipelineError(e); return; }
     var thumbUrl = makeThumb(canvas);
     if (thumbUrl) { UI.thumb.src = thumbUrl; UI.thumb.hidden = false; } else UI.thumb.hidden = true;
     UI.secCam.hidden = true;
@@ -1061,13 +1132,15 @@
 
     var t0 = nowMs();
     OCR.pass = 1;
+    OCR.passLog = [];
     OCR.onLog = function (m) {
       if (!m) return;
       var st = m.status || '';
       var pr = Math.max(0, Math.min(1, Number(m.progress) || 0));
       if (st === 'recognizing text') {
-        if (OCR.pass === 2) setBar(62 + pr * 34, '글씨 읽는 중… 대비 보정 2차 ' + Math.round(pr * 100) + '%');
-        else setBar(30 + pr * 62, '글씨 읽는 중… ' + Math.round(pr * 100) + '%');
+        var k = Math.max(0, Math.min(OCR_PASSES.length - 1, (OCR.pass || 1) - 1));
+        var def = OCR_PASSES[k];
+        setBar(30 + k * 12 + pr * 11, '글씨 읽는 중…' + (def.tag ? ' ' + def.tag : '') + ' ' + Math.round(pr * 100) + '%');
       } else if (!OCR.engineLoaded) {
         setBar(4 + pr * 24, 'OCR 엔진 불러오는 중… ' + Math.round(pr * 100) + '%');
       }
@@ -1081,34 +1154,50 @@
 
     withTimeout(ensureWorker(), 60000, 'engine').then(function (worker) {
       OCR.engineLoaded = true;
-      setBar(30, '글씨 읽는 중… 0%');
-      var tRec = nowMs();
-      return withTimeout(worker.recognize(canvas), 60000, 'recognize').then(function (resA) {
-        var data = (resA && resA.data) || {};
-        var textA = cleanOcrText(data.text || '');
-        var matchA = textA ? matchText(textA) : null;
-        var pass1 = { data: data, text: textA, match: matchA, recMs: Math.round(nowMs() - tRec) };
-        if (matchA && matchA.verdict !== 'none') return pass1;
-        /* 1차에서 명단에 없음 → 2차(그레이스케일 + 대비 신장) */
-        var canvas2 = null;
-        try { canvas2 = preprocessToCanvas(source, true); } catch (e) {}
-        if (!canvas2) return pass1;
-        OCR.pass = 2;
-        setBar(62, '글씨 읽는 중… 대비 보정 2차');
-        var tRec2 = nowMs();
-        return withTimeout(worker.recognize(canvas2), 45000, 'recognize').then(function (resB) {
-          var dataB = (resB && resB.data) || {};
-          var textB = cleanOcrText(dataB.text || '');
-          var matchB = textB ? matchText(textB) : null;
-          if (verdictRank(matchB) > verdictRank(matchA)) {
-            return { data: dataB, text: textB, match: matchB, recMs: pass1.recMs + Math.round(nowMs() - tRec2), pass: 2, twoPass: true };
+      var state = { best: null, curPsm: null };
+      function runPass(k) {
+        var def = OCR_PASSES[k];
+        OCR.pass = k + 1;
+        var cv = null;
+        try { cv = k === 0 ? canvas : preprocessToCanvas(source, def.mode); } catch (e) { cv = null; }
+        if (!cv) return k >= OCR_PASSES.length - 1 ? Promise.resolve(state.best) : runPass(k + 1);
+        setBar(30 + k * 12, '글씨 읽는 중…' + (def.tag ? ' ' + def.tag : '') + ' 0%');
+        var chain = Promise.resolve();
+        if (state.curPsm !== def.psm) {
+          state.curPsm = def.psm;
+          chain = Promise.resolve().then(function () { return worker.setParameters({ tessedit_pageseg_mode: def.psm }); }).catch(function () {});
+        }
+        var t1 = nowMs();
+        return chain.then(function () {
+          return withTimeout(worker.recognize(cv), 25000, 'recognize');
+        }).then(function (res) {
+          var data = (res && res.data) || {};
+          var text = cleanOcrText(data.text || '');
+          var match = text ? matchText(text) : null;
+          var cand = { data: data, text: text, match: match, recMs: Math.round(nowMs() - t1), pass: k + 1 };
+          OCR.passLog.push({ pass: k + 1, conf: data.confidence, verdict: match ? match.verdict : 'none', top: match && match.top ? match.top.entity.name : null, score: match && match.top ? Math.round(match.top.score * 100) / 100 : null, text: String(text || '').slice(0, 260) });
+          if (!state.best || verdictRank(match) > verdictRank(state.best.match) + 0.001 ||
+              (Math.abs(verdictRank(match) - verdictRank(state.best.match)) <= 0.001 && (data.confidence || 0) > (state.best.data.confidence || 0) && verdictRank(match) >= verdictRank(state.best.match))) {
+            if (!state.best || verdictRank(match) >= verdictRank(state.best.match)) state.best = cand;
           }
-          return pass1;
-        }, function () { return pass1; });
-      });
+          var v = match ? match.verdict : 'none';
+          if (v === 'high' && match.top && match.top.score >= 0.86) return state.best;
+          if (k >= OCR_PASSES.length - 1 || (nowMs() - t0) > 24000) return state.best;
+          return runPass(k + 1);
+        }, function () {   /* 이 패스 실패·타임아웃 → 다음 패스로 */
+          if (k >= OCR_PASSES.length - 1 || (nowMs() - t0) > 24000) return state.best;
+          return runPass(k + 1);
+        });
+      }
+      return runPass(0);
     }).then(function (win) {
+      if (!win) {
+        OCR.lastRun = { error: 'no-pass', ocrMs: Math.round(nowMs() - t0) };
+        enterManualFallback('라벨 글씨를 자동으로 읽지 못했어요. 아래 입력칸에 라벨의 와인 이름을 직접 입력하고 「다시 찾기」를 눌러 주세요.', { hint: '라벨의 큰 글씨(와이너리 이름·아펠라시옹)를 그대로 적으면 됩니다.' });
+        return;
+      }
       var tEnd = nowMs();
-      OCR.lastRun = { ocrMs: Math.round(tEnd - t0), recMs: win.recMs, conf: win.data.confidence, raw: win.text, source: 'ocr', pass: win.pass || 1 };
+      OCR.lastRun = { ocrMs: Math.round(tEnd - t0), recMs: win.recMs, conf: win.data.confidence, raw: win.text, source: 'ocr', pass: win.pass || 1, passes: OCR.pass, passLog: OCR.passLog };
       UI.textarea.value = win.text;
       UI.secEdit.hidden = false;
       setBar(95, '등급 명단 대조 중…');
@@ -1120,7 +1209,7 @@
         OCR.lastRun.verdict = r.verdict;
         setBar(100, '완료');
         hideStatus();
-        renderResult(r, { ocr: true, conf: win.data.confidence, emptyOcr: !String(UI.textarea.value).trim(), twoPass: !!win.twoPass });
+        renderResult(r, { ocr: true, conf: win.data.confidence, emptyOcr: !String(UI.textarea.value).trim(), twoPass: (win.pass || 1) > 1 });
       }, 40);
     }).catch(function (err) {
       OCR.lastRun = { error: String((err && err.code) || (err && err.name) || err), ocrMs: Math.round(nowMs() - t0) };
@@ -1134,8 +1223,23 @@
 
   function nowMs() { return (W.performance && performance.now) ? performance.now() : Date.now(); }
 
+  /* OCR 원문 정리: 합자·따옴표 정리, 줄 끝 하이픈으로 끊긴 단어 잇기(Château- / Villefranche → Château-Villefranche) */
   function cleanOcrText(t) {
-    return String(t || '').split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n');
+    var raw = String(t || '').replace(/\r/g, '')
+      .replace(/[\uFB01]/g, 'fi').replace(/[\uFB02]/g, 'fl')
+      .replace(/[\u2018\u2019\u02BC`\u00B4]/g, "'");
+    var lines = raw.split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); });
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i];
+      if (!l) continue;
+      if (/[-\u2013\u2014]$/.test(l) && i + 1 < lines.length && lines[i + 1]) {
+        lines[i + 1] = l + lines[i + 1];
+        continue;
+      }
+      out.push(l);
+    }
+    return out.join('\n');
   }
 
   function runManualMatch(text) {
@@ -1190,10 +1294,15 @@
   function entityKindLabel(e) {
     if (e.kind === 'cls') return '등급 명단';
     if (e.kind === 'winery') return '와이너리 도감';
+    if (e.kind === 'app') return '산지 · 아펠라시옹';
     return '도감 · 와인 라인업';
   }
 
   function entityMetaText(e) {
+    if (e.kind === 'app' && e.app) {
+      var abits = [e.app.regionKo].concat(e.app.subregion ? [e.app.subregion] : []);
+      return (CLS_FLAGS[e.app.country] || '🍷') + ' ' + abits.join(' · ');
+    }
     if (e.kind === 'cls') {
       var bits = [e.cls.regionKo].concat(e.cls.village ? [e.cls.village] : []);
       return (CLS_FLAGS[e.cls.country] || '🍷') + ' ' + bits.join(' · ') + ' · ' + (e.cls.year != null ? e.cls.year + '년 기준' : '');
@@ -1211,6 +1320,7 @@
       wrap.appendChild(b);
     }
     if (e.cls) add('등급 명단에서 보기 →', 'cls', true);
+    if (e.app) add('산지 탐험에서 보기 →', 'region', !e.cls);
     if (e.win && e.win.profile) add('도감·라인업 →', 'profile', !e.cls);
     if (e.win && e.win.lat != null) add('위치 지도에서 보기 →', 'map', false);
     return wrap.children.length ? wrap : null;
@@ -1222,6 +1332,7 @@
     if (!B) return;
     try {
       if (act === 'cls' && e.cls) B.wikiGoCls(e.cls.rid, e.cls.itemName);
+      else if (act === 'region' && e.app && B.openRegion) B.openRegion(e.app.rid);
       else if (act === 'profile' && e.win) B.openWineryProfile(e.win.id, { resetScroll: true, wine: wineName || null });
       else if (act === 'map' && e.win) B.showOnWineryMap(e.win.id);
     } catch (err) { /* ignore */ }
@@ -1250,7 +1361,7 @@
     card.appendChild(el('h3', { class: 'ls-card-name display' }, displayName));
 
     var metaBits = [];
-    if (e.kind === 'cls') metaBits.push(entityMetaText(e));
+    if (e.kind === 'cls' || e.kind === 'app') metaBits.push(entityMetaText(e));
     else if (e.win) metaBits.push(entityMetaText(e));
     if (isWine && e.win) metaBits.push('와이너리: ' + (e.win.name_ko ? e.win.name + ' (' + e.win.name_ko + ')' : e.win.name));
     if (e.kind === 'cls' && e.win && e.win.name_ko) metaBits.push(e.win.name_ko);
@@ -1279,6 +1390,7 @@
     li.appendChild(bar);
     var bits = [entityKindLabel(e)];
     if (e.kind === 'cls') bits.push(e.cls.tier);
+    else if (e.kind === 'app' && e.app) bits.push([e.app.regionKo, e.app.subregion].filter(Boolean).join(' · '));
     else if (e.kind === 'wine' && e.wine) bits.push(tierLabelOf(e.wine.tier));
     else if (e.kind === 'winery' && e.win) bits.push(bucketLabelOf(e.win.bucket));
     if (e.kind === 'cls') { if (e.cls.village) bits.push(e.cls.village); bits.push(e.cls.regionKo); }
@@ -1302,7 +1414,7 @@
       wrap.appendChild(el('div', { class: 'ls-vhead' }, [
         el('span', { class: 'ls-vico', 'aria-hidden': 'true' }, '✅'),
         el('div', null, [
-          el('strong', null, '등급 확인됨'),
+          el('strong', null, top.entity.kind === 'app' ? '산지 아펠라시옹 확인됨' : '등급 확인됨'),
           el('small', null, '라벨에서 읽은 글씨가 명단과 높은 신뢰도로 일치했어요 · 점수 ' + fmtScore(top.score) + ' · ' + Math.round(r.ms || 0) + 'ms')
         ])
       ]));
@@ -1373,6 +1485,6 @@
     tokenSim: tokenSim,
     stats: function () { var i = buildIndex(); return i.counts; },
     get lastRun() { return OCR.lastRun; },
-    _version: '5.0.0'
+    _version: '6.0.0'
   };
 })();

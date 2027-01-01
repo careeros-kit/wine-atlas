@@ -1203,6 +1203,7 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
 <script src="wine-photo-quizzes.js"></script>
 <script src="wine-vintages.js"></script>
 <script src="wine-winmap-geo.js"></script>
+<script src="wine-vineyard-geo.js"></script>
 <script src="wine-wineries.js"></script>
 <script src="wine-locator-geo.js"></script>
 <script>
@@ -4572,6 +4573,9 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
   const WIN_GEO = window.WINE_WINMAP_GEO || { presets: [] };
   const WIN_PRESETS = {};
   (WIN_GEO.presets || []).forEach(function (p) { WIN_PRESETS[p.id] = p; });
+  /* v6: 밭(클리마) 경계 번들의 프리셋(샤블리·바롤로) 합치기 */
+  const VINE_GEO_RAW = window.WINE_VINEYARD_GEO || null;
+  if (VINE_GEO_RAW && VINE_GEO_RAW.presets) VINE_GEO_RAW.presets.forEach(function (p) { if (!WIN_PRESETS[p.id]) WIN_PRESETS[p.id] = p; });
   const WIN_PRESET_REGIONS = (WIN_META.preset_regions) || {};
   const WIN_BUCKETS = WIN_META.buckets || {};
   const WIN_BUCKET_ORDER = WIN_META.bucket_order || Object.keys(WIN_BUCKETS);
@@ -4581,6 +4585,7 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     'piemonte', 'toscana', 'veneto', 'spain-north', 'priorat', 'cava', 'germany', 'austria', 'portugal', 'madeira',
     'usa-northwest', 'napa', 'oregon-wa', 'australia-south', 'margaret-river', 'australia-se', 'nz', 'marlborough', 'central-otago', 'hawkes-bay',
     'chile', 'argentina', 'south-africa'].filter(function (pid) { return WIN_PRESETS[pid]; });
+  ['chablis', 'barolo'].forEach(function (pid) { if (WIN_PRESETS[pid] && WY_PRESET_ORDER.indexOf(pid) < 0) WY_PRESET_ORDER.push(pid); });
   const WY_GROUPS = [
     { key: 'all', label: '전체' },
     { key: 'france', label: '프랑스', regions: ['bordeaux', 'burgundy', 'champagne', 'alsace', 'rhone', 'loire'] },
@@ -4679,9 +4684,9 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     ['germany', '독일'], ['namerica-west', '미국 서부'], ['ausnz', '호주·뉴질랜드'], ['samerica', '칠레·아르헨티나'], ['safrica', '남아프리카']
   ];
   const WY_PRESET_COUNTRY = {
-    france: 'FRA', bordeaux: 'FRA', medoc: 'FRA', 'saint-emilion': 'FRA', sauternes: 'FRA', burgundy: 'FRA', 'cote-dor': 'FRA',
+    france: 'FRA', bordeaux: 'FRA', medoc: 'FRA', 'saint-emilion': 'FRA', sauternes: 'FRA', burgundy: 'FRA', 'cote-dor': 'FRA', chablis: 'FRA',
     champagne: 'FRA', alsace: 'FRA', rhone: 'FRA', loire: 'FRA',
-    piemonte: 'ITA', toscana: 'ITA', veneto: 'ITA', italy: 'ITA',
+    piemonte: 'ITA', barolo: 'ITA', toscana: 'ITA', veneto: 'ITA', italy: 'ITA',
     'spain-north': 'ESP', priorat: 'ESP', cava: 'ESP', iberia: 'ESP',
     germany: 'DEU', austria: 'AUT', portugal: 'PRT', madeira: 'PRT',
     'usa-northwest': 'USA', napa: 'USA', 'oregon-wa': 'USA', 'namerica-west': 'USA',
@@ -4811,6 +4816,34 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     }
     return inside;
   }
+  /* ── v6: 밭(클리마) 경계 — INAO(부르고뉴) · Regione Piemonte·ISTAT(바롤로) 오프라인 번들 ── */
+  const WY_VINE = (function () {
+    const V = window.WINE_VINEYARD_GEO;
+    if (!V || !V.burgundy) return null;
+    function mkVineFeature(f, kind) {
+      const p = new Path2D();
+      let x0 = 180, x1 = -180, y0 = 90, y1 = -90;
+      (f.g || []).forEach(function (flat) {
+        if (!flat || flat.length < 8) return;
+        const fx = flat[0], fy = flat[1];
+        if (fx < x0) x0 = fx; if (fx > x1) x1 = fx; if (fy < y0) y0 = fy; if (fy > y1) y1 = fy;
+        p.moveTo(fx, wyMercY(fy));
+        for (let i = 2; i + 1 < flat.length; i += 2) {
+          const x = flat[i], y = flat[i + 1];
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+          p.lineTo(x, wyMercY(y));
+        }
+        p.closePath();
+      });
+      return { id: f.id, n: f.n, v: f.v, r: f.r || kind, a: f.a || 0, c: f.c, cx: f.c[0], cy: wyMercY(f.c[1]), bb: [x0, wyMercY(y0), x1, wyMercY(y1)], rawbb: f.bb || [x0, y0, x1, y1], path: p, generic: /:\*$/.test(f.id || '') };
+    }
+    const bur = (V.burgundy.features || []).map(function (f) { return mkVineFeature(f, f.r); });
+    let bar = null;
+    if (V.barolo && V.barolo.docg) {
+      bar = { docg: mkVineFeature(V.barolo.docg, 'docg'), comuni: (V.barolo.comuni || []).map(function (f) { return mkVineFeature(f, 'comune'); }) };
+    }
+    return { meta: V.meta || {}, burgundy: { bbox: V.burgundy.bbox, features: bur }, barolo: bar };
+  })();
   const WY_BUCKET_KEYS = ['gc1', 'g2', 'g3', 'g4', 'g5', 'cb', 'classed', 'producer'];
   const WY_BUCKET_RANK = {};
   WY_BUCKET_KEYS.forEach(function (b, i) { WY_BUCKET_RANK[b] = i; });
@@ -4828,6 +4861,10 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
       zoneFill: 'rgba(232,137,155,.07)', zoneStroke: 'rgba(232,137,155,.50)', zoneFillSub: 'rgba(232,137,155,.12)', zoneStrokeSub: 'rgba(232,137,155,.62)', zoneLabel: '#f4b6c3', zoneSub: '#cf97a5',
       countryLabel: '#9c8e7d', city: '#dccdb8', cityLabel: '#efe3cf', label: '#f4ead7', halo: '#2b2726',
       clusterFill: '#342a2c', clusterStroke: '#f0a0b0', clusterText: '#fbd3da', pinStroke: '#1d1717', sel: '#ffd166',
+      vineGcFill: 'rgba(240,196,90,.30)', vineGcStroke: 'rgba(250,214,120,.92)', vineGcLabel: '#ffe2a0',
+      vinePcFill: 'rgba(232,137,155,.12)', vinePcStroke: 'rgba(232,137,155,.52)', vinePcLabel: '#f4b6c3',
+      vineVStroke: 'rgba(200,180,150,.24)', vineVLabel: '#e2d4bf',
+      vineDocgFill: 'rgba(255,130,100,.18)', vineDocgStroke: 'rgba(255,150,120,.9)', vineComStroke: 'rgba(255,150,120,.48)', vineComLabel: '#ffc0a8',
       bucket: bk
     } : {
       dark: false, sea: '#dbe9f6', land: '#e9e2d3', landFocus: '#fdf8ec', border: '#c0b298', coast: '#a68d66',
@@ -4835,6 +4872,10 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
       zoneFill: 'rgba(142,31,47,.055)', zoneStroke: 'rgba(142,31,47,.42)', zoneFillSub: 'rgba(142,31,47,.075)', zoneStrokeSub: 'rgba(142,31,47,.52)', zoneLabel: '#7c1f33', zoneSub: '#984356',
       countryLabel: '#7e7059', city: '#5a4938', cityLabel: '#3d3024', label: '#2a241c', halo: '#fdf8ec',
       clusterFill: '#fffaf0', clusterStroke: '#8e1f2f', clusterText: '#7a1a2b', pinStroke: '#fdf8ec', sel: '#b8860b',
+      vineGcFill: 'rgba(196,150,40,.26)', vineGcStroke: 'rgba(140,100,20,.9)', vineGcLabel: '#6e4b06',
+      vinePcFill: 'rgba(142,31,47,.10)', vinePcStroke: 'rgba(142,31,47,.42)', vinePcLabel: '#7c1f33',
+      vineVStroke: 'rgba(90,73,56,.30)', vineVLabel: '#3d3024',
+      vineDocgFill: 'rgba(196,80,60,.16)', vineDocgStroke: 'rgba(150,45,30,.82)', vineComStroke: 'rgba(150,45,30,.45)', vineComLabel: '#7a2418',
       bucket: bk
     };
   }
@@ -5120,6 +5161,47 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
       }
       ctx.globalAlpha = 1;
 
+      /* 4-V) 밭(클리마) 경계 — 부르고뉴 그랑/프리미어 크뤼(INAO) · 바롤로 DOCG/코무네 */
+      if (WY_VINE) {
+        const VB = WY_VINE.burgundy;
+        if (VB && cam.s >= 380 && !(VB.bbox[2] < vx0 || VB.bbox[0] > vx1 || wyMercY(VB.bbox[3]) < vy0 || wyMercY(VB.bbox[1]) > vy1)) {
+          const showPC = cam.s >= 520, showV = cam.s >= 1300;
+          ctx.lineJoin = 'round';
+          for (let i = 0; i < VB.features.length; i++) {
+            const f = VB.features[i];
+            if (f.generic) continue;
+            if (f.bb[2] < vx0 || f.bb[0] > vx1 || f.bb[3] < vy0 || f.bb[1] > vy1) continue;
+            if (f.r === 'grand_cru') {
+              ctx.globalAlpha = cam.s < 700 ? 0.9 : 1;
+              ctx.fillStyle = C.vineGcFill; ctx.fill(f.path, 'evenodd');
+              ctx.globalAlpha = 1; ctx.strokeStyle = C.vineGcStroke; ctx.lineWidth = px(cam.s >= 2200 ? 1.5 : 1.1); ctx.stroke(f.path);
+            } else if (f.r === 'premier_cru' && showPC) {
+              ctx.globalAlpha = cam.s >= 2000 ? 0.95 : 0.8;
+              ctx.fillStyle = C.vinePcFill; ctx.fill(f.path, 'evenodd');
+              ctx.globalAlpha = 1; ctx.strokeStyle = C.vinePcStroke; ctx.lineWidth = px(cam.s >= 2200 ? 1.0 : 0.8); ctx.stroke(f.path);
+            } else if (f.r === 'village' && showV) {
+              ctx.globalAlpha = 0.55; ctx.strokeStyle = C.vineVStroke; ctx.lineWidth = px(0.8); ctx.stroke(f.path);
+            }
+          }
+          ctx.globalAlpha = 1;
+        }
+        const BA = WY_VINE.barolo;
+        if (BA && cam.s >= 160 && BA.docg) {
+          const bb = BA.docg.rawbb;
+          if (!(bb[2] < vx0 || bb[0] > vx1 || wyMercY(bb[3]) < vy0 || wyMercY(bb[1]) > vy1)) {
+            if (cam.s >= 320) {
+              for (let ci = 0; ci < BA.comuni.length; ci++) {
+                const f = BA.comuni[ci];
+                if (f.bb[2] < vx0 || f.bb[0] > vx1 || f.bb[3] < vy0 || f.bb[1] > vy1) continue;
+                ctx.strokeStyle = C.vineComStroke; ctx.lineWidth = px(0.9); ctx.stroke(f.path);
+              }
+              ctx.fillStyle = C.vineDocgFill; ctx.fill(BA.docg.path, 'evenodd');
+            }
+            ctx.strokeStyle = C.vineDocgStroke; ctx.lineWidth = px(cam.s >= 900 ? 2.0 : 1.5); ctx.stroke(BA.docg.path);
+          }
+        }
+      }
+
       /* ── 여기부터 화면 좌표 ── */
       setScreen();
       hits = [];
@@ -5394,6 +5476,63 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
         }
       }
 
+      /* G. 밭(클리마) 이름 라벨 — 확대 시 그랑 크뤼 → 빌라주 → 프리미어 크뤼 순으로 */
+      function drawVineyardLabels() {
+        if (!WY_VINE) return;
+        const VB = WY_VINE.burgundy;
+        if (VB && cam.s >= 650) {
+          const list = [];
+          for (let i = 0; i < VB.features.length; i++) {
+            const f = VB.features[i];
+            if (f.generic) continue;
+            let on = false;
+            if (f.r === 'grand_cru') on = cam.s >= 650;
+            else if (f.r === 'village') on = cam.s >= 1100;
+            else on = cam.s >= 2600;
+            if (!on) continue;
+            const p = worldToScreen(f.cx, f.cy);
+            if (p.x < 14 || p.x > cssW - 14 || p.y < 12 || p.y > cssH - 12) continue;
+            list.push({ f: f, x: p.x, y: p.y });
+          }
+          const RANK = { grand_cru: 0, village: 1, premier_cru: 2 };
+          list.sort(function (a, b) { return (RANK[a.f.r] - RANK[b.f.r]) || (b.f.a - a.f.a); });
+          let shown = 0;
+          for (let i = 0; i < list.length && shown < 70; i++) {
+            const o = list[i], f = o.f;
+            const isGc = f.r === 'grand_cru', isV = f.r === 'village';
+            const size = isGc ? 10.5 : (isV ? 10.5 : 9.5);
+            const txt = isV ? f.v : f.n;
+            const wgt = (isGc || isV) ? '800' : '600';
+            const w = textW(txt, size, wgt);
+            if (collide(o.x, o.y, w, size + 3, 2)) continue;
+            place(o.x, o.y, w, size + 3);
+            label(txt, o.x, o.y, size, wgt, isGc ? C.vineGcLabel : (isV ? C.vineVLabel : C.vinePcLabel), C.halo, 'center', 3);
+            shown++;
+          }
+        }
+        const BA = WY_VINE.barolo;
+        if (BA) {
+          if (cam.s >= 260 && cam.s < 900) {
+            const p = worldToScreen(BA.docg.cx, BA.docg.cy);
+            const txt = 'Barolo DOCG', w = textW(txt, 10.5, '800');
+            if (p.x > 14 && p.x < cssW - 14 && p.y > 12 && p.y < cssH - 12 && !collide(p.x, p.y, w, 13, 2)) {
+              place(p.x, p.y, w, 13); label(txt, p.x, p.y, 10.5, '800', C.vineComLabel, C.halo, 'center', 3);
+            }
+          }
+          if (cam.s >= 520) {
+            for (let i = 0; i < BA.comuni.length; i++) {
+              const f = BA.comuni[i];
+              const p = worldToScreen(f.cx, f.cy);
+              if (p.x < 16 || p.x > cssW - 16 || p.y < 14 || p.y > cssH - 14) continue;
+              const txt = f.n, size = 10, w = textW(txt, size, '700');
+              if (collide(p.x, p.y, w, size + 3, 2)) continue;
+              place(p.x, p.y, w, size + 3);
+              label(txt, p.x, p.y, size, '700', C.vineComLabel, C.halo, 'center', 3);
+            }
+          }
+        }
+      }
+
       if (cam.s < 70) {
         if (cam.s < 16) drawBubbles();
         drawZoneLabels();
@@ -5403,6 +5542,7 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
       } else {
         drawWineries();
         drawZoneLabels();
+        drawVineyardLabels();
         drawCities();
         drawRiverNames();
       }
@@ -5656,7 +5796,7 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     stage.appendChild(bucketChips);
     stage.appendChild(countEl);
     stage.appendChild(mapShell);
-    stage.appendChild(h('p', { class: 'foot-note' }, '배경: Natural Earth 실제 국가 윤곽·강·호수·도시(1:10m/1:50m, public domain)를 오프라인 번들로 내장. 좌표: 위키백과·Wikidata·OpenStreetMap에서 확인된 것만(추측 좌표 없음). 두 손가락으로 확대·축소·회전(12° 이상 기울이면 회전), 한 손가락 드래그로 이동, 우상단 나침반으로 북쪽 고정.'));
+    stage.appendChild(h('p', { class: 'foot-note' }, '배경: Natural Earth 실제 국가 윤곽·강·호수·도시(1:10m/1:50m, public domain)를 오프라인 번들로 내장. 좌표: 위키백과·Wikidata·OpenStreetMap·프랑스 Annuaire des Entreprises·Overture Maps에서 확인된 것만(추측 좌표 없음). 밭 경계: 부르고뉴 그랑·프리미어 크뤼와 빌라주는 INAO Délimitation parcellaire(2026-11-30, Licence Ouverte 2.0), 바롤로는 Regione Piemonte DOCG 구역과 ISTAT 11개 코무네 경계(CC BY 4.0) — 바롤로 MGA 170개 정밀 경계는 공개 라이선스 자료가 없어 그리지 않았습니다. 확대하면 밭 경계와 이름이 나타납니다. 두 손가락으로 확대·축소·회전(12° 이상 기울이면 회전), 한 손가락 드래그로 이동, 우상단 나침반으로 북쪽 고정.'));
     stage.appendChild(listEl);
 
     /* 초기 카메라: 같은 프리셋이면 직전 시점 유지, 프리셋이 바뀌면 부드럽게 이동 */
@@ -6271,6 +6411,7 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     wikiGoCls: wikiGoCls,
     openWineryProfile: openWineryProfile,
     showOnWineryMap: showOnWineryMap,
+    openRegion: function (rid) { setTab('atlas'); try { openDetail(rid, {}); } catch (e) {} },
     setTab: setTab
   };
 })();
