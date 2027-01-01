@@ -895,8 +895,11 @@ html[data-theme="dark"] {
 .wikilink { color: var(--wine); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; text-decoration-thickness: 1px; font-weight: 600; }
 .wikilink:hover { background: var(--wine-soft); border-radius: 3px; }
 .wikiback { position: fixed; z-index: 70; left: 50%; transform: translateX(-50%); bottom: calc(80px + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--leather-deep); background: var(--leather); color: var(--leather-ink); font-size: 13px; font-weight: 700; box-shadow: var(--shadow-soft); max-width: calc(100vw - 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wikiback { transition: opacity .18s ease, transform .18s ease; }
 .wikiback:active { transform: translateX(-50%) translateY(1px); }
+.wikiback.is-tucked { opacity: 0; transform: translateX(-50%) translateY(16px); pointer-events: none; box-shadow: none; }
 @media (min-width: 900px) { .wikiback { left: calc(230px + (100vw - 230px) / 2); bottom: 20px; } }
+@media (prefers-reduced-motion: reduce) { .wikiback { transition: none; } }
 .wikiflash { outline: 3px solid var(--wine); outline-offset: 3px; border-radius: 8px; animation: wikiFlash 2.2s ease-out; }
 @keyframes wikiFlash { 0% { background: var(--wine-soft); } 100% { background: transparent; } }
 .wy-modebar { display: flex; gap: 6px; margin-top: 10px; max-width: 420px; }
@@ -4051,56 +4054,83 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
         return !!G[tok];
       });
     }
+    const placeTerms = new Set();   // 등록된 지명·등급 용어(소문자 원문)
     function add(text, kind, id, extra) {
-      if (!text) return;
+      if (!text) return false;
       const t = String(text).trim();
-      if (t.length < 2) return;
-      if (/^[\d\s.,%()\-–]+$/.test(t)) return;
+      if (t.length < 2) return false;
+      if (/^[\d\s.,%()\-–]+$/.test(t)) return false;
       const lower = t.toLowerCase();
-      if (WL_BLACKLIST[lower]) return;
-      if (seen.has(lower)) return;
+      if (WL_BLACKLIST[lower]) return false;
+      if (seen.has(lower)) return false;
       seen.add(lower);
       const e = Object.assign({ text: t, lower: lower, kind: kind, id: id }, extra || {});
       items.push(e);
+      if (kind === 'cls' || kind === 'plot' || kind === 'region' || kind === 'subregion') placeTerms.add(lower);
+      return true;
     }
 
-    /* 1) 와이너리 — 정식명 · 국문명 · 별칭 (마을·밭·코무네는 등급 명단 항목으로 연결되게 여기서는 건너뜀) */
+    /* v5.1 링크 오매칭 수정 — "Barolo"가 바르톨로 마스카렐로로 가던 문제.
+       원인: build_wineries가 와인 제품명을 와이너리 aliases에 합쳐 넣었고, 여기서 와이너리를
+       지명·등급 용어보다 먼저 등록해 'Barolo'(바르톨로 마스카렐로의 와인 이름)가
+       Barolo DOCG/코무네 용어를 선점했다.
+       → 지명·등급 용어를 먼저 등록하고, 와이너리 별칭에서는 제품명·지명·품종 이름을 뺀다. */
+    const winNameKeys = new Set();
     if (WIN_LIST) {
       WIN_LIST.forEach(function (w) {
-        if (w.type !== 'vineyard' && w.type !== 'village' && w.type !== 'commune') {
-          add(w.name, 'winery', w.id);
-          if (w.name_ko) add(w.name_ko, 'winery', w.id);
-          (w.aliases || []).forEach(function (a) {
-            const len = a.length;
-            if ((len >= 3 && /[a-zA-Z]/.test(a)) || (len >= 2 && /[가-힣]/.test(a))) add(a, 'winery', w.id);
-          });
+        if (w.type === 'vineyard' || w.type === 'village' || w.type === 'commune') return;
+        if (w.name) winNameKeys.add(String(w.name).trim().toLowerCase());
+        if (w.name_ko) winNameKeys.add(String(w.name_ko).trim().toLowerCase());
+      });
+    }
+
+    /* 등급 명단 분류 중 산지·밭·코무네·클리마·MGA·AVA 성격(생산자·샤또 명단과 구분) */
+    const WL_CLS_PLACE_IDS = { champagne_grand_cru: 1, champagne_premier_cru: 1, alsace_grand_cru: 1, rhone_crus_north: 1, rhone_crus_south: 1,
+      italy_barolo_comuni: 1, italy_barolo_mga: 1, spain_cava_paraje_calificado: 1, usa_napa_valley_avas: 1 };
+    function wlClsIsPlace(clId) {
+      const id = String(clId || '');
+      return !!WL_CLS_PLACE_IDS[id] || id.indexOf('burgundy_gc_') === 0 || id.indexOf('germany_vdp_grosse_lage_') === 0;
+    }
+    function addClsClassification(cl, rid, placeOnly) {
+      (cl.items || []).forEach(function (it) {
+        let nm = it.name;
+        if (!nm) return;
+        // "Viña Tondonia (R. López de Heredia)" → 괄호 앞이 본문에 자연스러운 이름
+        if (nm.indexOf(' (') > 0) nm = nm.slice(0, nm.indexOf(' ('));
+        const isWinName = winNameKeys.has(nm.trim().toLowerCase());
+        if ((!placeOnly || !isWinName) && nm.length >= 3) add(nm, 'cls', rid, { name: it.name, clsId: cl.id, itemName: it.name });
+        const app = it.appellation;
+        if (app && app.length >= 4) {
+          const a = app.replace(/\s*AOC$/, '');
+          if (!placeOnly || !winNameKeys.has(a.trim().toLowerCase())) add(a, 'cls', rid, { name: it.name, clsId: cl.id, itemName: it.name });
         }
       });
     }
-    /* 2) 등급 명단 항목 (샤또·클리마·마을·MGA 등) */
+
+    /* A) 등급 명단의 산지·밭·코뮌·클리마·MGA·AVA (Barolo, Chambertin, Serralunga d'Alba 등) — 최우선 */
     CLS_REGION_ORDER.forEach(function (rid) {
       const raw = CLS_REGIONS[rid];
       if (!raw) return;
       (raw.classifications || []).forEach(function (cl) {
-        (cl.items || []).forEach(function (it) {
-          let nm = it.name;
-          if (!nm) return;
-          // "Viña Tondonia (R. López de Heredia)" → 괄호 앞이 본문에 자연스러운 이름
-          if (nm.indexOf(' (') > 0) nm = nm.slice(0, nm.indexOf(' ('));
-          if (nm.length >= 3) add(nm, 'cls', rid, { name: it.name, clsId: cl.id, itemName: it.name });
-          const app = it.appellation;
-          if (app && app.length >= 4) add(app.replace(/\s*AOC$/, ''), 'cls', rid, { name: it.name, clsId: cl.id, itemName: it.name });
-        });
+        if (wlClsIsPlace(cl.id)) addClsClassification(cl, rid, true);
       });
     });
-    /* 3) 세부 산지·클리마 (아틀라스 본문) */
+
+    /* B) 세부 산지·클리마 (아틀라스 본문) */
+    const WL_GENERIC_GEO_RE = /대표|주요|기타|그 밖|생산자|와이너리|하우스|빈야드 관점|Notable|Iconic|Producers|Estates/i;
+    const WL_COMPASS_RE = /^(동부|서부|남부|북부|동해안|서해안|남해안|북해안|중부)$/;
+    function wlGenericGeoLabel(t) {
+      const s = String(t || '').trim();
+      return !s || WL_GENERIC_GEO_RE.test(s) || WL_COMPASS_RE.test(s);
+    }
     REGIONS.forEach(function (r) {
       (r.subregions_and_vineyards || []).forEach(function (s) {
+        if (wlGenericGeoLabel(s.name_ko) || wlGenericGeoLabel(s.name_en)) return;  // "대표 생산자", "그 밖의 주요 리전" 등 안내 라벨 제외
         if (s.name_ko && s.name_ko.length >= 2) add(s.name_ko, 'subregion', r.id, { sub: s.name_ko });
         if (s.name_en && s.name_en.length >= 4) add(s.name_en, 'subregion', r.id, { sub: s.name_ko || s.name_en });
       });
     });
-    /* 4) 산지(지도 45개) — 짧은 이름과 공식 이름 */
+    /* C) 산지(지도 45개) — 짧은 이름과 공식 이름 + 지도 요소(plot) */
     REGIONS.forEach(function (r) {
       const m = MAPS[r.id];
       if (m) {
@@ -4109,24 +4139,121 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
           const base = String(m.name_ko).split(' / ')[0].split(' — ').pop().split(' (')[0].trim();
           if (base.length >= 2) add(base, 'region', r.id);
         }
-        // 지도 요소(plot) 이름 — 세부 산지 링크로
+        // 지도 요소(plot) 이름 — 세부 산지 링크로. 지도 위 와이너리(estate)처럼 실제 와이너리와 이름이 같으면 와이너리 링크에 맡긴다
         (m.regions_or_plots || []).forEach(function (p) {
+          if (wlGenericGeoLabel(p.name_ko) || wlGenericGeoLabel(p.name_en)) return;
+          if ((p.name_ko && winNameKeys.has(String(p.name_ko).trim().toLowerCase())) || (p.name_en && winNameKeys.has(String(p.name_en).trim().toLowerCase()))) return;
           if (p.name_ko && p.name_ko.length >= 2) add(p.name_ko, 'plot', r.id, { plot: p.id, sub: p.subregion_match || p.name_ko });
           if (p.name_en && p.name_en.length >= 4) add(p.name_en, 'plot', r.id, { plot: p.id, sub: p.subregion_match || p.name_ko });
         });
       }
     });
 
-    /* 5) 와인(제품) 이름 — 앞에서 이미 등록된 이름(클리마·등급명 등)은 덮어쓰지 않는다 */
+    /* 지명·품종 어휘 — 와이너리 별칭·제품명이 산지/등급/품종 용어를 가로채지 않게 판별하는 데 쓴다 */
+    function wlTokens(text) {
+      return wlNorm(text).split(/[\s\-'’/·(),.&]+/).filter(function (t) { return t && (t.length >= 3 || (t.length >= 2 && /[가-힣]/.test(t))); });
+    }
+    const placeVocab = new Set();
+    placeTerms.forEach(function (t) { wlTokens(t).forEach(function (x) { placeVocab.add(x); }); });
+    // 복합 지명("Vouvray · Montlouis-sur-Loire", "바롤로 (칸누비)")의 구성 요소도 어휘에 넣는다
+    REGIONS.forEach(function (r) {
+      (r.subregions_and_vineyards || []).forEach(function (s) { wlTokens(s.name_ko).forEach(function (x) { placeVocab.add(x); }); wlTokens(s.name_en).forEach(function (x) { placeVocab.add(x); }); });
+      const m = MAPS[r.id];
+      if (m) (m.regions_or_plots || []).forEach(function (p) { wlTokens(p.name_ko).forEach(function (x) { placeVocab.add(x); }); wlTokens(p.name_en).forEach(function (x) { placeVocab.add(x); }); });
+    });
+    const grapeVocab = new Set();
+    REGIONS.forEach(function (r) {
+      (r.key_grapes || []).forEach(function (g) {
+        const gs = (g && typeof g === 'object') ? (g.grape || g.name || '') : String(g || '');
+        if (!gs) return;
+        wlTokens(gs).forEach(function (x) { grapeVocab.add(x); });
+      });
+    });
+    const WL_APPEL_EXTRA = { barbera: 1, dolcetto: 1, nebbiolo: 1, barolo: 1, barbaresco: 1, langhe: 1, amarone: 1, valpolicella: 1, ripasso: 1, recioto: 1, soave: 1,
+      bolgheri: 1, chianti: 1, brunello: 1, montalcino: 1, montepulciano: 1, verdicchio: 1, etna: 1, primitivo: 1, franciacorta: 1, hermitage: 1, condrieu: 1, cornas: 1,
+      joseph: 1, cote: 1, rotie: 1, chateauneuf: 1, pape: 1, vouvray: 1, sancerre: 1, chablis: 1, meursault: 1, bourgogne: 1, chambertin: 1, musigny: 1, montrachet: 1,
+      richebourg: 1, romanee: 1, corton: 1, alsace: 1, margaux: 1, pauillac: 1, emilion: 1, pomerol: 1, graves: 1, medoc: 1, rioja: 1, ribera: 1, priorat: 1, cava: 1,
+      morgon: 1, fleurie: 1, brouilly: 1, beaujolais: 1, macon: 1, mercurey: 1, rully: 1, givry: 1, aligote: 1, saint: 1, peray: 1, soave: 1, pommard: 1, volnay: 1, nuits: 1, gevrey: 1, chambolle: 1, vosne: 1 };
+    const WL_WINE_STOP = { di: 1, del: 1, della: 1, delle: 1, dello: 1, dei: 1, degli: 1, d: 1, de: 1, du: 1, des: 1, la: 1, le: 1, les: 1, et: 1, and: 1, of: 1, von: 1, der: 1, am: 1, aus: 1, the: 1, e: 1, da: 1, do: 1, dos: 1, das: 1, el: 1, los: 1, las: 1 };
+    const WL_WINE_QUAL = { classico: 1, classic: 1, riserva: 1, superiore: 1, rosso: 1, bianco: 1, rouge: 1, blanc: 1, rose: 1, brut: 1, extra: 1, dry: 1, sec: 1, demi: 1,
+      moelleux: 1, doux: 1, petillant: 1, mousseux: 1, reserve: 1, reserva: 1, gran: 1, grande: 1, grand: 1, cru: 1, premier: 1, premiere: 1, vieilles: 1, vignes: 1, old: 1, vines: 1,
+      annata: 1, vendemmia: 1, vecchie: 1, tinto: 1, blanco: 1, rosado: 1, joven: 1, crianza: 1, imperial: 1, seleccion: 1, vintage: 1, cuvee: 1, nv: 1, special: 1, edition: 1,
+      limited: 1, nature: 1, spumante: 1, frizzante: 1, passito: 1, amabile: 1, dolce: 1, secco: 1, sweet: 1, trocken: 1, halbtrocken: 1, feinherb: 1, '1er': 1 };
+    const WL_PRODUCER_GEN = { estate: 1, domaine: 1, bodega: 1, bodegas: 1, weingut: 1, chateau: 1, maison: 1, quinta: 1, tenuta: 1, castello: 1, cellars: 1, winery: 1, wines: 1, vintners: 1, vineyards: 1, vineyard: 1, schloss: 1, casa: 1 };
+    const brandTokens = new Set();
     if (WIN_LIST) {
       WIN_LIST.forEach(function (w) {
+        if (w.type === 'vineyard' || w.type === 'village' || w.type === 'commune') return;
+        [w.name, w.name_ko].forEach(function (v) {
+          if (!v) return;
+          wlNorm(v).split(/[\s\-'’/(),.]+/).forEach(function (tk) {
+            if (!tk || tk.length < 3) return;
+            if (WL_WINE_STOP[tk] || WL_WINE_QUAL[tk] || WL_GEN_EN[tk] || WL_PRODUCER_GEN[tk]) return;
+            brandTokens.add(tk);
+          });
+        });
+      });
+    }
+    /* 산지·등급·품종 이름만으로 된 이름인가 (예: Barolo, Barbera d'Alba, Valpolicella Classico Superiore).
+       양조장 고유 브랜드 토큰이 있으면 제품명으로 본다(예: Colomé Estate Malbec, Barolo Monfortino Riserva). */
+    function wlAppellationOnly(name) {
+      const t = wlNorm(name).replace(/\s*\([^)]*\)\s*$/, '');
+      const tk = t.split(/[\s\-'’/·]+/).filter(function (x) { return x && !WL_WINE_STOP[x] && !WL_WINE_QUAL[x] && !/^\d+$/.test(x); });
+      if (!tk.length) return false;   // 숫자·수식어만 남으면 제품 지정명(예: Gran Reserva 890)
+      for (let i = 0; i < tk.length; i++) if (brandTokens.has(tk[i])) return false;
+      for (let i = 0; i < tk.length; i++) {
+        const x = tk[i];
+        if (!(placeVocab.has(x) || grapeVocab.has(x) || WL_APPEL_EXTRA[x])) return false;
+      }
+      return true;
+    }
+
+    /* D) 와이너리 — 정식명 · 국문명 · 실제 별칭만. 와인 제품명(별칭에 섞여 있어도)은 5)에서 wine 링크로 */
+    if (WIN_LIST) {
+      WIN_LIST.forEach(function (w) {
+        if (w.type === 'vineyard' || w.type === 'village' || w.type === 'commune') return;
+        add(w.name, 'winery', w.id);
+        if (w.name_ko) add(w.name_ko, 'winery', w.id);
+        const wineKeys = new Set();
+        const p = w.profile;
+        if (p && p.wines) p.wines.forEach(function (wn) {
+          if (wn.name) wineKeys.add(String(wn.name).toLowerCase().trim());
+          if (wn.ko) wineKeys.add(String(wn.ko).toLowerCase().trim());
+        });
+        (w.aliases || []).forEach(function (a) {
+          const len = a.length;
+          if (!((len >= 3 && /[a-zA-Z]/.test(a)) || (len >= 2 && /[가-힣]/.test(a)))) return;
+          const al = a.toLowerCase().trim();
+          if (wineKeys.has(al)) return;        // 와인 제품명 → 5)에서 wine 포커스 링크로
+          if (placeTerms.has(al)) return;      // 지명·등급 용어(예: Margaux, Barolo) 선점 금지
+          if (wlAppellationOnly(a)) return;    // DOCG/AOC·품종 이름은 와이너리 별칭으로 연결하지 않음
+          add(a, 'winery', w.id);
+        });
+      });
+    }
+
+    /* E) 등급 명단의 샤또·생산자 항목 (이미 와이너리·지명으로 등록된 이름은 건너뜀) */
+    CLS_REGION_ORDER.forEach(function (rid) {
+      const raw = CLS_REGIONS[rid];
+      if (!raw) return;
+      (raw.classifications || []).forEach(function (cl) {
+        if (!wlClsIsPlace(cl.id)) addClsClassification(cl, rid, false);
+      });
+    });
+
+    /* F) 와인(제품) 이름 — 양조장 고유 제품명만. 산지·등급·품종 이름은 링크하지 않는다 */
+    if (WIN_LIST) {
+      WIN_LIST.forEach(function (w) {
+        if (w.type === 'vineyard' || w.type === 'village' || w.type === 'commune') return;
         if (!w.profile || !w.profile.wines) return;
         w.profile.wines.forEach(function (wn) {
           const nm = String(wn.name || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
-          if (nm.length >= 3 && /[a-zA-Z]/.test(nm) && !wlGenericWine(nm, false)) add(nm, 'winery', w.id, { wine: wn.name });
+          if (nm.length >= 3 && /[a-zA-Z]/.test(nm) && !wlGenericWine(nm, false)) {
+            if (!placeTerms.has(nm.toLowerCase().trim()) && !wlAppellationOnly(nm)) add(nm, 'winery', w.id, { wine: wn.name });
+          }
           if (wn.ko) {
             const k = String(wn.ko).replace(/\s*\([^)]*\)\s*$/, '').trim();
-            if (k.length >= 2 && k !== (w.name_ko || '') && !wlGenericWine(k, true)) add(k, 'winery', w.id, { wine: wn.name });
+            if (k.length >= 2 && k !== (w.name_ko || '') && !wlGenericWine(k, true) && !placeTerms.has(k.toLowerCase().trim()) && !wlAppellationOnly(k)) add(k, 'winery', w.id, { wine: wn.name });
           }
         });
       });
@@ -4142,9 +4269,14 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     });
     WL_INDEX = items;
     WL_BY_FIRST = byFirst;
-    try { window.__WINE_WIKI_STATS = { entities: items.length }; } catch (e) {}
+    try {
+      const byKind = {};
+      items.forEach(function (e) { byKind[e.kind] = (byKind[e.kind] || 0) + 1; });
+      window.__WINE_WIKI_STATS = { entities: items.length, byKind: byKind };
+    } catch (e) {}
     return items;
   }
+
 
   function wlIsLatin(ch) { return /[A-Za-z0-9\u00C0-\u024F]/.test(ch); }
   function wlIsHangul(ch) { return /[\uAC00-\uD7A3]/.test(ch); }
@@ -4267,6 +4399,8 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
   /* ── 내비게이션 스택 (← 이전으로) ───────────────────────────── */
   const NAV_STACK = [];
   let backBarEl = null;
+  let wlScrollLast = 0;
+  let wlScrollQuiet = 0;
 
   function ensureBackBar() {
     if (backBarEl) return backBarEl;
@@ -4282,11 +4416,25 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
   }
   function updateBackBar() {
     const b = ensureBackBar();
-    if (!NAV_STACK.length) { b.hidden = true; return; }
+    if (!NAV_STACK.length) { b.hidden = true; b.classList.remove('is-tucked'); return; }
     const last = NAV_STACK[NAV_STACK.length - 1];
     b.hidden = false;
+    b.classList.remove('is-tucked');
+    wlScrollLast = window.scrollY || window.pageYOffset || 0;
+    wlScrollQuiet = Date.now() + 1200;  // 링크 이동 직후의 자동 스크롤(항목으로 이동)에서는 접지 않는다
     b.textContent = '← 이전으로' + (last && last.label ? ' · ' + last.label : '') + (NAV_STACK.length > 1 ? ' (' + NAV_STACK.length + ')' : '');
   }
+
+  /* 아래로 읽으며 스크롤할 때는 '← 이전으로' 버튼을 살짝 접어 본문 가림을 줄인다. 위로 스크롤하거나 새 링크로 이동하면 다시 보인다. */
+  window.addEventListener('scroll', function () {
+    const y = window.scrollY || window.pageYOffset || 0;
+    const dy = y - wlScrollLast;
+    wlScrollLast = y;
+    if (!backBarEl || backBarEl.hidden) return;
+    if (Date.now() < wlScrollQuiet) return;
+    if (dy > 8) backBarEl.classList.add('is-tucked');
+    else if (dy < -8) backBarEl.classList.remove('is-tucked');
+  }, { passive: true });
 
   function captureNavLoc(label) {
     const loc = {
@@ -5762,6 +5910,33 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     return card;
   }
 
+  /* 같은 지역의 다른 와이너리 — same_area에는 코무네·마을·밭 항목도 섞여 있어 실제 와이너리(type='winery')만 고른다.
+     그 수가 적으면(예: 피에몬테 바롤로 프로필) 같은 산지의 다른 와이너리로 채운다. */
+  function wyPeerList(w) {
+    const picked = {};
+    picked[w.id] = 1;
+    const out = [];
+    (w.same_area || []).forEach(function (id) {
+      if (picked[id]) return;
+      const x = WIN_BY_ID.get(id);
+      if (!x || x.type !== 'winery' || !(x.profile || x.lat != null)) return;
+      picked[id] = 1;
+      out.push(x);
+    });
+    if (out.length < 6) {
+      WIN_LIST.filter(function (x) { return x.type === 'winery' && x.region_id === w.region_id && !picked[x.id] && (x.profile || x.lat != null); })
+        .sort(function (a, b) {
+          const sa = a.subregion === w.subregion ? 0 : 1, sb = b.subregion === w.subregion ? 0 : 1;
+          if (sa !== sb) return sa - sb;
+          const pa = a.profile ? 0 : 1, pb = b.profile ? 0 : 1;
+          if (pa !== pb) return pa - pb;
+          return (a.lat != null ? 0 : 1) - (b.lat != null ? 0 : 1);
+        })
+        .forEach(function (x) { if (out.length < 10) { picked[x.id] = 1; out.push(x); } });
+    }
+    return out.slice(0, 10);
+  }
+
   function buildWineryProfileEl(w) {
     const p = w.profile;
     const root = h('article', { class: 'wy-profile', id: 'wy-profile', 'data-wid': w.id });
@@ -5832,8 +6007,8 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     });
     root.appendChild(lineup);
 
-    /* 같은 지역 다른 와이너리 */
-    const peers = (w.same_area || []).map(function (id) { return WIN_BY_ID.get(id); }).filter(Boolean).filter(function (x) { return x.profile || x.lat != null; }).slice(0, 10);
+    /* 같은 지역 다른 와이너리 — 실제 와이너리 항목만 */
+    const peers = wyPeerList(w);
     if (peers.length) {
       const peerBox = h('div', { class: 'wy-section' });
       peerBox.appendChild(h('h3', { class: 'wy-h3 display' }, '같은 지역의 다른 와이너리'));
