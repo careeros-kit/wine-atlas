@@ -488,5 +488,135 @@
   "stored_size": "575x600",
   "bytes": 79478,
   "processing": "원본에서 라벨 부분 크롭 후 축소(긴 변 600px 이하), JPEG q82"
+ },
+ "50_champagne_veuve_clicquot_brut.jpg": {
+  "commons_title": "File:Champagne Veuve Clicquot Brut.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Champagne_Veuve_Clicquot_Brut.jpg",
+  "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Oleg_Yunakov&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Oleg Yunakov (page does not exist)\">Oleg Yunakov</a>",
+  "license": "CC BY-SA 4.0",
+  "original_size": "960x720",
+  "stored_size": "600x450",
+  "bytes": 77251,
+  "processing": "축소(긴 변 600px 이하), JPEG q82"
+ },
+ "51_champagne_moet_chandon_brut_imperial.jpg": {
+  "commons_title": "File:Moët & Chandon Brut Impérial bottle (Fareham Wine).jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Moët_&_Chandon_Brut_Impérial_bottle_(Fareham_Wine).jpg",
+  "author": "Dominic Lockyer",
+  "license": "CC BY 2.0",
+  "original_size": "719x1830",
+  "stored_size": "236x600",
+  "bytes": 25427,
+  "processing": "축소(긴 변 600px 이하), JPEG q82"
+ },
+ "52_champagne_bollinger_nv.jpg": {
+  "commons_title": "File:Bollinger NV.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Bollinger_NV.jpg",
+  "author": "<a href=\"https://en.wikipedia.org/wiki/User:Geographer\" class=\"extiw\" title=\"w:User:Geographer\">Geographer</a>",
+  "license": "CC BY-SA 4.0",
+  "original_size": "960x1280",
+  "stored_size": "450x600",
+  "bytes": 46558,
+  "processing": "축소(긴 변 600px 이하), JPEG q82"
+ },
+ "53_champagne_pol_roger_1928.jpg": {
+  "commons_title": "File:Pol Roger 1928 label closeup.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Pol_Roger_1928_label_closeup.jpg",
+  "author": "<a href=\"//commons.wikimedia.org/wiki/User:Tomas_er\" class=\"mw-redirect\" title=\"User:Tomas er\">Tomas er</a>",
+  "license": "CC BY-SA 3.0",
+  "original_size": "598x649",
+  "stored_size": "553x600",
+  "bytes": 36452,
+  "processing": "축소(긴 변 600px 이하), JPEG q82"
+ },
+ "54_champagne_piper_heidsieck_brut.jpg": {
+  "commons_title": "File:Piper-Heidsieck Champagne Brut.JPG",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Piper-Heidsieck_Champagne_Brut.JPG",
+  "author": "<a href=\"//commons.wikimedia.org/wiki/User:Gryffindor\" title=\"User:Gryffindor\">Gryffindor</a>",
+  "license": "Public domain",
+  "original_size": "960x1280",
+  "stored_size": "450x600",
+  "bytes": 25812,
+  "processing": "축소(긴 변 600px 이하), JPEG q82"
+ },
+ "55_champagne_ruinart_brut.jpg": {
+  "commons_title": "File:Champagne Ruinart.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Champagne_Ruinart.jpg",
+  "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/63637139@N00\">FotoosVanRobin</a>",
+  "license": "CC BY-SA 2.0",
+  "original_size": "900x1046",
+  "stored_size": "516x600",
+  "bytes": 21357,
+  "processing": "축소(긴 변 600px 이하), JPEG q82"
+ },
+ "56_champagne_veuve_clicquot_rose_2008.jpg": {
+  "commons_title": "File:Veuve Clicquot Vintage Rosé 2008 bottle.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Veuve_Clicquot_Vintage_Rosé_2008_bottle.jpg",
+  "author": "a200/a77Wells",
+  "license": "CC BY 2.0",
+  "original_size": "960x1280",
+  "stored_size": "450x600",
+  "bytes": 23265,
+  "processing": "축소(긴 변 600px 이하), JPEG q82"
+ },
+ "57_champagne_robert_fleury_negative.jpg": {
+  "commons_title": "File:2005 Robert Fleury, Fleury, Champagne, France (29347471610).jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:2005_Robert_Fleury,_Fleury,_Champagne,_France_(29347471610).jpg",
+  "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/63311602@N08\">Lou Stejskal</a>",
+  "license": "CC BY 2.0",
+  "original_size": "960x640",
+  "stored_size": "600x400",
+  "bytes": 22961,
+  "processing": "축소(긴 변 600px 이하), JPEG q82"
+ },
+ "58_bordeaux_mouton_rothschild_1999.jpg": {
+  "commons_title": "File:1999 Chateau Mouton Rothschild.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:1999_Chateau_Mouton_Rothschild.jpg",
+  "author": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/83648713@N00\">Heidi Strean</a>",
+  "license": "CC BY 2.0",
+  "original_size": "960x640",
+  "stored_size": "600x400",
+  "bytes": 35232,
+  "processing": "축소(긴 변 600px 이하), JPEG q82"
+ },
+ "59_bordeaux_saint_estephe_tour_de_marbuzet.jpg": {
+  "commons_title": "File:Tour-de-Marbuzet label.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Tour-de-Marbuzet_label.jpg",
+  "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:HuguesDuboscq&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:HuguesDuboscq (page does not exist)\">HuguesDuboscq</a>",
+  "license": "CC BY-SA 3.0",
+  "original_size": "960x768",
+  "stored_size": "600x480",
+  "bytes": 81263,
+  "processing": "축소(긴 변 600px 이하), JPEG q82"
+ },
+ "60_bordeaux_saint_estephe_meyney_1989.jpg": {
+  "commons_title": "File:Château Meyney 1989 J2.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Château_Meyney_1989_J2.jpg",
+  "author": "<a href=\"//commons.wikimedia.org/wiki/User:Jamain\" title=\"User:Jamain\">Jamain</a>",
+  "license": "CC BY-SA 3.0",
+  "original_size": "960x1458",
+  "stored_size": "395x600",
+  "bytes": 38389,
+  "processing": "축소(긴 변 600px 이하), JPEG q82"
+ },
+ "61_bordeaux_saint_emilion_beausejour_becot_1994.jpg": {
+  "commons_title": "File:Château Beau-Séjour Bécot 1994 J2.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Château_Beau-Séjour_Bécot_1994_J2.jpg",
+  "author": "<a href=\"//commons.wikimedia.org/wiki/User:Jamain\" title=\"User:Jamain\">Jamain</a>",
+  "license": "CC BY-SA 3.0",
+  "original_size": "960x1758",
+  "stored_size": "328x600",
+  "bytes": 31241,
+  "processing": "축소(긴 변 600px 이하), JPEG q82"
+ },
+ "62_bordeaux_saint_emilion_grand_mayne_1990.jpg": {
+  "commons_title": "File:Château Grand Mayne 1990 J2.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Château_Grand_Mayne_1990_J2.jpg",
+  "author": "<a href=\"//commons.wikimedia.org/wiki/User:Jamain\" title=\"User:Jamain\">Jamain</a>",
+  "license": "CC BY-SA 3.0",
+  "original_size": "960x1423",
+  "stored_size": "405x600",
+  "bytes": 53531,
+  "processing": "축소(긴 변 600px 이하), JPEG q82"
  }
 }

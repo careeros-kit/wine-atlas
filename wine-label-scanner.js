@@ -1,5 +1,5 @@
 /* ==========================================================================
-   와인 라벨 등급 스캐너 — wine-label-scanner.js  (v5, 2026-12-31)
+   와인 라벨 등급 스캐너 — wine-label-scanner.js  (v7, 2027-01-03)
    --------------------------------------------------------------------------
    「등급 명단」 탭의 「📷 라벨 스캔」 버튼과 바텀시트 「와인 라벨 등급 스캐너」.
    - OCR: Tesseract.js v5 — **처음 OCR을 실행할 때만** CDN에서 동적으로 내려받는다.
@@ -51,7 +51,11 @@
    'godello muscadet melon ' +
    'champagne bordeaux burgundy bourgogne france italy italia spain espana germany portugal austria australia california ' +
    'el los las lo ' +
-   'vinicola vinicole viticola caves cave cooperative coop').split(/\s+/).forEach(function (t) { if (t) GENERIC[t] = 1; });
+   'vinicola vinicole viticola caves cave cooperative coop ' +
+   /* v7: 샴페인·보르도 라벨 단골 수식어 — 단독으로는 특정 와인을 가리키지 않는다 (예: Brut Impérial, Grande Cuvée) */
+   'imperial imperiale impérial prestige excellence carted or mille millesime millésimé vintage ' +
+   'blancs noirs ponsardin association familles producteur producteurs proprietaire propriétaire viticulteur ' +
+   'grande grandes premier premiers cru crus classe classé classes clos closde chateaux chateau').split(/\s+/).forEach(function (t) { if (t) GENERIC[t] = 1; });
 
   function stripAccents(s) {
     return String(s == null ? '' : s)
@@ -209,9 +213,9 @@
       });
     });
 
-    /* 2-B. 도감 프로필이 있는 253곳 (등급 항목과 같은 이름이면 그 카드에 합친다) */
+    /* 2-B. 와이너리 전체(도감 프로필 253곳 + 프로필 없는 메종·샤또·생산자까지, v7은 전량) — 등급 항목과 같은 이름이면 그 카드에 합친다 */
     var profWins = wins.filter(function (w) { return !!w.profile; });
-    profWins.forEach(function (w) {
+    wins.forEach(function (w) {
       var key = toksKey(tokenize(w.name));
       if (!key) return;
       if (clsKeys[key]) { if (!clsKeys[key].win || !clsKeys[key].win.profile) clsKeys[key].win = w; return; }
@@ -497,11 +501,15 @@
       if (strongN === 1) {
         var s0 = bestName.strong[0];
         /* 이름의 고유 단어가 이 하나뿐이고 그것이 그대로(또는 거의) 일치하면 오매칭이 아니다 */
-        var soleExact = (bestName.ns.nDist === 1 && s0.sim >= 0.999);
+        /* v7: 이름의 고유 단어가 하나뿐이고 그 단어가 흔한 짧은 단어(예: tour, df 12)면 단독 일치를 확신하지 않는다
+           — 'CHATEAU TOUR DE MARBUZET'이 'Château La Tour Blanche'(고유어 tour)에 오탐하지 않게.
+           단, 전체 이름 문구가 질의에 나타나면(phrase) 이름 그대로 일치한 것이므로 확신을 유지한다. */
+        var soleExact = (bestName.ns.nDist === 1 && s0.sim >= 0.999 && (s0.df <= 6 || s0.t.length >= 6));
         var rareStrong = s0.sim >= 0.85 && s0.df <= 3 && s0.t.length >= 6;
         /* 참고 목록(등급 아님) 항목은 한 단어 퍼지 매칭만으로 확신하지 않는다 — 예: BEAURENARD→Beauregard */
         var isRefCls = e.kind === 'cls' && e.cls && e.cls.isRef;
-        if (!soleExact && !(rareStrong && !isRefCls)) { capNote = true; if (bestName.score > SINGLE_CAP) bestName.score = SINGLE_CAP; }
+        var phraseOk = !!bestName.phrase;
+        if (!soleExact && !phraseOk && !(rareStrong && !isRefCls)) { capNote = true; if (bestName.score > SINGLE_CAP) bestName.score = SINGLE_CAP; }
       }
       /* 후보 최소 근거: 이름의 절반 이상 또는 정확한 문구 */
       if (bestName.ccov < 0.45 && !bestName.phrase) return;
@@ -522,7 +530,15 @@
     var verdict = 'none';
     if (top) {
       if (top.score >= HIGH_CONF) {
-        var second = scored[1];
+        /* v7: 같은 하우스(와이너리)의 와인 라인업끼리 붙은 동점은 불확실로 보지 않는다
+           (예: Bollinger ↔ Bollinger La Grande Année, Moët & Chandon ↔ Moët & Chandon Impérial Brut) */
+        var wt = top.entity.win || null;
+        var second = null;
+        for (var si = 1; si < scored.length; si++) {
+          var sc2 = scored[si];
+          if (wt && sc2.entity.win && sc2.entity.win === wt) continue;
+          second = sc2; break;
+        }
         if (second && second.score >= top.score - 0.03 && second.score >= 0.80 && second.qcov >= top.qcov - 0.08) verdict = 'medium';
         else verdict = 'high';
       } else if (top.score >= MED_CONF) verdict = 'medium';
@@ -965,10 +981,15 @@
       var id = ctx.getImageData(0, 0, cw, ch), d = id.data, n = cw * ch;
       var g = new Uint8ClampedArray(n), hist = new Uint32Array(256), i, j, v;
       for (i = 0, j = 0; i < d.length; i += 4, j++) {
-        v = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        if (mode === 'val') {
+          /* 최대 채널 — 금박·금색 글씨(밝은 성분)를 어두운 병·배경에서 살린다 */
+          v = Math.max(d[i], d[i + 1], d[i + 2]);
+        } else {
+          v = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        }
         g[j] = v; hist[v]++;
       }
-      if (mode === 'gray') {
+      if (mode === 'gray' || mode === 'val') {
         var lo = 0, hi = 255, acc = 0, cut = n * 0.01;
         for (v = 0; v < 256; v++) { acc += hist[v]; if (acc > cut) { lo = v; break; } }
         acc = 0;
@@ -1110,8 +1131,12 @@
     { mode: 'raw', psm: '11', tag: '부분 판독 2차' },
     { mode: 'gray', psm: '3', tag: '대비 보정 3차' },
     { mode: 'gray', psm: '11', tag: '대비 보정 부분 판독 4차' },
-    { mode: 'bin', psm: '11', tag: '이진화 5차' }
+    { mode: 'bin', psm: '11', tag: '이진화 5차' },
+    /* v7: 금박·어두운 병처럼 색이 있는 글씨는 최대 채널(밝은 성분)로 뽑고, 이진화는 문단 모드로도 한 번 더 */
+    { mode: 'val', psm: '11', tag: '금박 채널 6차' },
+    { mode: 'bin', psm: '6', tag: '이진화 문단 7차' }
   ];
+  var OCR_PASS_FRAC = 55 / OCR_PASSES.length;
   function verdictRank(r) {
     if (!r) return -1;
     return (r.verdict === 'high' ? 2 : (r.verdict === 'medium' ? 1 : 0)) * 10 + (r.top ? r.top.score : 0);
@@ -1140,7 +1165,7 @@
       if (st === 'recognizing text') {
         var k = Math.max(0, Math.min(OCR_PASSES.length - 1, (OCR.pass || 1) - 1));
         var def = OCR_PASSES[k];
-        setBar(30 + k * 12 + pr * 11, '글씨 읽는 중…' + (def.tag ? ' ' + def.tag : '') + ' ' + Math.round(pr * 100) + '%');
+        setBar(30 + k * OCR_PASS_FRAC + pr * OCR_PASS_FRAC * 0.9, '글씨 읽는 중…' + (def.tag ? ' ' + def.tag : '') + ' ' + Math.round(pr * 100) + '%');
       } else if (!OCR.engineLoaded) {
         setBar(4 + pr * 24, 'OCR 엔진 불러오는 중… ' + Math.round(pr * 100) + '%');
       }
@@ -1161,7 +1186,7 @@
         var cv = null;
         try { cv = k === 0 ? canvas : preprocessToCanvas(source, def.mode); } catch (e) { cv = null; }
         if (!cv) return k >= OCR_PASSES.length - 1 ? Promise.resolve(state.best) : runPass(k + 1);
-        setBar(30 + k * 12, '글씨 읽는 중…' + (def.tag ? ' ' + def.tag : '') + ' 0%');
+        setBar(30 + k * OCR_PASS_FRAC, '글씨 읽는 중…' + (def.tag ? ' ' + def.tag : '') + ' 0%');
         var chain = Promise.resolve();
         if (state.curPsm !== def.psm) {
           state.curPsm = def.psm;

@@ -4585,7 +4585,7 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     'piemonte', 'toscana', 'veneto', 'spain-north', 'priorat', 'cava', 'germany', 'austria', 'portugal', 'madeira',
     'usa-northwest', 'napa', 'oregon-wa', 'australia-south', 'margaret-river', 'australia-se', 'nz', 'marlborough', 'central-otago', 'hawkes-bay',
     'chile', 'argentina', 'south-africa'].filter(function (pid) { return WIN_PRESETS[pid]; });
-  ['chablis', 'barolo'].forEach(function (pid) { if (WIN_PRESETS[pid] && WY_PRESET_ORDER.indexOf(pid) < 0) WY_PRESET_ORDER.push(pid); });
+  ['chablis', 'barolo', 'champ-gc', 'champ-sub', 'bd-aoc', 'bd-medoc', 'bd-libournais'].forEach(function (pid) { if (WIN_PRESETS[pid] && WY_PRESET_ORDER.indexOf(pid) < 0) WY_PRESET_ORDER.push(pid); });
   const WY_GROUPS = [
     { key: 'all', label: '전체' },
     { key: 'france', label: '프랑스', regions: ['bordeaux', 'burgundy', 'champagne', 'alsace', 'rhone', 'loire'] },
@@ -4685,7 +4685,7 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
   ];
   const WY_PRESET_COUNTRY = {
     france: 'FRA', bordeaux: 'FRA', medoc: 'FRA', 'saint-emilion': 'FRA', sauternes: 'FRA', burgundy: 'FRA', 'cote-dor': 'FRA', chablis: 'FRA',
-    champagne: 'FRA', alsace: 'FRA', rhone: 'FRA', loire: 'FRA',
+    champagne: 'FRA', alsace: 'FRA', rhone: 'FRA', loire: 'FRA', 'champ-gc': 'FRA', 'champ-sub': 'FRA', 'bd-aoc': 'FRA', 'bd-medoc': 'FRA', 'bd-libournais': 'FRA',
     piemonte: 'ITA', barolo: 'ITA', toscana: 'ITA', veneto: 'ITA', italy: 'ITA',
     'spain-north': 'ESP', priorat: 'ESP', cava: 'ESP', iberia: 'ESP',
     germany: 'DEU', austria: 'AUT', portugal: 'PRT', madeira: 'PRT',
@@ -4835,14 +4835,31 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
         }
         p.closePath();
       });
-      return { id: f.id, n: f.n, v: f.v, r: f.r || kind, a: f.a || 0, c: f.c, cx: f.c[0], cy: wyMercY(f.c[1]), bb: [x0, wyMercY(y0), x1, wyMercY(y1)], rawbb: f.bb || [x0, y0, x1, y1], path: p, generic: /:\*$/.test(f.id || '') };
+      return { id: f.id, n: f.n, v: f.v, r: f.r || kind, a: f.a || 0, ko: f.ko || '', grp: f.grp || '', c: f.c, cx: f.c[0], cy: wyMercY(f.c[1]), bb: [x0, wyMercY(y0), x1, wyMercY(y1)], rawbb: f.bb || [x0, y0, x1, y1], path: p, generic: /:\*$/.test(f.id || '') };
     }
     const bur = (V.burgundy.features || []).map(function (f) { return mkVineFeature(f, f.r); });
     let bar = null;
     if (V.barolo && V.barolo.docg) {
       bar = { docg: mkVineFeature(V.barolo.docg, 'docg'), comuni: (V.barolo.comuni || []).map(function (f) { return mkVineFeature(f, 'comune'); }) };
     }
-    return { meta: V.meta || {}, burgundy: { bbox: V.burgundy.bbox, features: bur }, barolo: bar };
+    /* v7: 샴페인 — AOC 전체 윤곽(INAO aire géographique) · 5대 서브지역(UMC 코뮌 묶음) · 그랑 크뤼 17마을(코뮌 경계) */
+    let ch = null;
+    if (V.champagne && V.champagne.aoc) {
+      ch = {
+        bbox: V.champagne.bbox,
+        aoc: mkVineFeature(V.champagne.aoc, 'aoc'),
+        zones: (V.champagne.zones || []).map(function (f) { return mkVineFeature(f, 'zone'); }),
+        gcs: (V.champagne.grand_crus || []).map(function (f) { return mkVineFeature(f, 'grand_cru'); })
+      };
+      ch.rawbb = [ch.bbox[0], ch.bbox[2], ch.bbox[1], ch.bbox[3]];
+    }
+    /* v7: 보르도 — INAO parcellaire 주요 AOC 20종 */
+    let bd = null;
+    if (V.bordeaux && V.bordeaux.aocs) {
+      bd = { bbox: V.bordeaux.bbox, aocs: V.bordeaux.aocs.map(function (f) { return mkVineFeature(f, 'aoc'); }) };
+      bd.rawbb = [bd.bbox[0], bd.bbox[2], bd.bbox[1], bd.bbox[3]];
+    }
+    return { meta: V.meta || {}, burgundy: { bbox: V.burgundy.bbox, features: bur }, barolo: bar, champagne: ch, bordeaux: bd };
   })();
   const WY_BUCKET_KEYS = ['gc1', 'g2', 'g3', 'g4', 'g5', 'cb', 'classed', 'producer'];
   const WY_BUCKET_RANK = {};
@@ -4865,6 +4882,10 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
       vinePcFill: 'rgba(232,137,155,.12)', vinePcStroke: 'rgba(232,137,155,.52)', vinePcLabel: '#f4b6c3',
       vineVStroke: 'rgba(200,180,150,.24)', vineVLabel: '#e2d4bf',
       vineDocgFill: 'rgba(255,130,100,.18)', vineDocgStroke: 'rgba(255,150,120,.9)', vineComStroke: 'rgba(255,150,120,.48)', vineComLabel: '#ffc0a8',
+      chAocStroke: 'rgba(250,214,120,.85)', chZoneFill: 'rgba(230,170,90,.10)', chZoneStroke: 'rgba(240,196,90,.60)', chZoneLabel: '#ffe2a0',
+      bdMedocFill: 'rgba(232,137,155,.14)', bdMedocStroke: 'rgba(240,160,175,.78)', bdMedocLabel: '#fbd3da',
+      bdGravesFill: 'rgba(240,196,90,.16)', bdGravesStroke: 'rgba(250,214,120,.82)', bdGravesLabel: '#ffe2a0',
+      bdLibournaisFill: 'rgba(178,148,236,.16)', bdLibournaisStroke: 'rgba(196,170,250,.82)', bdLibournaisLabel: '#e0d4ff',
       bucket: bk
     } : {
       dark: false, sea: '#dbe9f6', land: '#e9e2d3', landFocus: '#fdf8ec', border: '#c0b298', coast: '#a68d66',
@@ -4876,6 +4897,10 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
       vinePcFill: 'rgba(142,31,47,.10)', vinePcStroke: 'rgba(142,31,47,.42)', vinePcLabel: '#7c1f33',
       vineVStroke: 'rgba(90,73,56,.30)', vineVLabel: '#3d3024',
       vineDocgFill: 'rgba(196,80,60,.16)', vineDocgStroke: 'rgba(150,45,30,.82)', vineComStroke: 'rgba(150,45,30,.45)', vineComLabel: '#7a2418',
+      chAocStroke: 'rgba(140,100,20,.88)', chZoneFill: 'rgba(196,150,40,.12)', chZoneStroke: 'rgba(140,100,20,.62)', chZoneLabel: '#6e4b06',
+      bdMedocFill: 'rgba(142,31,47,.13)', bdMedocStroke: 'rgba(142,31,47,.66)', bdMedocLabel: '#7c1f33',
+      bdGravesFill: 'rgba(196,150,40,.16)', bdGravesStroke: 'rgba(140,100,20,.72)', bdGravesLabel: '#6e4b06',
+      bdLibournaisFill: 'rgba(94,70,160,.13)', bdLibournaisStroke: 'rgba(80,58,140,.66)', bdLibournaisLabel: '#46357e',
       bucket: bk
     };
   }
@@ -5198,6 +5223,52 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
               ctx.fillStyle = C.vineDocgFill; ctx.fill(BA.docg.path, 'evenodd');
             }
             ctx.strokeStyle = C.vineDocgStroke; ctx.lineWidth = px(cam.s >= 900 ? 2.0 : 1.5); ctx.stroke(BA.docg.path);
+          }
+        }
+        /* 4-V2) v7 샴페인 — AOC 윤곽(점선) · 5대 서브지역 · 그랑 크뤼 17마을 */
+        const CH = WY_VINE.champagne;
+        if (CH) {
+          const bb = CH.rawbb;
+          if (cam.s >= 100 && !(bb[2] < vx0 || bb[0] > vx1 || wyMercY(bb[3]) < vy0 || wyMercY(bb[1]) > vy1)) {
+            ctx.save();
+            ctx.setLineDash([px(cam.s >= 700 ? 2.4 : 1.6), px(1.5)]);
+            ctx.strokeStyle = C.chAocStroke; ctx.lineWidth = px(cam.s >= 900 ? 1.6 : 1.1);
+            ctx.stroke(CH.aoc.path);
+            ctx.restore();
+            if (cam.s >= 150) {
+              for (let zi = 0; zi < CH.zones.length; zi++) {
+                const z = CH.zones[zi];
+                if (z.bb[2] < vx0 || z.bb[0] > vx1 || z.bb[3] < vy0 || z.bb[1] > vy1) continue;
+                ctx.globalAlpha = cam.s >= 1200 ? 0.5 : 0.9;
+                ctx.fillStyle = C.chZoneFill; ctx.fill(z.path, 'evenodd');
+                ctx.globalAlpha = 1; ctx.strokeStyle = C.chZoneStroke; ctx.lineWidth = px(cam.s >= 900 ? 1.2 : 0.9); ctx.stroke(z.path);
+              }
+            }
+            if (cam.s >= 380) {
+              for (let gi = 0; gi < CH.gcs.length; gi++) {
+                const g = CH.gcs[gi];
+                if (g.bb[2] < vx0 || g.bb[0] > vx1 || g.bb[3] < vy0 || g.bb[1] > vy1) continue;
+                ctx.globalAlpha = cam.s < 700 ? 0.9 : 1;
+                ctx.fillStyle = C.vineGcFill; ctx.fill(g.path, 'evenodd');
+                ctx.globalAlpha = 1; ctx.strokeStyle = C.vineGcStroke; ctx.lineWidth = px(cam.s >= 1800 ? 1.5 : 1.1); ctx.stroke(g.path);
+              }
+            }
+          }
+        }
+        /* 4-V3) v7 보르도 — INAO parcellaire 주요 AOC 20종 (메독·그라브/소테른·리부르네 색 구분) */
+        const BD = WY_VINE.bordeaux;
+        if (BD) {
+          const bb = BD.rawbb;
+          if (cam.s >= 150 && !(bb[2] < vx0 || bb[0] > vx1 || wyMercY(bb[3]) < vy0 || wyMercY(bb[1]) > vy1)) {
+            for (let ai = 0; ai < BD.aocs.length; ai++) {
+              const a = BD.aocs[ai];
+              if (a.bb[2] < vx0 || a.bb[0] > vx1 || a.bb[3] < vy0 || a.bb[1] > vy1) continue;
+              const fill = a.grp === 'graves' ? C.bdGravesFill : (a.grp === 'libournais' ? C.bdLibournaisFill : C.bdMedocFill);
+              const stroke = a.grp === 'graves' ? C.bdGravesStroke : (a.grp === 'libournais' ? C.bdLibournaisStroke : C.bdMedocStroke);
+              ctx.globalAlpha = cam.s >= 1500 ? 0.55 : 0.9;
+              ctx.fillStyle = fill; ctx.fill(a.path, 'evenodd');
+              ctx.globalAlpha = 1; ctx.strokeStyle = stroke; ctx.lineWidth = px(cam.s >= 1500 ? 1.3 : 0.95); ctx.stroke(a.path);
+            }
           }
         }
       }
@@ -5531,6 +5602,63 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
             }
           }
         }
+        /* v7: 샴페인 서브지역·그랑 크뤼 마을 라벨 */
+        const CH = WY_VINE.champagne;
+        if (CH) {
+          if (cam.s >= 150 && cam.s < 2600) {
+            for (let i = 0; i < CH.zones.length; i++) {
+              const f = CH.zones[i];
+              const p = worldToScreen(f.cx, f.cy);
+              if (p.x < 20 || p.x > cssW - 20 || p.y < 14 || p.y > cssH - 14) continue;
+              const txt = f.ko || f.n, size = 10.5, w = textW(txt, size, '800');
+              if (collide(p.x, p.y, w, size + 3, 3)) continue;
+              place(p.x, p.y, w, size + 3);
+              label(txt, p.x, p.y, size, '800', C.chZoneLabel, C.halo, 'center', 3);
+            }
+          }
+          if (cam.s >= 450) {
+            for (let i = 0; i < CH.gcs.length; i++) {
+              const f = CH.gcs[i];
+              const p = worldToScreen(f.cx, f.cy);
+              if (p.x < 16 || p.x > cssW - 16 || p.y < 12 || p.y > cssH - 12) continue;
+              const txt = f.n, size = 10, w = textW(txt, size, '800');
+              if (collide(p.x, p.y, w, size + 3, 2)) continue;
+              place(p.x, p.y, w, size + 3);
+              label(txt, p.x, p.y, size, '800', C.vineGcLabel, C.halo, 'center', 3);
+            }
+          }
+        }
+        /* v7: 보르도 주요 AOC 라벨 */
+        const BD = WY_VINE.bordeaux;
+        if (BD && cam.s >= 250) {
+          const list = [];
+          for (let i = 0; i < BD.aocs.length; i++) {
+            const f = BD.aocs[i];
+            const p = worldToScreen(f.cx, f.cy);
+            if (p.x < 18 || p.x > cssW - 18 || p.y < 12 || p.y > cssH - 12) continue;
+            list.push({ f: f, x: p.x, y: p.y });
+          }
+          list.sort(function (a, b) { return b.f.a - a.f.a; });
+          let shown = 0;
+          const OFF = [[0, 0], [0, -13], [0, 13], [22, 0], [-22, 0], [0, -26], [0, 26], [26, -14], [-26, 14]];
+          for (let i = 0; i < list.length && shown < 26; i++) {
+            const o = list[i], f = o.f;
+            const size = cam.s >= 900 ? 10.5 : 9.5;
+            const txt = f.n, w = textW(txt, size, '800');
+            let lx = -1, ly = -1;
+            for (let k = 0; k < OFF.length; k++) {
+              const tx = o.x + OFF[k][0], ty = o.y + OFF[k][1];
+              if (tx - w / 2 < 6 || tx + w / 2 > cssW - 6 || ty < 10 || ty > cssH - 10) continue;
+              if (collide(tx, ty, w, size + 3, 2)) continue;
+              lx = tx; ly = ty; break;
+            }
+            if (lx < 0) continue;
+            place(lx, ly, w, size + 3);
+            const col = f.grp === 'graves' ? C.bdGravesLabel : (f.grp === 'libournais' ? C.bdLibournaisLabel : C.bdMedocLabel);
+            label(txt, lx, ly, size, '800', col, C.halo, 'center', 3);
+            shown++;
+          }
+        }
       }
 
       if (cam.s < 70) {
@@ -5540,9 +5668,10 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
         if (cam.s < 26) drawCountryNames();
         drawRiverNames();
       } else {
+        /* v7: 밭·AOC 이름을 먼저 배치해 와이너리 핀 라벨이 그 자리를 비켜 가게 한다 */
+        drawVineyardLabels();
         drawWineries();
         drawZoneLabels();
-        drawVineyardLabels();
         drawCities();
         drawRiverNames();
       }
@@ -5796,7 +5925,7 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     stage.appendChild(bucketChips);
     stage.appendChild(countEl);
     stage.appendChild(mapShell);
-    stage.appendChild(h('p', { class: 'foot-note' }, '배경: Natural Earth 실제 국가 윤곽·강·호수·도시(1:10m/1:50m, public domain)를 오프라인 번들로 내장. 좌표: 위키백과·Wikidata·OpenStreetMap·프랑스 Annuaire des Entreprises·Overture Maps에서 확인된 것만(추측 좌표 없음). 밭 경계: 부르고뉴 그랑·프리미어 크뤼와 빌라주는 INAO Délimitation parcellaire(2026-11-30, Licence Ouverte 2.0), 바롤로는 Regione Piemonte DOCG 구역과 ISTAT 11개 코무네 경계(CC BY 4.0) — 바롤로 MGA 170개 정밀 경계는 공개 라이선스 자료가 없어 그리지 않았습니다. 확대하면 밭 경계와 이름이 나타납니다. 두 손가락으로 확대·축소·회전(12° 이상 기울이면 회전), 한 손가락 드래그로 이동, 우상단 나침반으로 북쪽 고정.'));
+    stage.appendChild(h('p', { class: 'foot-note' }, '배경: Natural Earth 실제 국가 윤곽·강·호수·도시(1:10m/1:50m, public domain)를 오프라인 번들로 내장. 좌표: 위키백과·Wikidata·OpenStreetMap·프랑스 Annuaire des Entreprises·Overture Maps에서 확인된 것만(추측 좌표 없음). 밭 경계: 부르고뉴 그랑·프리미어 크뤼와 빌라주는 INAO Délimitation parcellaire(2026-11-30, Licence Ouverte 2.0), 바롤로는 Regione Piemonte DOCG 구역과 ISTAT 11개 코무네 경계(CC BY 4.0). v7 추가: 보르도 주요 AOC 20종은 INAO Délimitation parcellaire의 필지 경계를 단순화한 것, 샴페인은 INAO aires géographiques의 AOC 전체 윤곽(AOC 635개 코뮌, 포도밭 경계 아님)·UMC 구역표의 코뮌 묶음인 5대 서브지역·그랑 크뤼 17마을(IGN ADMIN EXPRESS 코뮌 경계, 2016·2018 통합 마을은 통합 전 경계: Aÿ·Oger·Louvois) — 샴페인은 INAO가 필지 경계를 아직 공개하지 않아 코뮌 경계만 실었습니다. 바롤로 MGA 170개 정밀 경계는 공개 라이선스 자료가 없어 그리지 않았습니다. 확대하면 밭 경계와 이름이 나타납니다. 두 손가락으로 확대·축소·회전(12° 이상 기울이면 회전), 한 손가락 드래그로 이동, 우상단 나침반으로 북쪽 고정.'));
     stage.appendChild(listEl);
 
     /* 초기 카메라: 같은 프리셋이면 직전 시점 유지, 프리셋이 바뀌면 부드럽게 이동 */
