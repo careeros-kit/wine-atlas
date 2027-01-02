@@ -4795,7 +4795,11 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
               if (dm.ids && dm.ids.indexOf(e.clsId) < 0) continue;
             } else if (!wlClsRelatedToRegion(e.id, WL_CTX.region)) continue;
           }
-          if (e.kind === 'cls' && WL_CTX.clsRegion && e.id === WL_CTX.clsRegion) continue;
+          if (e.kind === 'cls' && WL_CTX.clsRegion) {
+            if (e.id === WL_CTX.clsRegion) continue;      // 자기 자신
+            // 등급 명단 탭의 산지 보기에서는 다른 산지의 등급 명단으로 튀는 동명이 링크를 만들지 않는다
+            if (CLS_REGIONS[WL_CTX.clsRegion]) continue;
+          }
           const key = e.kind + '|' + e.id + '|' + (e.wine || e.name || e.sub || e.plot || '');
           if (blockUsed.has(key)) continue;
           matched = e;
@@ -5154,6 +5158,19 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     }
 
     if (kind === 'cls') {
+      // 등급 명단 탭에서 지금 보고 있는 검색어와 같은 항목을 다시 누른 경우 — 같은 결과 화면이므로 스택 push 없이 항목만 하이라이트
+      if (!detailOpen && state.tab === 'classes' && (state.classes.q || '').trim()) {
+        const curQ = stripParenNm(state.classes.q).toLowerCase();
+        if (curQ && stripParenNm(nm || label).toLowerCase() === curQ) {
+          const wantNm = stripParenNm(nm || label).toLowerCase();
+          let hit = null;
+          document.querySelectorAll('#cls-list .cls-item').forEach(function (li) {
+            const nmEl = li.querySelector('.cls-item-name');
+            if (nmEl && stripParenNm(nmEl.textContent.trim()).toLowerCase() === wantNm) hit = li;
+          });
+          if (hit) { flashEl(hit); return; }
+        }
+      }
       const ownClsRid = detailOpen && CLS_DETAIL_MAP[curRid] ? CLS_DETAIL_MAP[curRid].rid : '';
       if (detailOpen && ownClsRid && id === ownClsRid) {
         // 이미 열려 있는 권역 안의 등급 명단 항목 → 같은 권역을 다시 push하지 않고 페이지 내 이동
