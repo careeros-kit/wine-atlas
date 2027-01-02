@@ -2521,10 +2521,12 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
         const attrs = { x: z.lx, y: z.ly, 'font-size': fs, 'text-anchor': 'middle', class: 'zone-label' };
         const txt = svgEl('text', attrs);
         txt.dataset.fs = String(fs);
-        const mainKo = z.ko || z.en;
+        /* v8.2: 긴 공식 명칭은 팝카드에 그대로 두고, 지도 라벨은 짧은 이름(lko/len)으로 그린다 */
+        const mainKo = z.lko || z.ko || z.en;
+        const subEn = (z.len !== undefined) ? z.len : ((z.ko && z.en && z.ko !== z.en) ? z.en : '');
         txt.appendChild(document.createTextNode(mainKo));
-        if (z.ko && z.en && z.ko !== z.en) {
-          const ts = svgEl('tspan', { x: z.lx, dy: (fs * 0.86).toFixed(1), 'font-size': (fs * 0.72).toFixed(1), class: 'zone-label-en' }, document.createTextNode(z.en));
+        if (subEn) {
+          const ts = svgEl('tspan', { x: z.lx, dy: (fs * 0.86).toFixed(1), 'font-size': (fs * 0.72).toFixed(1), class: 'zone-label-en' }, document.createTextNode(subEn));
           ts.dataset.fs = String(fs * 0.72); ts.dataset.dy = String(fs * 0.86);
           txt.appendChild(ts);
         }
@@ -2538,7 +2540,7 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
         parentLabels.appendChild(lg);
         zoneLabelGroups.set(z.id, lg);
         zoomLabelEls.push({ el: lg, lz: z.lz || 0, fs: fs, lx: z.lx, ly: z.ly, area: z.area_px || 0, ko: mainKo,
-          en: (z.ko && z.en && z.ko !== z.en) ? z.en : '', txt: txt, ts: (txt.querySelector('tspan') || null) });
+          en: subEn, txt: txt, ts: (txt.querySelector('tspan') || null) });
       }
     }
 
@@ -4473,7 +4475,7 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
      8-E. v3: 나무위키식 내부 연결(wikify) · 내비게이션 스택
      ════════════════════════════════════════════════════════════ */
   const WL_SKIP_TAGS = { A: 1, BUTTON: 1, H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, INPUT: 1, SELECT: 1, TEXTAREA: 1, SCRIPT: 1, STYLE: 1, MARK: 1, SVG: 1, SUMMARY: 1, OPTION: 1, LABEL: 1 };
-  const WL_SKIP_CLASS = { 'no-wl': 1, 'wikilink': 1, 'opt-text': 1, 'q-text': 1, 'pq-q': 1, 'fc-front': 1, 'fc-label': 1, 'map-pop': 1, 'map-legend': 1, 'wy-badge': 1, 'wy-tierhead': 1, 'wy-kicker': 1, 'wy-card-meta': 1 };
+  const WL_SKIP_CLASS = { 'no-wl': 1, 'wikilink': 1, 'opt-text': 1, 'q-text': 1, 'pq-q': 1, 'fc-front': 1, 'fc-label': 1, 'map-pop': 1, 'map-legend': 1, 'map-caption': 1, 'wy-badge': 1, 'wy-tierhead': 1, 'wy-kicker': 1, 'wy-card-meta': 1 };
   let WL_INDEX = null;
   let WL_BY_FIRST = null;
   let WL_MAXLEN = 0;
@@ -4610,13 +4612,37 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
       const m = MAPS[r.id];
       if (m) (m.regions_or_plots || []).forEach(function (p) { wlTokens(p.name_ko).forEach(function (x) { placeVocab.add(x); }); wlTokens(p.name_en).forEach(function (x) { placeVocab.add(x); }); });
     });
-    const grapeVocab = new Set();
+    /* v8.2: 권역별 '자기 지도에 있는 이름' 집합과 국가 개요 권역(프레임워크 안내) 구분.
+       국가 개요(미국 TTB·호주 LIP·뉴질랜드 GI 등)는 그 안의 산지를 각 권역 상세로 연결하는 것이 제 역할이라 예외로 둔다.
+       그 밖의 권역 상세에서는 자기 지도에 같은 이름의 밭·세부 산지가 있으면 다른 권역 지도(예: 국가 개요 지도)로 내보내지 않는다.
+       (Clare Valley 상세의 'Clare Valley' → 호주 국가 개요 지도, Willamette Valley → 미국 TTB 지도 처럼 같은 곳을 남의 지도로 보내던 링크) */
+    WL_OWN_GEO_NAMES = {};
     REGIONS.forEach(function (r) {
+      const set = new Set();
+      (r.subregions_and_vineyards || []).forEach(function (s) {
+        if (s.name_ko) set.add(wlNorm(s.name_ko));
+        if (s.name_en) set.add(wlNorm(s.name_en));
+      });
+      const m2 = MAPS[r.id];
+      if (m2) (m2.regions_or_plots || []).forEach(function (p) {
+        if (p.name_ko) set.add(wlNorm(p.name_ko));
+        if (p.name_en) set.add(wlNorm(p.name_en));
+      });
+      WL_OWN_GEO_NAMES[r.id] = set;
+    });
+    WL_NATIONAL_OVERVIEW = {};
+    REGIONS.forEach(function (r) { if (r.national_framework_id) WL_NATIONAL_OVERVIEW[r.national_framework_id] = 1; });
+    const grapeVocab = new Set();
+    WL_GEO_GRAPE_BY_REGION = {};
+    REGIONS.forEach(function (r) {
+      const rset = new Set();
       (r.key_grapes || []).forEach(function (g) {
         const gs = (g && typeof g === 'object') ? (g.grape || g.name || '') : String(g || '');
         if (!gs) return;
         wlTokens(gs).forEach(function (x) { grapeVocab.add(x); });
+        wlGrapeKeys(gs, WL_GEN_EN, WL_GEN_KO).forEach(function (x) { rset.add(x); });
       });
+      WL_GEO_GRAPE_BY_REGION[r.id] = rset;
     });
     const WL_APPEL_EXTRA = { barbera: 1, dolcetto: 1, nebbiolo: 1, barolo: 1, barbaresco: 1, langhe: 1, amarone: 1, valpolicella: 1, ripasso: 1, recioto: 1, soave: 1,
       bolgheri: 1, chianti: 1, brunello: 1, montalcino: 1, montepulciano: 1, verdicchio: 1, etna: 1, primitivo: 1, franciacorta: 1, hermitage: 1, condrieu: 1, cornas: 1,
@@ -4732,6 +4758,22 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
 
   /* 한 텍스트 노드를 링크가 섞인 조각으로 바꾼다. blockUsed: 이 블록에서 이미 링크한 엔티티 key Set */
   let WL_CTX = { region: null, winery: null, clsRegion: null };
+  /* v8.2: 권역별 '품종 이름' 집합(정규화 키). 같은 나라 다른 권역의 밭(plot)·세부 산지 이름과 철자가 겹쳐도
+     지금 보고 있는 권역에서 그 말이 품종 이름이면 지명 링크로 연결하지 않는다.
+     (프리오랫·리오하 본문의 Cariñena/카리녜나 = 품종(카리냥) → 카바 지도 밭 Cariñena 로 튀던 18건 교정) */
+  let WL_GEO_GRAPE_BY_REGION = {};
+  let WL_OWN_GEO_NAMES = {};
+  let WL_NATIONAL_OVERVIEW = {};
+  function wlGrapeKeys(gs, genEn, genKo) {
+    const out = [];
+    String(gs || '').split(/—|–|\s-\s/).forEach(function (part) {
+      part.replace(/[()\/,;·]/g, ' ').split(/\s+/).forEach(function (w) {
+        const t = wlNorm(w).replace(/[^a-z0-9\u1100-\u11ff\uAC00-\uD7A3]/g, '');
+        if (t.length >= 3 && !(genEn && genEn[t]) && !(genKo && genKo[t])) out.push(t);
+      });
+    });
+    return out;
+  }
   /* v8.1: 어느 권역 상세 안에서 등급 명단(cls) 링크를 만들지 판단.
      해당 권역 자신의 등급 명단이거나, 같은 국가 제도(프레임워크)로 묶인 권역의 등급만 허용.
      (독일 페이지의 Schlossberg → 알자스 그랑 크뤼, 스페인 페이지의 Cariñena → 까바 밭 같은 동명이인 오연결 차단) */
@@ -4788,6 +4830,16 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
           if (e.kind === 'winery' && WL_CTX.winery && e.id === WL_CTX.winery) continue;
           if ((e.kind === 'region' || e.kind === 'subregion' || e.kind === 'plot') && WL_CTX.region && e.id === WL_CTX.region) continue;
           if ((e.kind === 'plot' || e.kind === 'subregion') && WL_CTX.region && e.id !== WL_CTX.region && !wlGeoRelatedToRegion(e.id, WL_CTX.region)) continue;
+          if ((e.kind === 'plot' || e.kind === 'subregion') && WL_CTX.region && e.id !== WL_CTX.region) {
+            // v8.2 같은 나라 동명이인: 이 권역에서 그 단어가 품종 이름이면 다른 권역 지명으로 연결하지 않는다
+            const gset = WL_GEO_GRAPE_BY_REGION[WL_CTX.region];
+            if (gset && gset.has(wlNorm(e.text))) continue;
+            // v8.2 자기 지도에 같은 이름이 있으면 자기 것 — 다른 권역 지도로 내보내지 않는다(국가 개요 권역은 제외)
+            if (!WL_NATIONAL_OVERVIEW[WL_CTX.region]) {
+              const oset = WL_OWN_GEO_NAMES[WL_CTX.region];
+              if (oset && oset.has(wlNorm(e.text))) continue;
+            }
+          }
           if (e.kind === 'cls' && WL_CTX.region) {
             const dm = CLS_DETAIL_MAP[WL_CTX.region];
             if (dm && dm.rid === e.id) {
@@ -4845,7 +4897,10 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
         if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
         let el = node.parentElement;
         while (el && el !== root) {
-          if (WL_SKIP_TAGS[el.tagName]) return NodeFilter.FILTER_REJECT;
+          // v8.2 SVG 요소의 tagName 은 소문자('svg','text')라 기존 대문자 키 맵에 걸리지 않았다.
+          // 상세 지도 SVG 안의 밭 이름(<text class="plot-label">)이 본문 위키 링크로 바뀌어
+          // '바르-쉬르-오브'의 '바르'→알자스 Barr, '산 카를로스'→멘도사 처럼 다른 권역으로 튀었다 → 대소문자 무시하고 건너뛴다.
+          if (WL_SKIP_TAGS[String(el.tagName).toUpperCase()]) return NodeFilter.FILTER_REJECT;
           if (el.classList) {
             for (const c in WL_SKIP_CLASS) if (el.classList.contains(c)) return NodeFilter.FILTER_REJECT;
             if (el.getAttribute && el.getAttribute('data-no-wl') === '1') return NodeFilter.FILTER_REJECT;
@@ -7169,6 +7224,136 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     return out;
   }
 
+  /* v8.2 — v8.1에서 라벨 오표시 방지로 예시 줄이 비워진 세부 산지 카드(19장) 보강.
+     새 이름을 지어내지 않고 기존 데이터에서만 가져온다.
+     ① 국가 개요 권역의 세부 산지가 실제 권역과 같은 곳이면 → 그 권역 본문의 '대표(생산자):' 목록·와이너리 데이터
+     ② 권역 상세의 세부 산지 → 그 권역 본문 '대표:' 목록에서 이 세부 산지에 해당하는 것
+     ③ 생산자가 없으면 같은 지도의 밭(plot) 이름 → '주요 산지'
+     ④ 국가 개요·제도 통계 카드는 그 국가 개요의 '예시 라벨'
+     ⑤ 끝까지 없으면 본문의 품종 표기 → '주요 품종' */
+  const FL_NATIONAL_IDS = (function () { const o = {}; REGIONS.forEach(function (r) { if (r.national_framework_id) o[r.national_framework_id] = 1; }); return o; })();
+  const FL_MATCH_STOP = { cape: 1, town: 1, island: 1, islands: 1, hill: 1, hills: 1, river: 1, rivers: 1, mount: 1, lake: 1,
+    san: 1, santa: 1, los: 1, las: 1, del: 1, val: 1, mon: 1, ste: 1, st: 1 };
+  /* 나라 이름("호주", "뉴질랜드" 등)은 산지 매칭 토큰에서 뺀다 — 와이너리 cls의 "호주 대표 와이너리" 같은 글자에 꿍뎨 매칭되지 않게 */
+  const FL_COUNTRY_KO = (function () { const o = {}; REGIONS.forEach(function (r) { const c = (flNorm(r.country_ko || '')).normalize('NFC'); if (c) { o[c] = 1; o[c.replace(/\s+/g, '')] = 1; } }); return o; })();
+  function flMatchTokens(s) {
+    const out = [];
+    // 괄호 안은 "(Tupungato, Tunuyán, San Carlos)" 처럼 쉼표로 묶인 목록만 토큰으로 살린다. "(Coquimbo)" 같은 상위 지명은 뺀다.
+    [s && s.name_en, s && s.name_ko].forEach(function (raw) {
+      const txt = String(raw || '').replace(/\(([^)]*)\)/g, function (m, inner) { return (/[,\/]/.test(inner) && !/region|district|province/i.test(inner)) ? (' ' + inner + ' ') : ' '; });
+      txt.split(/[^A-Za-z\u00C0-\u024F\uAC00-\uD7A3]+/).forEach(function (w) {
+        const t = flNorm(w);
+        const tn = t.normalize('NFC');   // 한글 정지어 목록은 NFC 표기 — 비교는 NFC로
+        if (!tn || tn.length < 2) return;
+        if (/^[a-z]+$/.test(tn)) { if (tn.length < 3 || FL_SUB_LABEL_STOP[tn] || FL_MATCH_STOP[tn]) return; }
+        else if (FL_SUB_LABEL_STOP[tn] || FL_MATCH_STOP[tn] || FL_COUNTRY_KO[tn]) return;
+        if (out.indexOf(t) < 0) out.push(t);
+      });
+    });
+    return out;
+  }
+  function flTextMatch(hay, toks) {
+    // 라틴 토큰은 낱말 경계로("rio"가 "Rioja"에 꿍뎨 매칭되지 않게), 한글은 부분 문자열로
+    return toks.some(function (t) {
+      if (/^[a-z0-9]+$/.test(t)) return new RegExp('(^|[^a-z])' + t + '([^a-z]|$)').test(hay);
+      return hay.indexOf(t) >= 0;
+    });
+  }
+  function flLinkedRegionsForSub(r, s) {
+    // 국가 개요(미국 TTB·호주 LIP·뉴질랜드 GI…)의 세부 산지 → 같은 제도에 속한 실제 권역 중 이름이 겹치는 곳
+    if (!FL_NATIONAL_IDS[r.id]) return [];
+    const toks = flMatchTokens(s);
+    if (!toks.length) return [];
+    const out = [];
+    REGIONS.forEach(function (x) {
+      if (x.id === r.id || x.national_framework_id !== r.id) return;
+      const hay = flNorm([x.name_ko, x.name_en, x.short_name_ko].join(' '));
+      if (flTextMatch(hay, toks)) out.push(x);
+    });
+    return out;
+  }
+  function flParseDaepyo(txt) {
+    // 권역 본문의 "…대표: A(설명), B, C." / "대표 생산자: A, B." → 생산자 이름만
+    const m = flClean(txt).match(/대표(?: 생산자)?\s*[:：]\s*([^.]{2,260})/);
+    if (!m) return [];
+    return m[1].replace(/\([^)]*\)/g, '').split(/[,，·]/).map(function (x) { return x.trim(); })
+      .filter(function (x) { return x.length >= 2 && x.length <= 40; });
+  }
+  function flTextProducersForSubs(regions, toks) {
+    const lists = [];
+    regions.forEach(function (rf) {
+      (rf.subregions_and_vineyards || []).forEach(function (x) {
+        const h = flNorm([x.name_ko, x.name_en].join(' '));
+        if (!flTextMatch(h, toks)) return;
+        const got = flParseDaepyo([x.details, (x.notable_vineyards_or_notes || []).join(' ')].join(' '));
+        if (got.length) lists.push(got);
+      });
+    });
+    const out = [], seen = {};
+    for (let idx = 0; idx < 12 && out.length < 3; idx++) {
+      let any = false;
+      for (let i = 0; i < lists.length && out.length < 3; i++) {
+        const nm = lists[i][idx];
+        if (!nm) continue;
+        const k = flNorm(nm);
+        if (seen[k]) continue;
+        seen[k] = 1; out.push({ name: nm, ko: '', cls: 'producer' }); any = true;
+      }
+      if (!any) break;
+    }
+    return out;
+  }
+  function flSubFallbackExamples(r, s) {
+    const toks = flMatchTokens(s);
+    const out = [], seen = {};
+    function push(e) { const k = flNorm(e.ko || e.name || ''); if (!k || seen[k] || out.length >= 3) return; seen[k] = 1; out.push(e); }
+    const linked = flLinkedRegionsForSub(r, s);
+    if (toks.length) {
+      // ① 국가 개요 카드 → 실제 권역 본문 '대표:' 목록 + 그 권역 와이너리 데이터
+      flTextProducersForSubs(linked.length ? linked : (FL_NATIONAL_IDS[r.id] ? [] : [r]), toks).forEach(push);
+      // ② 권역 와이너리 데이터 중 이름·하위 지명이 일치하는 곳(예: 콘스탄시아 — Groot Constantia·Klein Constantia)
+      if (out.length < 3) {
+        (linked.length ? linked : (FL_NATIONAL_IDS[r.id] ? [] : [r])).forEach(function (rf) {
+          flExamplesFor(rf.id, toks, 3).forEach(function (e) { push({ name: e.ko || e.name, ko: '', cls: 'producer' }); });
+        });
+      }
+    }
+    if (out.length) return out;
+    // ③ 생산자가 없으면 같은 지도(또는 연결된 권역 지도)의 밭 이름 → '주요 산지' (카드 자신과 같은 이름은 제외)
+    const selfKey = flNorm(String(s.name_en || '').replace(/\s*\([^)]*\)\s*$/, ''));
+    const selfKo = flNorm(s.name_ko || '');
+    const seenPlace = {};
+    function addPlots(mid) {
+      const m = MAPS[mid];
+      if (!m) return;
+      (m.regions_or_plots || []).forEach(function (p) {
+        const h = flNorm([p.name_ko, p.name_en].join(' '));
+        if (!flTextMatch(h, toks)) return;
+        if (flNorm(p.name_en || '') === selfKey || flNorm(p.name_ko || '') === selfKo) return;
+        const k = flNorm(p.name_ko || p.name_en);
+        if (!k || seenPlace[k] || out.length >= 3) return;
+        seenPlace[k] = 1;
+        out.push({ name: p.name_en || p.name_ko, ko: p.name_ko || '', cls: 'place' });
+      });
+    }
+    addPlots(r.id);
+    if (!out.length) linked.forEach(function (rf) { addPlots(rf.id); });
+    if (!out.length && FL_NATIONAL_IDS[r.id]) {
+      // ④ 국가 개요·제도 통계 카드 → 그 국가 개요의 예시 라벨
+      (r.label_examples || []).forEach(function (le) {
+        if (le && le.label && out.length < 3) out.push({ name: String(le.label).split(/\s+—\s+/).slice(0, 2).join(' — '), ko: '', cls: 'label' });
+      });
+    }
+    if (!out.length) {
+      // ⑤ 본문 마지막 문장의 품종 나열(예: "Syrah·Sauvignon Blanc.") → '주요 품종'
+      const last = flClean(s.details || '').split(/\.\s*/).filter(Boolean).pop() || '';
+      last.split(/[·,]/).map(function (x) { return x.trim(); }).forEach(function (g) {
+        if (g && g.length <= 26 && /^[A-ZÀ-Þ][A-Za-zÀ-ÿ' -]+$/.test(g)) out.push({ name: g, ko: '', cls: 'grape' });
+      });
+    }
+    return out;
+  }
+
   (function buildFlashCards() {
     REGIONS.forEach(function (r) {
       const rc = flRegionCoord(r);
@@ -7228,6 +7413,8 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
           if (ex2.length < 2) {
             flLabelExamplesForSub(r, s).forEach(function (e) { if (ex2.length < 3 && !seenEx[e.name]) { seenEx[e.name] = 1; ex2.push(e); } });
           }
+          // v8.2: 그래도 비는 카드(19장)는 기존 데이터(본문 '대표:' 목록·와이너리·지도 밭·예시 라벨·품종)로만 채운다
+          if (!ex2.length) ex2 = flSubFallbackExamples(r, s);
         }
         const hook2 = flFirstSentence(s.details || s.style || (s.notable_vineyards_or_notes || [])[0] || s.climate || r.overview, 58);
         const card2 = {
@@ -7500,8 +7687,11 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     /* 4) 예시 와인·대표 생산자 */
     if (card.examples && card.examples.length) {
       const onlyLabel = card.examples.every(function (e) { return e.cls === 'label'; });
-      const ex = h('p', { class: 'fc-examples' },
-        h('span', { class: 'fc-ex-k' }, onlyLabel ? '예시 라벨' : '대표 생산자'),
+      const onlyPlace = card.examples.every(function (e) { return e.cls === 'place'; });
+      const onlyGrape = card.examples.every(function (e) { return e.cls === 'grape'; });
+      const exK = onlyLabel ? '예시 라벨' : (onlyPlace ? '주요 산지' : (onlyGrape ? '주요 품종' : '대표 생산자'));
+      const ex = h('p', { class: 'fc-examples' + (onlyPlace ? ' is-place' : '') + (onlyGrape ? ' is-grape' : '') },
+        h('span', { class: 'fc-ex-k' }, exK),
         card.examples.map(function (e) { const t = String(e.ko || e.name || ''); return t.length > 26 ? t.slice(0, 25) + '…' : t; }).join(' · '));
       cardEl.appendChild(ex);
     }
