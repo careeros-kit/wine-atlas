@@ -742,6 +742,92 @@ html[data-theme="dark"] .map-pop-link { background: #5a1625; border-color: #7c2a
 .map-leg { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--ink-2); white-space: nowrap; }
 .map-leg i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; }
 .map-caption { margin-top: 7px; font-size: 11px; color: var(--ink-2); line-height: 1.55; }
+/* ══ v8: 9탭 — 하단 탭 가로 스크롤(모바일) + 카드 훑기(플래시카드) ══ */
+.tabbar { display: flex; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 2px; }
+.tabbar::-webkit-scrollbar { display: none; }
+.tab-btn { flex: 1 0 62px; min-width: 62px; padding: 0 4px; scroll-snap-align: center; }
+@media (min-width: 900px) {
+  .tabbar { overflow-x: visible; }
+  .tab-btn { flex: 0 0 auto; }
+}
+#view-flash { margin-top: -6px; margin-bottom: -62px; }
+#view-flash .view-sub { font-size: 11.5px; line-height: 1.4; }
+.fc-head { margin-bottom: 4px; }
+.fc-head .view-title { margin-bottom: 2px; }
+.fc-chips { margin: 2px 0 4px; }
+.fc-chip { min-height: 36px; }
+.fc-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 5px; }
+.fc-tgl { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.fc-tgl[aria-pressed="true"] { background: var(--wine); color: #fbf1df; border-color: var(--wine); }
+.fc-deck-count { margin-left: auto; font-size: 10.5px; color: var(--ink-2); }
+.fc-card { border: 1px solid var(--rule-strong); border-radius: 14px; background: var(--paper); padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 1px 0 rgba(0, 0, 0, .04); }
+.fc-card.is-known { border-color: var(--wine); }
+.fc-toprow { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.fc-badge { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--rule-strong); background: var(--folio); color: var(--ink-2); white-space: nowrap; }
+.fc-badge-scope { color: var(--wine); border-color: var(--wine); background: var(--wine-soft); }
+.fc-count { margin-left: auto; font-size: 11px; color: var(--ink-2); }
+.fc-progress { height: 4px; border-radius: 99px; background: var(--rule); overflow: hidden; }
+.fc-progress span { display: block; height: 100%; background: var(--wine); border-radius: 99px; }
+.fc-map { position: relative; border: 1px solid var(--rule-strong); border-radius: 10px; overflow: hidden; background: var(--map-sea); }
+.fc-map-canvas { display: block; width: 100%; height: 92px; }
+.fc-map-tag { position: absolute; right: 6px; bottom: 5px; font-size: 8.5px; padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, .72); color: #3a2f28; letter-spacing: .02em; pointer-events: none; }
+html[data-theme="dark"] .fc-map-tag { background: rgba(20, 15, 16, .66); color: #e8dcc6; }
+.fc-titleblock { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.fc-title { font-family: var(--serif); font-size: 21px; font-weight: 700; line-height: 1.22; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.fc-title.is-mid { font-size: 18.5px; }
+.fc-title.is-long { font-size: 16px; }
+.fc-title-en { font-size: 11px; color: var(--ink-2); line-height: 1.3; margin-top: 1px; }
+.fc-kw { display: flex; flex-wrap: wrap; gap: 5px; }
+.fc-kwchip { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--rule-strong); background: var(--folio); color: var(--ink); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-kw0 { border-color: var(--wine); color: var(--wine); }
+.fc-kw1 { border-color: #2f6f9e; color: #2f6f9e; }
+.fc-kw2 { border-color: #3f7d5a; color: #3f7d5a; }
+html[data-theme="dark"] .fc-kwchip { color: var(--ink); border-color: var(--rule-strong); }
+.fc-examples { font-size: 12px; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
+.fc-ex-k { font-family: var(--mono); font-size: 9.5px; color: var(--wine); margin-right: 5px; letter-spacing: .02em; }
+.fc-hook { font-size: 12.5px; line-height: 1.45; font-weight: 600; padding: 5px 8px; border-left: 3px solid var(--wine); border-radius: 0 8px 8px 0; background: var(--wine-soft); color: var(--ink); overflow-wrap: anywhere; }
+.fc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 2px; }
+.fc-act { min-height: 44px; border-radius: 10px; border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 700; padding: 0 8px; }
+.fc-act-know[aria-pressed="true"] { background: var(--wine); border-color: var(--wine); color: #fbf1df; }
+.fc-act-again[aria-pressed="false"] { color: var(--ink-2); }
+.fc-act-detail { grid-column: 1 / -1; background: var(--folio); color: var(--wine); border-color: var(--wine); }
+.fc-navrow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; margin-top: 2px; }
+.fc-nav { min-height: 44px; border-radius: 10px; border: 1px solid var(--leather-deep); background: var(--leather); color: var(--leather-ink); font-weight: 700; font-size: 13.5px; }
+.fc-nav:active, .fc-act:active, .fc-tgl:active { transform: translateY(1px); }
+.fc-hint { font-size: 9px; color: var(--ink-2); text-align: center; }
+.fc-empty { text-align: center; padding: 26px 14px; border: 1px dashed var(--rule-strong); border-radius: 14px; background: var(--paper); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.fc-empty-ico { font-size: 34px; }
+.fc-empty h2 { font-family: var(--serif); font-size: 20px; font-weight: 700; }
+.fc-empty p { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+.fc-empty-btn { min-height: 44px; }
+@media (min-width: 900px) {
+  .fc-card { max-width: 560px; }
+  .fc-map-canvas { height: 150px; }
+}
+/* ══ v8: 산지 지도 — 공식 경계 구역·지형·개략 범위 ══════════ */
+.terrain-layer { pointer-events: none; }
+.geo-relief { fill: var(--map-ridge); fill-opacity: .13; stroke: var(--map-ridge); stroke-opacity: .28; stroke-width: .5; }
+.geo-relief-label { fill: var(--map-ridge); opacity: .8; font-style: italic; letter-spacing: .02em; pointer-events: none; }
+.geo-city-dot { fill: var(--map-label); opacity: .55; pointer-events: none; }
+.geo-city-label { fill: var(--map-label); opacity: .72; paint-order: stroke; stroke: var(--map-land); stroke-width: 1.8; pointer-events: none; }
+.zone { cursor: pointer; outline: none; }
+.zone-shape { fill: var(--zc); fill-opacity: .34; stroke: var(--zc); stroke-width: .9; stroke-linejoin: round; transition: fill-opacity .15s ease; vector-effect: non-scaling-stroke; }
+.zone.zone-reg .zone-shape { fill-opacity: .13; stroke-opacity: .5; stroke-dasharray: 2.4 1.8; }
+.zone.zone-gc .zone-shape { fill-opacity: .15; stroke-width: 1.05; stroke-dasharray: 2 1; }
+.zone.zone-docg .zone-shape { fill-opacity: .16; stroke-width: 1.6; stroke-dasharray: 4 2; }
+.zone[data-zid^="bg:gc:"] .zone-shape { fill-opacity: .58; stroke-width: 1.1; }
+.zone[data-zid^="bg:pc:"] .zone-shape { fill-opacity: .36; }
+.zone[data-zid^="bg:village:"] .zone-shape { fill-opacity: .2; }
+.zone-marker { fill: var(--zc); stroke: var(--map-land); stroke-width: 1.1; }
+.zone.is-active .zone-shape { fill-opacity: .62; stroke-width: 2; }
+.zone.is-active .zone-marker { stroke: var(--wine); stroke-width: 2; }
+.zone-aoc-line { fill: none; stroke: var(--wine); stroke-width: 1.2; stroke-dasharray: 4 2.5; opacity: .75; pointer-events: none; }
+.zone-label { fill: var(--map-label); paint-order: stroke; stroke: var(--map-land); stroke-width: 2.4; stroke-linejoin: round; font-weight: 700; cursor: pointer; }
+.zone-label-en { font-weight: 500; font-style: italic; fill: var(--ink-2); }
+.zone-label-g.is-lzoff, .zone-label-g.is-declut { display: none; }
+.zone-label-g.is-active .zone-label { fill: var(--wine); }
+.plot-extent-shape { fill: var(--tier-color); fill-opacity: .08; stroke: var(--tier-color); stroke-width: 1; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+.plot-extent.is-active .plot-extent-shape { fill-opacity: .2; stroke-width: 1.8; }
 .acc-map-row { display: flex; justify-content: flex-end; margin-top: 8px; }
 
 details.acc { scroll-margin-top: 64px; }
@@ -1060,6 +1146,10 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
         <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.4 9.2h17.2M3.4 14.8h17.2M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span>
         <span class="tab-label">산지 탐험</span>
       </button>
+      <button class="tab-btn" type="button" role="tab" id="tab-flash" data-tab="flash" aria-controls="view-flash" aria-selected="false" tabindex="-1">
+        <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="6.4" width="13.6" height="14.2" rx="2.2"/><path d="M7.4 6.2V4.6a1.6 1.6 0 0 1 1.6-1.6h10a1.6 1.6 0 0 1 1.6 1.6v10.8a1.6 1.6 0 0 1-1.6 1.6h-1.2"/><path d="M6.6 11.2h7.2M6.6 14.6h4.6"/></svg></span>
+        <span class="tab-label">카드 훑기</span>
+      </button>
       <button class="tab-btn" type="button" role="tab" id="tab-labels" data-tab="labels" aria-controls="view-labels" aria-selected="false" tabindex="-1">
         <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.3 13.4l-6.9 6.9a2 2 0 0 1-2.8 0L4.5 14.2V4.5h9.7l6.1 6.1a2 2 0 0 1 0 2.8z"/><circle cx="8.8" cy="8.8" r="1.3"/></svg></span>
         <span class="tab-label">라벨 해독</span>
@@ -1088,7 +1178,7 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
         <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.4-5.2 6.4-10.4A6.4 6.4 0 0 0 12 4.2a6.4 6.4 0 0 0-6.4 6.4C5.6 15.8 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.2"/></svg></span>
         <span class="tab-label">와이너리</span>
       </button>
-      <div class="rail-note">WINE ATLAS — 2026.12.31 v4<br>45개 항목 · 202문항 · 174 라벨<br>49 사진 퀴즈 · 1,082 등급 명단<br>314개 법규 · 37 빈티지 차트<br>649 와이너리 좌표 · 253 도감 · 927 와인</div>
+      <div class="rail-note">WINE ATLAS — 2027.01.03 v8<br>45개 항목 · 202문항 · 174 라벨<br>49 사진 퀴즈 · 1,082 등급 명단<br>314개 법규 · 37 빈티지 차트<br>839 와이너리 좌표 · 253 도감 · 927 와인<br>공식 경계 지도 · 카드 훑기 247장</div>
     </nav>
 
     <main class="content" id="content">
@@ -1108,6 +1198,10 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
         <p class="result-line" id="atlas-count" aria-live="polite"></p>
         <div class="region-grid" id="atlas-list"></div>
         <p class="foot-note">데이터 원문: 2026-12-25 기준 INAO·BIVB·각국 규제기관 공식 문서와 2차 검증 자료. 수치는 시험 직전 최신 공고를 다시 확인할 것.</p>
+      </section>
+
+      <section class="view" id="view-flash" role="tabpanel" aria-labelledby="tab-flash" hidden>
+        <div id="flash-stage"></div>
       </section>
 
       <section class="view" id="view-labels" role="tabpanel" aria-labelledby="tab-labels" hidden>
@@ -1204,6 +1298,7 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
 <script src="wine-vintages.js"></script>
 <script src="wine-winmap-geo.js"></script>
 <script src="wine-vineyard-geo.js"></script>
+<script src="wine-region-geo.js"></script>
 <script src="wine-wineries.js"></script>
 <script src="wine-locator-geo.js"></script>
 <script>
@@ -1294,7 +1389,7 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
   const K_LABEL = lid => 'wine_label_' + lid;
   const K_PHOTO = pid => 'wine_photo_' + pid;
 
-  function validTab(t) { return ['atlas', 'labels', 'photo', 'quiz', 'classes', 'matrix', 'vintage', 'winery'].indexOf(t) >= 0 ? t : 'atlas'; }
+  function validTab(t) { return ['atlas', 'flash', 'labels', 'photo', 'quiz', 'classes', 'matrix', 'vintage', 'winery'].indexOf(t) >= 0 ? t : 'atlas'; }
   function validGroupName(g) { return g === 'all' || GROUPS.some(x => x.name === g); }
 
   const state = {
@@ -1328,6 +1423,13 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
       group: validVintGroup(SS.get('wine_ui_vint_group')) ? SS.get('wine_ui_vint_group') : 'all',
       q: SS.get('wine_ui_vint_q') || '',
       open: SS.get('wine_ui_vint_open') || ''
+    },
+    flash: {
+      group: (SS.get('wine_ui_flash_group') === 'all' || GROUPS.some(x => x.name === SS.get('wine_ui_flash_group'))) ? (SS.get('wine_ui_flash_group') || 'all') : 'all',
+      shuffle: SS.get('wine_ui_flash_shuffle') !== '0',
+      reviewOnly: SS.get('wine_ui_flash_review') === '1',
+      pos: parseInt(SS.get('wine_ui_flash_pos') || '0', 10) || 0,
+      _order: null, _key: ''
     },
     winery: {
       mode: SS.get('wine_ui_wy_mode') === 'profile' ? 'profile' : 'map',
@@ -1430,6 +1532,7 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
     if (persist) SS.set('wine_ui_theme', t === 'dark' ? 'dark' : 'light');
     updateThemeBtn();
+    try { if (state && state.tab === 'flash') flDrawCurrentCanvas(); } catch (e) {}
   }
 
   /* ════════════════════════════════════════════════════════════
@@ -2175,28 +2278,60 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
   function buildRegionMap(r) {
     const m = MAPS[r.id];
     if (!m) return null;
+    const RG = (window.WINE_REGION_GEO && window.WINE_REGION_GEO.maps && window.WINE_REGION_GEO.maps[r.id]) || null;
     const W = m.width || 400, H = m.height || 300;
-    const plots = m.regions_or_plots || [];
+    const allPlots = m.regions_or_plots || [];
     const geo = m.geo_features || [];
     const subs = r.subregions_and_vineyards || [];
-    const plotById = new Map(plots.map(p => [p.id, p]));
-    const ZMAX = 4;
+    const OFFICIAL = !!(RG && RG.official);
+    const keepIds = OFFICIAL ? (RG.keep || []) : allPlots.map(function (p) { return p.id; });
+    const plots = allPlots.filter(function (p) { return keepIds.indexOf(p.id) >= 0; });
+    const plotById = new Map(plots.map(function (p) { return [p.id, p]; }));
+    const zones = OFFICIAL ? (RG.zones || []) : [];
+    const zoneById = new Map(zones.map(function (z) { return [z.id, z]; }));
+    const groupsById = {};
+    if (OFFICIAL) (RG.groups || []).forEach(function (g) { groupsById[g.id] = g; });
+    const panels = (RG && RG.panels) ? RG.panels : { main: { x0: 14, y0: 44, x1: W - 14, y1: H - 22 } };
+    const insetIds = Object.keys(panels).filter(function (k) { return k !== 'main'; });
+    const ZMAX = 6;
     let zoom = 1, tx = 0, ty = 0;
-    let activeIds = [];
-    let activeSub = -1;
+    let activeKind = null, activeId = null, activeSub = -1;
     let dragging = false, dragged = false, pointerCapture = false;
     let startX = 0, startY = 0, startTx = 0, startTy = 0;
     let suppressClickUntil = 0;
 
+    function panelOf(panelId) { return panels[panelId] || panels.main; }
+    function inInsetRect(x, y) {
+      for (let i = 0; i < insetIds.length; i++) {
+        const p = panels[insetIds[i]];
+        if (p && x >= p.x0 - 2 && x <= p.x1 + 2 && y >= p.y0 - 2 && y <= p.y1 + 2) return true;
+      }
+      return false;
+    }
+    function pathCenter(d) {
+      if (!d) return null;
+      const nums = d.match(/-?\d+(?:\.\d+)?/g);
+      if (!nums || nums.length < 2) return null;
+      let sx = 0, sy = 0, n = 0;
+      for (let i = 0; i + 1 < nums.length; i += 2) { sx += +nums[i]; sy += +nums[i + 1]; n++; }
+      return n ? { x: sx / n, y: sy / n } : null;
+    }
+
     /* 도구 막대 · 팝카드 · 범례 (함수들이 참조하므로 먼저 선언) */
     const pop = h('div', { class: 'map-pop', id: 'map-pop', 'aria-live': 'polite' });
     const legend = h('div', { class: 'map-legend', 'aria-label': '등급 범례' });
-    const usedTiers = [];
-    Object.keys(MAP_TIER_LEGEND).forEach(function (t) { if (plots.some(function (p) { return p.tier === t; })) usedTiers.push(t); });
-    plots.forEach(function (p) { if (usedTiers.indexOf(p.tier) < 0) usedTiers.push(p.tier); });
-    usedTiers.forEach(function (t) {
-      legend.appendChild(h('span', { class: 'map-leg' }, h('i', { style: 'background: var(--tc-' + t + ')' }), tierLabel(t)));
-    });
+    if (OFFICIAL) {
+      (RG.groups || []).forEach(function (g) {
+        legend.appendChild(h('span', { class: 'map-leg' }, h('i', { style: 'background: ' + g.color }), g.ko));
+      });
+    } else {
+      const usedTiers = [];
+      Object.keys(MAP_TIER_LEGEND).forEach(function (t) { if (plots.some(function (p) { return p.tier === t; })) usedTiers.push(t); });
+      plots.forEach(function (p) { if (usedTiers.indexOf(p.tier) < 0) usedTiers.push(p.tier); });
+      usedTiers.forEach(function (t) {
+        legend.appendChild(h('span', { class: 'map-leg' }, h('i', { style: 'background: var(--tc-' + t + ')' }), tierLabel(t)));
+      });
+    }
     const zout = h('button', { class: 'map-zbtn', id: 'map-zoom-out', type: 'button', 'aria-label': '지도 축소', title: '축소' }, '−');
     const zval = h('span', { class: 'map-zval mono', id: 'map-zoom-val', 'aria-live': 'polite' }, '100%');
     const zin = h('button', { class: 'map-zbtn', id: 'map-zoom-in', type: 'button', 'aria-label': '지도 확대', title: '확대' }, '＋');
@@ -2205,7 +2340,7 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     const stage = h('div', { class: 'map-stage', id: 'map-stage-' + r.id });
     const svg = svgEl('svg', {
       viewBox: m.viewBox || ('0 0 ' + W + ' ' + H), class: 'map-svg', role: 'img',
-      'aria-label': (m.short_name_ko || r.name_ko) + ' 산지 지도 — 탭 가능한 밭·마을·AVA ' + plots.length + '개'
+      'aria-label': (m.short_name_ko || r.name_ko) + ' 산지 지도 — ' + (OFFICIAL ? '공식 경계 구역 ' + zones.length + '개' : '탐색 요소 ' + plots.length + '개 (검증 핀·개략 범위)')
     });
     const vp = svgEl('g', { class: 'map-viewport' });
     const mapDefs = svgEl('defs');
@@ -2214,21 +2349,55 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     vp.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, class: 'map-bg' }));
     vp.appendChild(svgEl('rect', { x: 6, y: 6, width: W - 12, height: H - 12, rx: 2, class: 'map-frame-outer' }));
 
-    /* 1) 배경 지형 — 배열 순서 유지 (inset_frame 이 맨 앞이므로 확대도 내부 요소가 그 위에 그려진다) */
-    const geoLayer = svgEl('g', { class: 'geo-layer', 'aria-hidden': 'true' });
+    /* 패널 클립 */
+    Object.keys(panels).forEach(function (pid) {
+      const pn = panels[pid];
+      const cp = svgEl('clipPath', { id: 'pclip-' + r.id + '-' + pid });
+      cp.appendChild(svgEl('rect', { x: pn.x0, y: pn.y0, width: Math.max(1, pn.x1 - pn.x0), height: Math.max(1, pn.y1 - pn.y0) }));
+      mapDefs.appendChild(cp);
+    });
+
+    /* ── 1) 기존 geo_features 분류: 메인 / 확대도별 ── */
+    const mainGeo = [];
+    const insetFrames = {};
+    const insetGeo = {};
+    insetIds.forEach(function (id) { insetGeo[id] = []; });
     let landClipSeq = 0;
-    vp.appendChild(geoLayer);
     geo.forEach(function (g) {
-      const k = g.kind;
-      if (k === 'inset_frame' && g.rect) {
+      if (g.kind === 'inset_frame' && g.rect) {
         const rc = g.rect;
-        geoLayer.appendChild(svgEl('rect', { x: rc[0], y: rc[1], width: rc[2], height: rc[3], rx: 2, class: 'geo-inset-bg' }));
-        geoLayer.appendChild(svgEl('rect', { x: rc[0], y: rc[1], width: rc[2], height: rc[3], rx: 2, class: 'geo-inset-frame' }));
+        // 어떤 확대도인지: rect 일치
+        let hit = null;
+        insetIds.forEach(function (id) { const pn = panels[id]; if (pn && pn.rect && pn.rect[0] === rc[0] && pn.rect[1] === rc[1]) hit = id; });
+        if (!hit && insetIds.length === 1) hit = insetIds[0];
+        if (hit && insetFrames[hit] === undefined) insetFrames[hit] = g;
         return;
       }
+      if (g.panel && g.panel !== 'main') { if (insetGeo[g.panel]) insetGeo[g.panel].push(g); return; }
+      if (g.kind === 'label' || g.kind === 'inset') {
+        const c = g.label_x !== undefined ? { x: g.label_x, y: g.label_y } : pathCenter(g.path);
+        if (c && inInsetRect(c.x, c.y) && insetIds.length) {
+          let hit = insetIds[0];
+          insetIds.forEach(function (id) { const pn = panels[id]; if (c.x >= pn.x0 && c.x <= pn.x1 && c.y >= pn.y0 && c.y <= pn.y1) hit = id; });
+          insetGeo[hit].push(g); return;
+        }
+        mainGeo.push(g); return;
+      }
+      const c = pathCenter(g.path);
+      if (c && inInsetRect(c.x, c.y) && insetIds.length) {
+        let hit = insetIds[0];
+        insetIds.forEach(function (id) { const pn = panels[id]; if (c.x >= pn.x0 && c.x <= pn.x1 && c.y >= pn.y0 && c.y <= pn.y1) hit = id; });
+        insetGeo[hit].push(g);
+        return;
+      }
+      mainGeo.push(g);
+    });
+
+    function drawGeoItem(parent, g) {
+      const k = g.kind;
       if (!g.path) return;
       if (k === 'land') {
-        const lcid = 'landclip-' + r.id + '-' + landClipSeq;
+        const lcid = 'landclip-' + r.id + '-' + (landClipSeq++);
         const lgrp = svgEl('g', g.clip ? { 'clip-path': 'url(#' + lcid + ')' } : null);
         if (g.clip) {
           const rc = g.clip;
@@ -2238,45 +2407,46 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
           landClipSeq++;
         }
         lgrp.appendChild(svgEl('path', { d: g.path, class: 'geo-land', 'fill-rule': 'evenodd' }));
-        geoLayer.appendChild(lgrp);
+        parent.appendChild(lgrp);
         return;
       }
-      if (k === 'water') geoLayer.appendChild(svgEl('path', { d: g.path, class: 'geo-water' }));
-      else if (k === 'island') geoLayer.appendChild(svgEl('path', { d: g.path, class: 'geo-island' }));
-      else if (k === 'area' || k === 'inset') geoLayer.appendChild(svgEl('path', { d: g.path, class: 'geo-area' }));
-      else if (k === 'river') geoLayer.appendChild(svgEl('path', { d: g.path, class: 'geo-river', style: 'stroke-width:' + (g.width || 1.8) }));
-      else if (k === 'ridge') geoLayer.appendChild(svgEl('path', { d: g.path, class: 'geo-ridge', style: 'stroke-width:' + (g.width || 1.4) }));
-      else if (k === 'border') geoLayer.appendChild(svgEl('path', { d: g.path, class: 'geo-border' }));
-      else if (k === 'coast') geoLayer.appendChild(svgEl('path', { d: g.path, class: 'geo-coast' }));
-    });
-    /* 지형 이름표 — 형태 위에 한 번에 */
-    const geoLabelLayer = svgEl('g', { class: 'geo-label-layer', 'aria-hidden': 'true' });
-    vp.appendChild(geoLabelLayer);
-    geo.forEach(function (g) {
+      if (k === 'water') parent.appendChild(svgEl('path', { d: g.path, class: 'geo-water' }));
+      else if (k === 'island') parent.appendChild(svgEl('path', { d: g.path, class: 'geo-island' }));
+      else if (k === 'area' || k === 'inset') parent.appendChild(svgEl('path', { d: g.path, class: 'geo-area' }));
+      else if (k === 'river') parent.appendChild(svgEl('path', { d: g.path, class: 'geo-river', style: 'stroke-width:' + (g.width || 1.8) }));
+      else if (k === 'ridge') parent.appendChild(svgEl('path', { d: g.path, class: 'geo-ridge', style: 'stroke-width:' + (g.width || 1.4) }));
+      else if (k === 'border') parent.appendChild(svgEl('path', { d: g.path, class: 'geo-border' }));
+      else if (k === 'coast') parent.appendChild(svgEl('path', { d: g.path, class: 'geo-coast' }));
+    }
+    function drawGeoLabels(parent, g) {
       if (g.label_ko && g.label_x !== undefined && g.label_x !== null) {
-        geoLabelLayer.appendChild(svgEl('text', {
+        const gt = svgEl('text', {
           x: g.label_x, y: g.label_y, 'font-size': g.label_size || 8, 'text-anchor': g.label_anchor || 'middle',
-          class: 'geo-label' + (g.kind === 'inset_frame' ? ' geo-inset-title' : '')
-        }, document.createTextNode(g.label_ko)));
+          class: 'geo-label'
+        }, document.createTextNode(g.label_ko));
+        gt.dataset.fs = String(g.label_size || 8);
+        parent.appendChild(gt);
       }
-    });
+    }
 
-    /* 2) 클릭 요소 — 도형 레이어 · 라벨 레이어 */
-    const shapesLayer = svgEl('g', { class: 'plot-shape-layer' });
-    const labelsLayer = svgEl('g', { class: 'plot-label-layer' });
-    vp.appendChild(shapesLayer);
-    vp.appendChild(labelsLayer);
+    /* ── 레이어 그리기 헬퍼 ── */
     const shapeGroups = new Map();
     const labelGroups = new Map();
+    const zoneGroups = new Map();
+    const zoneLabelGroups = new Map();
+    const zoomLabelEls = [];
 
-    plots.forEach(function (p) {
+    function makePlotGroup(p, parentShapes, parentLabels) {
       const sg = svgEl('g', {
         class: 'plot plot-' + p.shape_type, 'data-pid': p.id, tabindex: 0, role: 'button',
         'aria-label': p.name_ko + ' (' + tierLabel(p.tier) + ')', style: tierStyle(p.tier)
       });
       if (p.shape_type === 'polygon') {
-        sg.appendChild(svgEl('path', { d: p.path, class: 'plot-shape' }));
-        sg.appendChild(svgEl('path', { d: p.path, class: 'plot-hit' }));
+        // 공식 경계가 없는 권역: 추정 폴리곤 대신 '개략 권역 범위(示意)' 점선 + 중심 핀
+        sg.classList.add('plot-extent');
+        sg.appendChild(svgEl('path', { d: p.path, class: 'plot-extent-shape' }));
+        sg.appendChild(svgEl('circle', { cx: p.cx, cy: p.cy, r: 3.2, class: 'plot-pin-dot' }));
+        sg.appendChild(svgEl('circle', { cx: p.cx, cy: p.cy, r: 11, class: 'plot-hit' }));
       } else {
         const cx = p.cx, cy = p.cy, rr = p.r || 4.5;
         sg.appendChild(svgEl('circle', { cx: cx, cy: cy, r: rr, class: 'plot-pin-dot' }));
@@ -2291,7 +2461,7 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
       sg.addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); activatePlot(p.id); }
       });
-      shapesLayer.appendChild(sg);
+      parentShapes.appendChild(sg);
       shapeGroups.set(p.id, sg);
 
       const lg = svgEl('g', { class: 'plot-label-g', 'data-label-pid': p.id });
@@ -2304,17 +2474,153 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
       const txt = svgEl('text', {
         x: p.label_x, y: p.label_y, 'font-size': p.label_size || 8, 'text-anchor': p.label_anchor || 'start', class: 'plot-label'
       }, document.createTextNode(p.label_text || p.name_ko));
+      txt.dataset.fs = String(p.label_size || 8);
       txt.addEventListener('click', function (ev) {
         ev.stopPropagation();
         if (Date.now() < suppressClickUntil) return;
         activatePlot(p.id);
       });
       lg.appendChild(txt);
-      labelsLayer.appendChild(lg);
+      parentLabels.appendChild(lg);
       labelGroups.set(p.id, lg);
+    }
+
+    function makeZoneGroup(z, parentShapes, parentLabels) {
+      const grp = groupsById[z.grp] || { color: '#5b6b7a', ko: z.grp || '' };
+      const sg = svgEl('g', {
+        class: 'zone' + (z.tiny ? ' zone-tiny' : '') + (z.reg ? ' zone-reg' : '') + (z.gc ? ' zone-gc' : '') + (z.docg ? ' zone-docg' : ''), 'data-zid': z.id, 'data-cx': z.c[0], 'data-cy': z.c[1], tabindex: 0, role: 'button',
+        'aria-label': (z.ko || z.en) + ' — ' + grp.ko, style: '--zc:' + grp.color
+      });
+      if (z.tiny) {
+        sg.appendChild(svgEl('circle', { cx: z.c[0], cy: z.c[1], r: 4.2, class: 'zone-marker' }));
+        sg.appendChild(svgEl('circle', { cx: z.c[0], cy: z.c[1], r: 11, class: 'plot-hit' }));
+      } else {
+        sg.appendChild(svgEl('path', { d: z.d, class: 'zone-shape', 'fill-rule': 'evenodd' }));
+        if ((z.area_px || 0) < 30) sg.appendChild(svgEl('circle', { cx: z.c[0], cy: z.c[1], r: 9, class: 'plot-hit' }));
+      }
+      sg.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (Date.now() < suppressClickUntil) return;
+        activateZone(z.id);
+      });
+      sg.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); activateZone(z.id); }
+      });
+      parentShapes.appendChild(sg);
+      zoneGroups.set(z.id, sg);
+
+      if (z.lx !== undefined && z.lx !== null) {
+        const fs = z.fs || 7;
+        const lg = svgEl('g', { class: 'zone-label-g', 'data-lzid': z.id, 'data-lz': z.lz || 0 });
+        const attrs = { x: z.lx, y: z.ly, 'font-size': fs, 'text-anchor': 'middle', class: 'zone-label' };
+        const txt = svgEl('text', attrs);
+        txt.dataset.fs = String(fs);
+        const mainKo = z.ko || z.en;
+        txt.appendChild(document.createTextNode(mainKo));
+        if (z.ko && z.en && z.ko !== z.en) {
+          const ts = svgEl('tspan', { x: z.lx, dy: (fs * 0.86).toFixed(1), 'font-size': (fs * 0.72).toFixed(1), class: 'zone-label-en' }, document.createTextNode(z.en));
+          ts.dataset.fs = String(fs * 0.72); ts.dataset.dy = String(fs * 0.86);
+          txt.appendChild(ts);
+        }
+        txt.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          if (Date.now() < suppressClickUntil) return;
+          activateZone(z.id);
+        });
+        lg.appendChild(txt);
+        if ((z.lz || 0) > 0) lg.classList.add('is-lzoff');
+        parentLabels.appendChild(lg);
+        zoneLabelGroups.set(z.id, lg);
+        zoomLabelEls.push({ el: lg, lz: z.lz || 0, fs: fs, lx: z.lx, ly: z.ly, area: z.area_px || 0, ko: mainKo,
+          en: (z.ko && z.en && z.ko !== z.en) ? z.en : '', txt: txt, ts: (txt.querySelector('tspan') || null) });
+      }
+    }
+
+    function drawTerrain(parent, pid) {
+      if (!RG || !RG.terrain) return;
+      const pn = panelOf(pid);
+      RG.terrain.forEach(function (t) {
+        if (t.panel !== pid) return;
+        parent.appendChild(svgEl('path', { d: t.d, class: 'geo-relief', 'fill-rule': 'evenodd' }));
+        if (t.l && t.l[0] >= pn.x0 + 6 && t.l[0] <= pn.x1 - 6 && t.l[1] >= pn.y0 + 6 && t.l[1] <= pn.y1 - 4) {
+          parent.appendChild(svgEl('text', { x: t.l[0], y: t.l[1], 'font-size': 5.6, 'text-anchor': 'middle', class: 'geo-relief-label' }, document.createTextNode(t.ko || t.en)));
+        }
+      });
+    }
+    function drawCities(parent, pid) {
+      if (!RG || !RG.cities) return;
+      RG.cities.forEach(function (c) {
+        if (c.panel !== pid) return;
+        parent.appendChild(svgEl('circle', { cx: c.x, cy: c.y, r: 1.5, class: 'geo-city-dot' }));
+        parent.appendChild(svgEl('text', { x: c.x + 2.6, y: c.y + 1.6, 'font-size': 5.4, class: 'geo-city-label' }, document.createTextNode(c.ko || c.en)));
+      });
+    }
+
+    /* ── 2) 메인 패널 레이어 ── */
+    const mainGeoG = svgEl('g', { class: 'geo-layer', 'aria-hidden': 'true' });
+    vp.appendChild(mainGeoG);
+    mainGeo.forEach(function (g) { drawGeoItem(mainGeoG, g); });
+
+    const mainClipG = svgEl('g', { class: 'panel-clip', 'clip-path': 'url(#pclip-' + r.id + '-main)' });
+    vp.appendChild(mainClipG);
+    const terrainMain = svgEl('g', { class: 'terrain-layer', 'aria-hidden': 'true' });
+    const zonesMain = svgEl('g', { class: 'zone-layer' });
+    const shapesMain = svgEl('g', { class: 'plot-shape-layer' });
+    const labelsMain = svgEl('g', { class: 'zone-label-layer' });
+    const plotLabelsMain = svgEl('g', { class: 'plot-label-layer' });
+    [terrainMain, zonesMain, shapesMain, plotLabelsMain, labelsMain].forEach(function (g) { mainClipG.appendChild(g); });
+    drawTerrain(terrainMain, 'main');
+    zones.forEach(function (z) { if ((z.panel || 'main') === 'main') makeZoneGroup(z, zonesMain, labelsMain); });
+    plots.forEach(function (p) { if ((p.panel || 'main') === 'main') makePlotGroup(p, shapesMain, plotLabelsMain); });
+    const geoLabelMain = svgEl('g', { class: 'geo-label-layer', 'aria-hidden': 'true' });
+    vp.appendChild(geoLabelMain);
+    if (OFFICIAL) mainGeo.forEach(function (g) { if (g.kind !== 'inset_frame') drawGeoLabels(geoLabelMain, g); });
+    else mainGeo.forEach(function (g) { drawGeoLabels(geoLabelMain, g); });
+    drawCities(mainClipG, 'main');
+    if (OFFICIAL && RG.lines && RG.lines.length) {
+      const linesMain = svgEl('g', { class: 'zone-lines', 'aria-hidden': 'true' });
+      RG.lines.forEach(function (ln) {
+        if ((ln.panel || 'main') !== 'main') return;
+        linesMain.appendChild(svgEl('path', { d: ln.d, class: 'zone-aoc-line', 'fill-rule': 'evenodd' }));
+      });
+      mainClipG.appendChild(linesMain);
+    }
+
+    /* ── 3) 확대도 패널들 ── */
+    insetIds.forEach(function (pid) {
+      const pn = panels[pid];
+      const frame = insetFrames[pid];
+      const fg = svgEl('g', { class: 'inset-panel', 'data-panel': pid });
+      vp.appendChild(fg);
+      if (frame && frame.rect) {
+        const rc = frame.rect;
+        fg.appendChild(svgEl('rect', { x: rc[0], y: rc[1], width: rc[2], height: rc[3], rx: 2, class: 'geo-inset-bg' }));
+        fg.appendChild(svgEl('rect', { x: rc[0], y: rc[1], width: rc[2], height: rc[3], rx: 2, class: 'geo-inset-frame' }));
+        if (frame.label_ko) {
+          fg.appendChild(svgEl('text', { x: frame.label_x, y: frame.label_y, 'font-size': frame.label_size || 8.5, 'text-anchor': 'start', class: 'geo-label geo-inset-title' }, document.createTextNode(frame.label_ko)));
+        }
+      }
+      const ig = svgEl('g', { class: 'geo-layer', 'aria-hidden': 'true' });
+      fg.appendChild(ig);
+      (insetGeo[pid] || []).forEach(function (g) { drawGeoItem(ig, g); });
+      const clipG = svgEl('g', { class: 'panel-clip', 'clip-path': 'url(#pclip-' + r.id + '-' + pid + ')' });
+      fg.appendChild(clipG);
+      const tL = svgEl('g', { class: 'terrain-layer', 'aria-hidden': 'true' });
+      const zL = svgEl('g', { class: 'zone-layer' });
+      const sL = svgEl('g', { class: 'plot-shape-layer' });
+      const pLL = svgEl('g', { class: 'plot-label-layer' });
+      const zLL = svgEl('g', { class: 'zone-label-layer' });
+      [tL, zL, sL, pLL, zLL].forEach(function (g) { clipG.appendChild(g); });
+      drawTerrain(tL, pid);
+      zones.forEach(function (z) { if (z.panel === pid) makeZoneGroup(z, zL, zLL); });
+      plots.forEach(function (p) { if (p.panel === pid) makePlotGroup(p, sL, pLL); });
+      drawCities(clipG, pid);
+      const gl = svgEl('g', { class: 'geo-label-layer', 'aria-hidden': 'true' });
+      fg.appendChild(gl);
+      (insetGeo[pid] || []).forEach(function (g) { if (g.label_y !== undefined && g.label_y !== null && g.label_y < pn.y0 + 12) return; drawGeoLabels(gl, g); });
     });
 
-    /* 3) 나침반 · 지도 제목 — 맨 위(이벤트는 통과) */
+    /* ── 4) 나침반 · 지도 제목 — 맨 위(이벤트는 통과) ── */
     const chrome = svgEl('g', { class: 'map-chrome', 'aria-hidden': 'true' });
     vp.appendChild(chrome);
     (function () {
@@ -2333,22 +2639,85 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
       tx = Math.min(0, Math.max(W * (1 - zoom), tx));
       ty = Math.min(0, Math.max(H * (1 - zoom), ty));
     }
+    function activeCenter() {
+      if (activeKind === 'zone' && activeId) { const z = zoneById.get(activeId); if (z) return { x: z.c[0], y: z.c[1] }; }
+      if (activeKind === 'plot' && activeId) {
+        if (activeId === '__multi__') {
+          let sx = 0, sy = 0, n = 0;
+          activeMulti.forEach(function (id) { const p = plotById.get(id); if (p) { sx += p.cx; sy += p.cy; n++; } });
+          if (n) return { x: sx / n, y: sy / n };
+        }
+        const p = plotById.get(activeId); if (p) return { x: p.cx, y: p.cy };
+      }
+      return null;
+    }
+    function focusPoint() {
+      const c = activeCenter();
+      if (c) return c;
+      return { x: (W / 2 - tx) / zoom, y: (H / 2 - ty) / zoom };
+    }
+    let lastFontZoom = -1;
+    function estTxtW(str, fs) {
+      let w = 0;
+      const t = String(str || '');
+      for (let i = 0; i < t.length; i++) {
+        const c = t.codePointAt(i);
+        if (c >= 0xAC00 && c <= 0xD7A3) w += fs * 0.98;
+        else if (t[i] === ' ') w += fs * 0.3;
+        else if (c >= 0x4E00 && c <= 0x9FFF) w += fs * 0.98;
+        else w += fs * 0.57;
+      }
+      return w;
+    }
+    function updateZoomLabels() {
+      if (Math.abs(zoom - lastFontZoom) <= 0.001) return;
+      lastFontZoom = zoom;
+      const sr = stage.getBoundingClientRect();
+      const sw = sr.width || 360, sh = sr.height || 300;
+      const scale = sw / W;   /* css px per viewBox unit (zoom 1) */
+      /* 핀·지형 라벨: 확대해도 화면에서 같은 크기(1/zoom) */
+      svg.querySelectorAll('text.plot-label, text.geo-label').forEach(function (t) {
+        const f = parseFloat(t.dataset.fs || '');
+        if (f) t.setAttribute('font-size', (f / zoom).toFixed(2));
+      });
+      /* 구역 라벨: 읽히는 크기(>=8~9px)로 유지 + 겹치는 라벨은 우선순위대로 숨김(디클러터) */
+      const items = zoomLabelEls.slice().sort(function (a, b) { return (a.lz - b.lz) || (b.area - a.area); });
+      const placed = [];
+      items.forEach(function (o) {
+        const onLz = zoom >= o.lz - 0.001;
+        if (!onLz) { o.el.classList.add('is-lzoff'); o.el.classList.remove('is-declut'); return; }
+        o.el.classList.remove('is-lzoff');
+        const sFs = Math.max(o.fs * scale, o.fs >= 6.4 ? 9 : 8);
+        const sx = (o.lx * zoom + tx) * scale, sy = (o.ly * zoom + ty) * scale;
+        const wEn = o.en ? estTxtW(o.en, sFs * 0.72) : 0;
+        const w = Math.max(estTxtW(o.ko, sFs), wEn) + 4;
+        const h = sFs * 1.05 + (o.en ? sFs * 0.82 : 0) + 2;
+        const box = [sx - w / 2, sy - sFs * 0.9, sx + w / 2, sy - sFs * 0.9 + h];
+        const inside = box[0] >= 1 && box[2] <= sw - 1 && box[1] >= 1 && box[3] <= sh - 1;
+        let hit = !inside;
+        if (!hit) {
+          for (let i = 0; i < placed.length; i++) {
+            const b = placed[i];
+            if (!(box[2] <= b[0] || b[2] <= box[0] || box[3] <= b[1] || b[3] <= box[1])) { hit = true; break; }
+          }
+        }
+        if (hit) { o.el.classList.add('is-declut'); return; }
+        o.el.classList.remove('is-declut');
+        placed.push(box);
+        const vb = sFs / (scale * zoom);
+        o.txt.setAttribute('font-size', vb.toFixed(2));
+        if (o.ts) { o.ts.setAttribute('font-size', (vb * 0.72).toFixed(2)); o.ts.setAttribute('dy', (vb * 0.86).toFixed(2)); }
+      });
+    }
     function applyTransform() {
       vp.setAttribute('transform', 'translate(' + tx.toFixed(2) + ' ' + ty.toFixed(2) + ') scale(' + zoom.toFixed(3) + ')');
       stage.classList.toggle('is-zoomed', zoom > 1.001);
       zval.textContent = Math.round(zoom * 100) + '%';
       zout.disabled = zoom <= 1.001;
       zin.disabled = zoom >= ZMAX - 0.001;
+      updateZoomLabels();
     }
-    function focusPoint() {
-      if (activeIds.length) {
-        let sx = 0, sy = 0, n = 0;
-        activeIds.forEach(function (id) { const p = plotById.get(id); if (p) { sx += p.cx; sy += p.cy; n++; } });
-        if (n) return { x: sx / n, y: sy / n };
-      }
-      return { x: (W / 2 - tx) / zoom, y: (H / 2 - ty) / zoom };
-    }
-    function zoomTo(k, f) {
+    function zoomTo(k, f, cx, cy) {
       k = Math.max(1, Math.min(ZMAX, k));
       /* 화면 좌표 s = p*k + t 가 같은 자리에 남도록: t' = f*(zoom - k) + t */
       tx = f.x * (zoom - k) + tx;
@@ -2398,17 +2767,17 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     svg.addEventListener('pointercancel', endPan);
     svg.addEventListener('pointerleave', endPan);
 
-    /* v4: 두 손가락 핀치 확대·축소 (터치) — 중점 아래 지도 좌표 고정 */
+    /* 두 손가락 핀치 확대·축소 (터치) — 중점 아래 지도 좌표 고정 */
     let pinchT = null;
     svg.addEventListener('touchstart', function (ev) {
       if (ev.touches.length === 2) {
         ev.preventDefault();
-        const r = svg.getBoundingClientRect();
+        const rct = svg.getBoundingClientRect();
         const t0 = ev.touches[0], t1 = ev.touches[1];
         pinchT = {
           d: Math.max(8, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY)),
-          mx: ((t0.clientX + t1.clientX) / 2 - r.left) / (r.width || 1) * W,
-          my: ((t0.clientY + t1.clientY) / 2 - r.top) / (r.height || 1) * H,
+          mx: ((t0.clientX + t1.clientX) / 2 - rct.left) / (rct.width || 1) * W,
+          my: ((t0.clientY + t1.clientY) / 2 - rct.top) / (rct.height || 1) * H,
           zoom: zoom, tx: tx, ty: ty
         };
         dragging = false; dragged = false;
@@ -2419,11 +2788,11 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     svg.addEventListener('touchmove', function (ev) {
       if (ev.touches.length === 2 && pinchT) {
         ev.preventDefault();
-        const r = svg.getBoundingClientRect();
+        const rct = svg.getBoundingClientRect();
         const t0 = ev.touches[0], t1 = ev.touches[1];
         const d = Math.max(8, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
-        const mx = ((t0.clientX + t1.clientX) / 2 - r.left) / (r.width || 1) * W;
-        const my = ((t0.clientY + t1.clientY) / 2 - r.top) / (r.height || 1) * H;
+        const mx = ((t0.clientX + t1.clientX) / 2 - rct.left) / (rct.width || 1) * W;
+        const my = ((t0.clientY + t1.clientY) / 2 - rct.top) / (rct.height || 1) * H;
         const k = Math.max(1, Math.min(ZMAX, pinchT.zoom * d / pinchT.d));
         const px = (pinchT.mx - pinchT.tx) / pinchT.zoom, py = (pinchT.my - pinchT.ty) / pinchT.zoom;
         zoom = k; tx = mx - px * k; ty = my - py * k;
@@ -2442,31 +2811,55 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     svg.addEventListener('touchcancel', endPinch);
 
     /* 활성·해제 */
+    let activeMulti = [];
     function paintActive() {
       shapeGroups.forEach(function (g, id) {
-        const on = activeIds.indexOf(id) >= 0;
+        const on = activeKind === 'plot' && (activeId === id || (activeId === '__multi__' && activeMulti.indexOf(id) >= 0));
         g.classList.toggle('is-active', on);
-        if (on) shapesLayer.appendChild(g);
+        if (on) shapesMain.appendChild(g);
       });
       labelGroups.forEach(function (g, id) {
-        const on = activeIds.indexOf(id) >= 0;
+        const on = activeKind === 'plot' && (activeId === id || (activeId === '__multi__' && activeMulti.indexOf(id) >= 0));
         g.classList.toggle('is-active', on);
-        if (on) labelsLayer.appendChild(g);
+      });
+      zoneGroups.forEach(function (g, id) {
+        const on = activeKind === 'zone' && activeId === id;
+        g.classList.toggle('is-active', on);
+        if (on) zoneGroups.get(id).parentNode.appendChild(g);
+      });
+      zoneLabelGroups.forEach(function (g, id) {
+        g.classList.toggle('is-active', activeKind === 'zone' && activeId === id);
       });
     }
-    function findSubIndexForPlot(p) {
-      const mt = p.subregion_match || '';
+    function findSubIndexByName(s) {
+      const mt = (s && s.subregion_match) || '';
+      if (!mt) return -1;
       for (let i = 0; i < subs.length; i++) {
-        const s = subs[i];
-        if ((s.name_ko && s.name_ko.indexOf(mt) >= 0) || (s.name_en && s.name_en.indexOf(mt) >= 0)) return i;
+        const sb = subs[i];
+        if ((sb.name_ko && sb.name_ko.indexOf(mt) >= 0) || (sb.name_en && sb.name_en.indexOf(mt) >= 0)) return i;
+      }
+      // 부분 일치 (공백·괄호 차이)
+      const norm = function (x) { return String(x || '').replace(/\(.*?\)/g, '').replace(/\s+/g, ''); };
+      const nt = norm(mt);
+      for (let i = 0; i < subs.length; i++) {
+        if (norm(subs[i].name_ko).indexOf(nt) >= 0 || nt.indexOf(norm(subs[i].name_ko)) >= 0) return i;
       }
       return -1;
     }
+    function findSubIndexForPlot(p) { return findSubIndexByName(p); }
     function activatePlot(id) {
       const p = plotById.get(id);
       if (!p) return;
-      activeIds = [id];
+      activeKind = 'plot'; activeId = id; activeMulti = [];
       activeSub = findSubIndexForPlot(p);
+      paintActive();
+      renderPop();
+    }
+    function activateZone(id) {
+      const z = zoneById.get(id);
+      if (!z) return;
+      activeKind = 'zone'; activeId = id; activeMulti = [];
+      activeSub = z.sub ? findSubIndexByName({ subregion_match: z.sub }) : -1;
       paintActive();
       renderPop();
     }
@@ -2478,9 +2871,22 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
         const mt = p.subregion_match || '';
         if ((s.name_ko && s.name_ko.indexOf(mt) >= 0) || (s.name_en && s.name_en.indexOf(mt) >= 0)) ids.push(p.id);
       });
-      activeIds = ids;
-      activeSub = i;
+      const zids = zones.filter(function (z) {
+        return z.sub && ((s.name_ko && s.name_ko.indexOf(z.sub) >= 0) || (z.sub && s.name_ko.indexOf(z.sub) >= 0));
+      }).map(function (z) { return z.id; });
+      activeKind = 'plot'; activeId = ids.length ? '__multi__' : null; activeMulti = ids; activeSub = i;
       paintActive();
+      if (!ids.length && zids.length) {
+        if (zids.length === 1) { activateZone(zids[0]); return; }
+        pop.textContent = '';
+        pop.appendChild(h('p', { class: 'map-pop-empty' }, '“' + s.name_ko + '”에 대응하는 공식 구역 ' + zids.length + '개 — 아래 이름을 탭하면 설명이 열린다.'));
+        pop.appendChild(h('div', { class: 'map-pop-actions' }, zids.map(function (zid) {
+          const z = zoneById.get(zid);
+          const grp = groupsById[z.grp] || {};
+          return h('button', { class: 'map-pop-chip', type: 'button', style: '--tier-color:' + (grp.color || '#666'), onclick: function () { activateZone(zid); } }, z.ko || z.en);
+        })));
+        return;
+      }
       if (!ids.length) {
         pop.textContent = '';
         pop.appendChild(h('p', { class: 'map-pop-empty' }, '“' + s.name_ko + '” 항목에 대응하는 지도 요소가 없습니다. 이 항목은 목록 설명으로만 다룬다.'));
@@ -2499,11 +2905,34 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     function scrollToMap() {
       try { stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { try { stage.scrollIntoView(); } catch (e2) {} }
     }
+    function renderPopZone(z) {
+      const grp = groupsById[z.grp] || { color: '#5b6b7a', ko: z.grp || '' };
+      pop.appendChild(h('div', { class: 'map-pop-head' },
+        h('span', { class: 'map-pop-badge', style: '--tier-color:' + grp.color }, grp.ko || z.grp),
+        h('h3', { class: 'map-pop-name display' }, z.ko || z.en),
+        z.en && z.en !== z.ko ? h('span', { class: 'map-pop-en' }, z.en) : null));
+      if (z.note) pop.appendChild(h('p', { class: 'map-pop-note' }, z.note));
+      const metaBits = [];
+      if (z.area) metaBits.push('공식 경계 면적 약 ' + Math.round(z.area * 100).toLocaleString('ko-KR') + ' ha');
+      if (z.communes && z.communes.length) metaBits.push('코뮌: ' + z.communes.join(' · '));
+      if (metaBits.length) pop.appendChild(h('p', { class: 'map-pop-note mono', style: 'font-size:11px;color:var(--ink-2)' }, metaBits.join(' · ')));
+      if (activeSub >= 0) {
+        const s = subs[activeSub];
+        pop.appendChild(h('div', { class: 'map-pop-actions' },
+          h('button', { class: 'map-pop-link', id: 'map-pop-jump', type: 'button', onclick: function () { jumpToSub(activeSub); } }, '세부 산지 아코디언 열기: ' + s.name_ko + ' →')));
+      }
+    }
     function renderPop() {
       pop.textContent = '';
-      const list = activeIds.map(function (id) { return plotById.get(id); }).filter(Boolean);
+      if (activeKind === 'zone' && activeId) {
+        const z = zoneById.get(activeId);
+        if (z) { renderPopZone(z); return; }
+      }
+      const list = (activeId === '__multi__' ? activeMulti : [activeId]).map(function (id) { return plotById.get(id); }).filter(Boolean);
       if (!list.length) {
-        pop.appendChild(h('p', { class: 'map-pop-empty' }, '지도 위의 밭·마을·AVA 영역이나 핀을 탭하면 여기에 설명이 표시됩니다.'));
+        pop.appendChild(h('p', { class: 'map-pop-empty' }, OFFICIAL
+          ? '지도 위의 색으로 구분된 공식 경계 구역이나 핀을 탭하면 여기에 설명이 표시됩니다.'
+          : '지도 위의 개략 권역 범위·핀을 탭하면 여기에 설명이 표시됩니다.'));
         return;
       }
       if (list.length === 1) {
@@ -2514,6 +2943,7 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
           h('h3', { class: 'map-pop-name display' }, p.name_ko),
           p.name_en ? h('span', { class: 'map-pop-en' }, p.name_en) : null));
         if (p.short_note) pop.appendChild(h('p', { class: 'map-pop-note' }, p.short_note));
+        if (p.shape_type === 'polygon') pop.appendChild(h('p', { class: 'map-pop-note', style: 'font-size:11.5px;color:var(--ink-2)' }, '점선 타원은 개략 권역 범위(示意) — 이 권역은 공개 라이선스 공식 경계가 없어 추정 경계를 그리지 않았습니다. 핀은 검증된 중심 위치.'));
         if (subIdx >= 0) {
           const s = subs[subIdx];
           pop.appendChild(h('div', { class: 'map-pop-actions' },
@@ -2534,20 +2964,32 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
       }
     }
 
-    /* 도구 막대 · 팝카드 · 범례는 함수 위에서 이미 만듦 */
     stage.appendChild(svg);
+
+    const kicker = OFFICIAL
+      ? 'MAP · 공식 경계 ' + zones.length + '개 구역'
+      : 'MAP · 검증 핀·개략 범위 ' + plots.length + '개';
+    const hint = OFFICIAL
+      ? '색으로 나뉜 공식 경계 구역을 탭하면 아래에 설명이 열린다 · ＋ 로 확대(최대 ' + (ZMAX * 100) + '%), 확대 후 드래그로 이동'
+      : '핀·개략 범위를 탭하면 아래에 설명이 열린다 · ＋ 로 확대(최대 ' + (ZMAX * 100) + '%), 확대 후 드래그로 이동';
+
+    const captionBits = [];
+    if (OFFICIAL) captionBits.push(RG.source || '');
+    else captionBits.push('국경·해안선 Natural Earth 1:10m · 지형 Natural Earth geography regions · 공식 경계 미공개 권역은 검증 핀 + 개략 권역 범위(示意)');
+    if (OFFICIAL && RG.note) captionBits.push(RG.note);
 
     const shell = h('div', { class: 'map-shell', id: 'region-map' },
       h('div', { class: 'map-toolbar' },
-        h('span', { class: 'map-kicker mono' }, 'MAP · ' + plots.length + '개 요소'),
+        h('span', { class: 'map-kicker mono' }, kicker),
         h('div', { class: 'map-zoom', role: 'group', 'aria-label': '지도 확대·축소' }, zout, zval, zin, zreset)),
       stage,
-      h('p', { class: 'map-hint' }, '핀·영역을 탭하면 아래에 설명이 열린다 · ＋ 로 확대, 확대 후 드래그로 이동'),
+      h('p', { class: 'map-hint' }, hint),
       pop,
       legend,
       h('p', { class: 'map-caption' },
         h('span', { class: 'mono' }, '축척 · '), m.scale_note || '',
-        m.compass && m.compass.note ? ' · 나침반: ' + m.compass.note : ''),
+        m.compass && m.compass.note ? ' · 나침반: ' + m.compass.note : '',
+        h('br'), h('span', { class: 'mono' }, OFFICIAL ? '출처 · ' : '베이스맵 · '), captionBits.join(' — ')),
       buildLocatorEl(m));
 
     applyTransform();
@@ -6359,6 +6801,504 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
   }
 
   /* ════════════════════════════════════════════════════════════
+     11-B. v8: 카드 훑기 — 랜덤·스와이프 이미지기억 플래시카드
+       카드 = 45개 권역 + 209개 세부 산지(기존 데이터에서만 자동 생성).
+       미니 지도 = 이미 번들된 Natural Earth 오프라인 벡터(국경·해안·호수·강) 크롭.
+       저장: localStorage `wa_flash_known_<카드id>` = '1' (외웠음). UI 상태는 sessionStorage.
+     ════════════════════════════════════════════════════════════ */
+  const FLASH_PREFIX = 'wa_flash_';
+  const K_FLASH_KNOWN = id => FLASH_PREFIX + 'known_' + id;
+  const FLASH_CARDS = [];
+  const FLASH_CARD_BY_ID = new Map();
+  const FLASH_GROUPS = GROUPS.map(function (g) { return { key: g.name, label: g.flag + ' ' + g.name }; });
+  const FLASH_SCORE = { gc1: 0, classed: 1, g2: 2, g3: 3, g4: 4, g5: 5, cb: 6, producer: 7 };
+
+  function flNorm(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '').trim();
+  }
+  function flClean(t) { return String(t || '').replace(/\*\*/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); }
+  function flFirstSentence(txt, max) {
+    const t = flClean(txt);
+    if (!t) return '';
+    let m = t.match(/^(.{6,140}?(?:\.|。|!|\?))(\s|$)/);
+    let s = m ? m[1] : t;
+    if (s.length > max) s = s.slice(0, max - 1).replace(/[\s,·—\-:;()]+$/, '') + '…';
+    return s;
+  }
+  function flClause(txt, max) {
+    let t = flClean(txt).replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    t = t.replace(/(\d),(\d{3})/g, '$1$2').split(/\s*[—–,.;:]\s*|\s+[~～]\s+/)[0] || t;
+    if (t.length > max) t = t.slice(0, max - 1).replace(/[\s(\[]+$/, '') + '…';
+    return t;
+  }
+  function flGrape(txt, max) {
+    let t = flClean(txt).replace(/\(.*?\)/g, '').split(/\s+[—–]\s+|\s+-\s+/)[0].trim();
+    if (!t) { const m = flClean(txt).match(/\(([^)]+)\)/); t = m ? m[1] : flClean(txt); }
+    if (t.length > (max || 16)) t = t.slice(0, (max || 16) - 1) + '…';
+    return t;
+  }
+  function flShortTitle(ko, en) {
+    let k = String(ko || '').split(/\s+[—–]\s+/)[0].trim() || ko || '';
+    if (k.length > 20 && k.indexOf('(') > 0) k = k.slice(0, k.indexOf('(')).trim();
+    let e = String(en || '').split(/\s+[—–]\s+/)[0].trim() || en || '';
+    if (e.length > 44) e = e.slice(0, 43) + '…';
+    return { ko: k, en: e };
+  }
+  function flInvPanel(rid, panelId, x, y) {
+    const RG = window.WINE_REGION_GEO && window.WINE_REGION_GEO.maps && window.WINE_REGION_GEO.maps[rid];
+    const pn = RG && RG.panels && (RG.panels[panelId] || RG.panels.main);
+    if (!pn || !pn.bbox) return null;
+    const b = pn.bbox;
+    return {
+      lon: b[0] + (x - pn.x0) / (pn.x1 - pn.x0) * (b[1] - b[0]),
+      lat: b[3] - (y - pn.y0) / (pn.y1 - pn.y0) * (b[3] - b[2])
+    };
+  }
+  function flRegionCoord(r) {
+    const m = MAPS[r.id];
+    if (m && m.center && typeof m.center.lat === 'number') {
+      const ks = m.km_span || {};
+      const span = Math.max(ks.ns || 80, ks.ew || 60) * 1.25;
+      return { lat: m.center.lat, lon: m.center.lon, span: Math.max(60, Math.min(420, span)) };
+    }
+    let sx = 0, sy = 0, n = 0;
+    WIN_LIST.forEach(function (w) { if (w.region_id === r.id && w.lat != null && w.lon != null) { sx += w.lat; sy += w.lon; n++; } });
+    if (n) return { lat: sx / n, lon: sy / n, span: 200 };
+    return null;
+  }
+  function flSubCoord(r, sub) {
+    const m = MAPS[r.id];
+    if (m) {
+      const plots = (m.regions_or_plots || []).filter(function (p) {
+        const mt = p.subregion_match || '';
+        if (!mt) return false;
+        return (sub.name_ko && sub.name_ko.indexOf(mt) >= 0) || (sub.name_en && mt && sub.name_en.indexOf(mt) >= 0) || (mt && sub.name_ko && mt.indexOf(sub.name_ko) >= 0);
+      }).filter(function (p) { return typeof p.cx === 'number'; });
+      if (plots.length) {
+        let sx = 0, sy = 0, n = 0;
+        plots.forEach(function (p) { const c = flInvPanel(r.id, p.panel || 'main', p.cx, p.cy); if (c) { sx += c.lon; sy += c.lat; n++; } });
+        if (n) {
+          // span: 매칭 요소들의 px 퍼짐 → km
+          const ks = m.km_span || { ns: 100, ew: 100 };
+          const H = m.height || 300;
+          const kmpxX = (ks.ew || 100) / 372, kmpxY = (ks.ns || 100) / Math.max(40, H - 66);
+          let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+          plots.forEach(function (p) { minx = Math.min(minx, p.cx); maxx = Math.max(maxx, p.cx); miny = Math.min(miny, p.cy); maxy = Math.max(maxy, p.cy); });
+          const dkm = Math.max((maxx - minx) * kmpxX, (maxy - miny) * kmpxY);
+          let span = Math.max(16, Math.min(90, Math.max(dkm * 2.1, 16)));
+          const rc = flRegionCoord(r);
+          if (rc) span = Math.max(span, rc.span * 0.55);
+          span = Math.max(45, Math.min(150, span));
+          return { lat: sy / n, lon: sx / n, span: span };
+        }
+      }
+    }
+    // 와이너리 좌표 평균
+    const key = flNorm(sub.name_en || sub.name_ko);
+    let sx = 0, sy = 0, n = 0;
+    WIN_LIST.forEach(function (w) {
+      if (w.region_id !== r.id || w.lat == null || w.lon == null) return;
+      const hay = flNorm([w.subregion, w.area, w.cls].join(' '));
+      if (key && hay.indexOf(key) >= 0) { sx += w.lat; sy += w.lon; n++; }
+    });
+    if (n) { const rc = flRegionCoord(r); return { lat: sx / n, lon: sy / n, span: rc ? Math.max(45, rc.span * 0.55) : 60 }; }
+    return flRegionCoord(r);
+  }
+  function flExamplesFor(regionId, tokens, limit) {
+    const want = [];
+    WIN_LIST.forEach(function (w) {
+      if (w.region_id !== regionId || w.lat == null) return;
+      if (w.type !== 'winery') return;
+      if (tokens && tokens.length) {
+        const hay = flNorm([w.subregion, w.area, w.cls, w.name].join(' '));
+        if (!tokens.some(function (t) { return t.length >= 3 && hay.indexOf(t) >= 0; })) return;
+      }
+      want.push(w);
+    });
+    want.sort(function (a, b) {
+      const sa = (FLASH_SCORE[a.bucket] != null ? FLASH_SCORE[a.bucket] : 9) - (a.profile ? 0.5 : 0);
+      const sb = (FLASH_SCORE[b.bucket] != null ? FLASH_SCORE[b.bucket] : 9) - (b.profile ? 0.5 : 0);
+      return sa - sb;
+    });
+    const out = [];
+    const seen = {};
+    for (let i = 0; i < want.length && out.length < limit; i++) {
+      const nm = want[i].name_ko || want[i].name;
+      if (!nm || seen[nm]) continue;
+      seen[nm] = 1;
+      out.push({ name: want[i].name, ko: want[i].name_ko || '', cls: want[i].cls || '' });
+    }
+    return out;
+  }
+  (function buildFlashCards() {
+    REGIONS.forEach(function (r) {
+      const rc = flRegionCoord(r);
+      const t = flShortTitle(r.name_ko, r.name_en);
+      const chips = [];
+      (r.key_grapes || []).slice(0, 2).forEach(function (g) { const n = flGrape(g.grape, 15); if (n) chips.push(n); });
+      const cl = r.climate || {};
+      const clim = flClause(cl.type || cl.summary || '', 14);
+      if (clim) chips.push(clim);
+      (r.key_grapes || []).forEach(function (g) { const n2 = flGrape(g.grape, 15); if (chips.length < 3 && n2 && chips.indexOf(n2) < 0) chips.push(n2); });
+      const rExtras = [flClause((cl && cl.summary) || '', 14), flClause((r.soil && r.soil.summary) || '', 14), flClause(((r.classification_pyramid || {}).summary) || '', 14)];
+      rExtras.forEach(function (x) { if (chips.length < 3 && x && chips.indexOf(x) < 0) chips.push(x); });
+      let ex = flExamplesFor(r.id, null, 3);
+      if (ex.length < 2) {
+        (r.label_examples || []).forEach(function (le) {
+          if (ex.length < 3 && le && le.label) ex.push({ name: String(le.label).split(/\s+—\s+/).slice(0, 2).join(' — '), ko: '', cls: 'label' });
+        });
+      }
+      const hook = flFirstSentence(r.overview, 58);
+      const card = {
+        id: 'r:' + r.id, region_id: r.id, kind: 'region', scope: '산지', sub_idx: -1,
+        flag: r.flag || '🍷', country: r.country_ko || '', group: r.group || '',
+        title: t.ko, title_en: t.en, chips: chips.slice(0, 3), examples: ex, hook: hook,
+        lat: rc ? rc.lat : null, lon: rc ? rc.lon : null, span: rc ? rc.span : 120
+      };
+      FLASH_CARDS.push(card);
+      (r.subregions_and_vineyards || []).forEach(function (s, si) {
+        if (/생산자|와이너리|목록|Notable|producers|estates|AVA 목록/i.test(String(s.name_ko || '') + ' ' + String(s.name_en || ''))) return;
+        const sc = flSubCoord(r, s);
+        const st = flShortTitle(s.name_ko, s.name_en);
+        const c2 = [];
+        const gr = flGrape((s.key_grapes || [])[0] || ((r.key_grapes || [])[0] || {}).grape, 15);
+        if (gr) c2.push(gr);
+        const cli = flClause(s.climate || cl.type || '', 14);
+        if (cli) c2.push(cli);
+        const sty = flClause(s.style || (s.details || ''), 14);
+        if (sty && c2.length < 3 && c2.indexOf(sty) < 0) c2.push(sty);
+        const sExtras = [];
+        (s.key_grapes || []).slice(1).forEach(function (g) { sExtras.push(flGrape(g, 15)); });
+        (r.key_grapes || []).forEach(function (g) { sExtras.push(flGrape(g.grape, 15)); });
+        (s.key_appellations || []).slice(0, 2).forEach(function (a) { sExtras.push(flClause(a, 15)); });
+        (s.grand_crus || []).slice(0, 1).forEach(function (a) { sExtras.push(flClause(a, 15)); });
+        sExtras.push(flClause(s.soil || '', 14), flClause(s.climate || (cl && cl.summary) || '', 14), flClause(s.details || '', 14));
+        for (let xi = 0; xi < sExtras.length && c2.length < 3; xi++) { const x2 = sExtras[xi]; if (x2 && c2.indexOf(x2) < 0) c2.push(x2); }
+        const enNorm = flNorm(String(s.name_en || '').replace(/\(.*?\)/g, ''));
+        const enKey = enNorm.split(/[\/,&·]|\s+and\s+/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length >= 5 && x.length <= 26; });
+        enNorm.split(/\s+/).forEach(function (w) { if (w.length >= 5 && enKey.indexOf(w) < 0) enKey.push(w); });
+        const kt = flNorm(String(s.name_ko || '').replace(/\(.*?\)/g, '')).replace(/\s+/g, ' ');
+        if (kt.length >= 2) enKey.push(kt);
+        let ex2 = flExamplesFor(r.id, enKey, 3);
+        if (ex2.length < 2) {
+          const seenEx = {};
+          ex2.forEach(function (e) { seenEx[e.name] = 1; });
+          ex.forEach(function (e) { if (ex2.length < 3 && !seenEx[e.name]) { seenEx[e.name] = 1; ex2.push(e); } });
+        }
+        const hook2 = flFirstSentence(s.details || s.style || (s.notable_vineyards_or_notes || [])[0] || s.climate || r.overview, 58);
+        const card2 = {
+          id: 's:' + r.id + ':' + si, region_id: r.id, kind: 'sub', scope: '세부 산지', sub_idx: si, sub_key: flNorm(s.name_ko).replace(/\s+/g, '').slice(0, 10),
+          flag: r.flag || '🍷', country: r.country_ko || '', group: r.group || '',
+          title: st.ko, title_en: st.en, chips: c2.slice(0, 3), examples: ex2, hook: hook2,
+          lat: sc ? sc.lat : null, lon: sc ? sc.lon : null, span: sc ? sc.span : 40
+        };
+        FLASH_CARDS.push(card2);
+      });
+    });
+    FLASH_CARDS.forEach(function (c) { FLASH_CARD_BY_ID.set(c.id, c); });
+  })();
+
+  function flGroupOfCard(c) { return c ? c.group : ''; }
+  function flKnown(id) { return LS.get(K_FLASH_KNOWN(id)) === '1'; }
+  function flDeckKey() { return [state.flash.group, state.flash.shuffle ? '1' : '0', state.flash.reviewOnly ? '1' : '0'].join('|'); }
+  function flBuildOrder(keepId) {
+    const ids = FLASH_CARDS.filter(function (c) {
+      if (state.flash.group !== 'all' && c.group !== state.flash.group) return false;
+      if (state.flash.reviewOnly && flKnown(c.id)) return false;
+      return true;
+    }).map(function (c) { return c.id; });
+    if (state.flash.shuffle) {
+      for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
+    }
+    state.flash._order = ids;
+    state.flash._key = flDeckKey();
+    if (keepId && ids.indexOf(keepId) >= 0) state.flash.pos = ids.indexOf(keepId);
+    else state.flash.pos = Math.max(0, Math.min(ids.length - 1, state.flash.pos || 0));
+  }
+  function flDeck() {
+    if (!state.flash._order || state.flash._key !== flDeckKey()) flBuildOrder();
+    return state.flash._order.map(function (id) { return FLASH_CARD_BY_ID.get(id); }).filter(Boolean);
+  }
+  function flKnownCount() { let n = 0; FLASH_CARDS.forEach(function (c) { if (flKnown(c.id)) n++; }); return n; }
+  function flDrawMiniMap(canvas, card) {
+    if (!canvas || !card || card.lat == null || card.lon == null) return;
+    const WG = window.WINE_WINMAP_GEO || {};
+    const cs = getComputedStyle(document.documentElement);
+    const cv = function (n, d) { const v = (cs.getPropertyValue(n) || '').trim(); return v || d; };
+    const cSea = cv('--map-sea', '#d9e7ea'), cSeaS = cv('--map-sea-stroke', '#a9c4cc'), cLand = cv('--map-land', '#f4ebd6');
+    const cLandS = cv('--map-land-stroke', '#b7a37c'), cWater = cv('--map-water', '#cfe3ea'), cRiver = cv('--map-river', '#6f9fbf');
+    const cAcc = cv('--wine', '#7a1f2b'), cInk = cv('--map-label', '#2a241c');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cssW = Math.max(120, canvas.clientWidth || 330), cssH = Math.max(80, canvas.clientHeight || 112);
+    canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const lat0 = card.lat, lon0 = card.lon, span = card.span || 60;
+    const ppk = cssW / span;
+    const kx = ppk * 111.32 * Math.cos(lat0 * Math.PI / 180);
+    const ky = ppk * 110.9;
+    const wx = function (lon) { return cssW / 2 + (lon - lon0) * kx; };
+    const wy = function (lat) { return cssH / 2 - (lat - lat0) * ky; };
+    const vLon0 = lon0 - (cssW / 2) / kx, vLon1 = lon0 + (cssW / 2) / kx;
+    const vLat0 = lat0 - (cssH / 2) / ky, vLat1 = lat0 + (cssH / 2) / ky;
+    ctx.fillStyle = cSea; ctx.fillRect(0, 0, cssW, cssH);
+    function drawRings(rings, fill, stroke, lw) {
+      ctx.beginPath();
+      for (let ri = 0; ri < rings.length; ri++) {
+        const flat = rings[ri];
+        if (!flat || flat.length < 6) continue;
+        for (let i = 0; i + 1 < flat.length; i += 2) {
+          const x = wx(flat[i]), y = wy(flat[i + 1]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      }
+      if (fill) { ctx.fillStyle = fill; ctx.fill('evenodd'); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 0.8; ctx.stroke(); }
+    }
+    (WG.countries || []).forEach(function (c) {
+      const b = c.bbox;
+      if (b && (b[2] < vLon0 - 1 || b[0] > vLon1 + 1 || b[3] < vLat0 - 1 || b[1] > vLat1 + 1)) return;
+      drawRings(c.rings, cLand, cLandS, 0.8);
+    });
+    (WG.lakes || []).forEach(function (lk) {
+      const rings = lk.l || [];
+      if (!rings.length) return;
+      const r0 = rings[0];
+      let inside = false;
+      for (let i = 0; i + 1 < r0.length; i += 2) { if (r0[i] >= vLon0 - 0.5 && r0[i] <= vLon1 + 0.5 && r0[i + 1] >= vLat0 - 0.5 && r0[i + 1] <= vLat1 + 0.5) { inside = true; break; } }
+      if (!inside) return;
+      drawRings(rings, cWater, cSeaS, 0.6);
+    });
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    (WG.rivers || []).forEach(function (rv) {
+      const lines = rv.l || [];
+      let hit = false;
+      for (let li = 0; li < lines.length && !hit; li++) { const f = lines[li]; for (let i = 0; i + 1 < f.length; i += 2) { if (f[i] >= vLon0 && f[i] <= vLon1 && f[i + 1] >= vLat0 && f[i + 1] <= vLat1) { hit = true; break; } } }
+      if (!hit) return;
+      ctx.beginPath();
+      for (let li = 0; li < lines.length; li++) {
+        const f = lines[li];
+        for (let i = 0; i + 1 < f.length; i += 2) { const x = wx(f[i]), y = wy(f[i + 1]); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+      }
+      ctx.strokeStyle = cRiver; ctx.globalAlpha = 0.75; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+    });
+    /* 주변 검증 와이너리 점 */
+    let wcnt = 0;
+    (WIN_LIST || []).forEach(function (w) {
+      if (w.lat == null || w.lon == null) return;
+      if (w.lon < vLon0 || w.lon > vLon1 || w.lat < vLat0 || w.lat > vLat1) return;
+      if (wcnt++ > 70) return;
+      ctx.beginPath(); ctx.arc(wx(w.lon), wy(w.lat), 1.7, 0, Math.PI * 2);
+      ctx.fillStyle = cAcc; ctx.globalAlpha = 0.5; ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    /* 중심 마커 */
+    const mx = cssW / 2, my = cssH / 2;
+    ctx.beginPath(); ctx.arc(mx, my, 10, 0, Math.PI * 2); ctx.fillStyle = cAcc; ctx.globalAlpha = 0.16; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.arc(mx, my, 6.2, 0, Math.PI * 2); ctx.fillStyle = cAcc; ctx.globalAlpha = 0.9; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.arc(mx, my, 6.2, 0, Math.PI * 2); ctx.strokeStyle = cLand; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.beginPath(); ctx.arc(mx, my, 2.2, 0, Math.PI * 2); ctx.fillStyle = cLand; ctx.fill();
+    /* 스케일 바 · N */
+    ctx.font = '600 9.5px system-ui, sans-serif'; ctx.fillStyle = cInk; ctx.globalAlpha = 0.8;
+    const barKm = span >= 200 ? 100 : (span >= 80 ? 50 : (span >= 30 ? 20 : 10));
+    const barPx = barKm * ppk;
+    const bx = 10, by = cssH - 9;
+    ctx.strokeStyle = cInk; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + barPx, by); ctx.moveTo(bx, by - 3); ctx.lineTo(bx, by + 3); ctx.moveTo(bx + barPx, by - 3); ctx.lineTo(bx + barPx, by + 3); ctx.stroke();
+    ctx.fillText(barKm + ' km', bx + barPx + 5, by + 3.5);
+    ctx.font = '700 10.5px system-ui, sans-serif'; ctx.fillStyle = cInk; ctx.globalAlpha = 0.78;
+    ctx.fillText(String(card.title || '').slice(0, 20), 10, 16); ctx.globalAlpha = 1;
+    ctx.textAlign = 'center'; ctx.font = '700 10px system-ui, sans-serif';
+    ctx.fillText('N', cssW - 14, 16);
+    ctx.beginPath(); ctx.moveTo(cssW - 14, 20); ctx.lineTo(cssW - 18, 30); ctx.lineTo(cssW - 14, 27); ctx.lineTo(cssW - 10, 30); ctx.closePath(); ctx.fillStyle = cAcc; ctx.fill();
+    ctx.textAlign = 'left'; ctx.globalAlpha = 1;
+  }
+  function flDrawCurrentCanvas() {
+    const cv = document.getElementById('fc-map-canvas');
+    const deck = flDeck();
+    const card = deck[state.flash.pos] || null;
+    if (cv && card) flDrawMiniMap(cv, card);
+  }
+  function flSetPos(pos) {
+    const deck = flDeck();
+    if (!deck.length) { state.flash.pos = 0; renderFlash(); return; }
+    state.flash.pos = ((pos % deck.length) + deck.length) % deck.length;
+    SS.set('wine_ui_flash_pos', String(state.flash.pos));
+    renderFlash();
+  }
+  function flStep(d) { flSetPos((state.flash.pos || 0) + d); }
+  function flMarkKnown(card, known) {
+    if (!card) return;
+    if (known) LS.set(K_FLASH_KNOWN(card.id), '1'); else LS.remove(K_FLASH_KNOWN(card.id));
+    if (state.flash.reviewOnly) {
+      flBuildOrder(null);
+      const deck = flDeck();
+      if (deck.length) state.flash.pos = Math.min(state.flash.pos, deck.length - 1);
+      else state.flash.pos = 0;
+    }
+    renderFlash();
+  }
+  function flGoDetail(card) {
+    if (!card) return;
+    setTab('atlas', { keepScroll: true });
+    try { openDetail(card.region_id, {}); } catch (e) {}
+    if (card.kind === 'sub') {
+      setTimeout(function () {
+        const accs = detailBody.querySelectorAll('details.acc');
+        for (let i = 0; i < accs.length; i++) {
+          const sm = accs[i].querySelector('summary');
+          const key = flNorm(sm ? sm.textContent : '').replace(/\s+/g, '');
+          if (card.sub_key && key.indexOf(card.sub_key) >= 0) {
+            accs[i].open = true;
+            try { accs[i].scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { accs[i].scrollIntoView(); } catch (e2) {} }
+            break;
+          }
+        }
+      }, 80);
+    }
+  }
+  function renderFlash() {
+    const stage = document.getElementById('flash-stage');
+    if (!stage) return;
+    stage.textContent = '';
+    const deck = flDeck();
+    const total = FLASH_CARDS.length;
+    const knownN = flKnownCount();
+    const pos = deck.length ? Math.max(0, Math.min(deck.length - 1, state.flash.pos || 0)) : 0;
+    state.flash.pos = pos;
+    const card = deck[pos] || null;
+
+    stage.appendChild(h('div', { class: 'section-head fc-head' },
+      h('h1', { class: 'view-title display' }, '카드 훑기'),
+      h('p', { class: 'view-sub' }, '랜덤·스와이프 한 장씩 — 지도·키워드·생산자로 각인. ' + FLASH_CARDS.length + '장 · 외웠음 ' + knownN + '장')));
+
+    /* 필터 (국가·권역) */
+    const chips = h('div', { class: 'chips fc-chips', role: 'group', 'aria-label': '국가·권역 필터' });
+    function addChip(key, label, count) {
+      const b = h('button', { class: 'chip fc-chip', type: 'button', 'aria-pressed': state.flash.group === key ? 'true' : 'false' },
+        h('span', null, label), h('span', { class: 'chip-n' }, String(count)));
+      b.addEventListener('click', function () {
+        state.flash.group = key;
+        SS.set('wine_ui_flash_group', key);
+        state.flash.pos = 0;
+        flBuildOrder(null);
+        renderFlash();
+      });
+      chips.appendChild(b);
+    }
+    addChip('all', '전체', total);
+    GROUPS.forEach(function (g) {
+      const n = FLASH_CARDS.filter(function (c) { return c.group === g.name; }).length;
+      addChip(g.name, g.flag + ' ' + g.name, n);
+    });
+    stage.appendChild(chips);
+
+    /* 토글 (랜덤 섞기 · 복습만 보기) */
+    const shufBtn = h('button', { class: 'fc-tgl', type: 'button', id: 'fc-shuffle', 'aria-pressed': state.flash.shuffle ? 'true' : 'false' }, '🎲 랜덤 섞기');
+    shufBtn.addEventListener('click', function () {
+      state.flash.shuffle = !state.flash.shuffle;
+      SS.set('wine_ui_flash_shuffle', state.flash.shuffle ? '1' : '0');
+      state.flash.pos = 0;
+      flBuildOrder(null);
+      renderFlash();
+    });
+    const revBtn = h('button', { class: 'fc-tgl', type: 'button', id: 'fc-review', 'aria-pressed': state.flash.reviewOnly ? 'true' : 'false' }, '↻ 복습만 보기');
+    revBtn.addEventListener('click', function () {
+      state.flash.reviewOnly = !state.flash.reviewOnly;
+      SS.set('wine_ui_flash_review', state.flash.reviewOnly ? '1' : '0');
+      state.flash.pos = 0;
+      flBuildOrder(null);
+      renderFlash();
+    });
+    stage.appendChild(h('div', { class: 'fc-tools' }, shufBtn, revBtn, h('span', { class: 'fc-deck-count mono', id: 'fc-deck-count' }, '덱 ' + deck.length + '장')));
+
+    if (!card) {
+      stage.appendChild(h('div', { class: 'fc-empty', id: 'fc-card' },
+        h('div', { class: 'fc-empty-ico', 'aria-hidden': 'true' }, '🍷'),
+        h('h2', { class: 'display' }, state.flash.reviewOnly ? '복습할 카드가 없어요' : '이 필터에 카드가 없어요'),
+        h('p', null, state.flash.reviewOnly ? '이 필터의 카드를 모두 외웠습니다. 외웠음 표시를 해제하거나 전체 복습으로 돌아가세요.' : '다른 국가·권역 필터를 선택해 보세요.'),
+        state.flash.reviewOnly ? h('button', { class: 'btn primary fc-empty-btn', type: 'button', onclick: function () { state.flash.reviewOnly = false; SS.set('wine_ui_flash_review', '0'); state.flash.pos = 0; flBuildOrder(null); renderFlash(); } }, '복습만 보기 끄기 →') : null));
+      return;
+    }
+
+    const pct = deck.length ? Math.round((pos + 1) / deck.length * 100) : 0;
+    const known = flKnown(card.id);
+    const cardEl = h('article', { class: 'fc-card' + (known ? ' is-known' : ''), id: 'fc-card', 'aria-label': '카드 ' + (pos + 1) + ' / ' + deck.length + ' — ' + card.title });
+
+    /* 1) 배지 + 진행 */
+    const bar = h('div', { class: 'fc-progress', role: 'progressbar', 'aria-valuemin': '1', 'aria-valuemax': String(deck.length), 'aria-valuenow': String(pos + 1), 'aria-label': '카드 진행' });
+    bar.appendChild(h('span', { style: 'width:' + pct + '%' }));
+    cardEl.appendChild(h('div', { class: 'fc-toprow' },
+      h('span', { class: 'fc-badge' }, card.flag + ' ' + card.country),
+      h('span', { class: 'fc-badge fc-badge-scope' + (card.kind === 'sub' ? ' is-sub' : '') }, card.scope),
+      h('span', { class: 'fc-count mono' }, '카드 ' + (pos + 1) + ' / ' + deck.length)));
+    cardEl.appendChild(bar);
+
+    /* 2) 미니 지도 크롭 (실제 오프라인 벡터) */
+    const mapWrap = h('div', { class: 'fc-map' },
+      h('canvas', { id: 'fc-map-canvas', class: 'fc-map-canvas', 'aria-label': card.title + ' 주변 실제 해안선·하천 미니 지도' }),
+      h('span', { class: 'fc-map-tag mono' }, '실제 지도 크롭 · Natural Earth'));
+    cardEl.appendChild(mapWrap);
+
+    /* 3) 제목 */
+    cardEl.appendChild(h('div', { class: 'fc-titleblock' },
+      h('h2', { class: 'fc-title display' + (card.title.length > 24 ? ' is-long' : (card.title.length > 16 ? ' is-mid' : '')) }, card.title),
+      h('p', { class: 'fc-title-en' }, card.title_en)));
+
+    /* 3) 키워드 칩 3 */
+    const kw = h('div', { class: 'fc-kw', 'aria-label': '핵심 키워드' });
+    card.chips.forEach(function (c, i) {
+      kw.appendChild(h('span', { class: 'fc-kwchip fc-kw' + i }, c));
+    });
+    cardEl.appendChild(kw);
+
+    /* 4) 예시 와인·대표 생산자 */
+    if (card.examples && card.examples.length) {
+      const onlyLabel = card.examples.every(function (e) { return e.cls === 'label'; });
+      const ex = h('p', { class: 'fc-examples' },
+        h('span', { class: 'fc-ex-k' }, onlyLabel ? '예시 라벨' : '대표 생산자'),
+        card.examples.map(function (e) { const t = String(e.ko || e.name || ''); return t.length > 26 ? t.slice(0, 25) + '…' : t; }).join(' · '));
+      cardEl.appendChild(ex);
+    }
+
+    /* 5) 한 줄 암기 훅 */
+    if (card.hook) cardEl.appendChild(h('p', { class: 'fc-hook' }, card.hook));
+
+    /* 조작: 외웠음 · 다시 보기 · 자세히 보기 */
+    const knowBtn = h('button', { class: 'fc-act fc-act-know', type: 'button', id: 'fc-known', 'aria-pressed': known ? 'true' : 'false' }, known ? '✓ 외웠음' : '✓ 외웠음');
+    knowBtn.addEventListener('click', function () { flMarkKnown(card, true); });
+    const againBtn = h('button', { class: 'fc-act fc-act-again', type: 'button', id: 'fc-again', 'aria-pressed': known ? 'false' : 'true' }, '↻ 다시 보기');
+    againBtn.addEventListener('click', function () { flMarkKnown(card, false); });
+    const detailBtn = h('button', { class: 'fc-act fc-act-detail', type: 'button', id: 'fc-detail' }, '자세히 보기 →');
+    detailBtn.addEventListener('click', function () { flGoDetail(card); });
+    cardEl.appendChild(h('div', { class: 'fc-actions' }, knowBtn, againBtn, detailBtn));
+
+    /* 이전 / 다음 */
+    const prevBtn = h('button', { class: 'fc-nav fc-prev', type: 'button', id: 'fc-prev', 'aria-label': '이전 카드' }, '◀ 이전');
+    prevBtn.addEventListener('click', function () { flStep(-1); });
+    const nextBtn = h('button', { class: 'fc-nav fc-next', type: 'button', id: 'fc-next', 'aria-label': '다음 카드' }, '다음 ▶');
+    nextBtn.addEventListener('click', function () { flStep(1); });
+    cardEl.appendChild(h('div', { class: 'fc-navrow' }, prevBtn, h('span', { class: 'fc-hint mono' }, '좌우로 밀어 넘기기'), nextBtn));
+
+    /* 스와이프 */
+    let tsX = 0, tsY = 0, tsT = 0;
+    cardEl.addEventListener('touchstart', function (ev) {
+      if (ev.touches.length !== 1) return;
+      tsX = ev.touches[0].clientX; tsY = ev.touches[0].clientY; tsT = Date.now();
+    }, { passive: true });
+    cardEl.addEventListener('touchend', function (ev) {
+      if (!ev.changedTouches || ev.changedTouches.length !== 1) return;
+      const dx = ev.changedTouches[0].clientX - tsX, dy = ev.changedTouches[0].clientY - tsY;
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - tsT < 900) flStep(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    stage.appendChild(cardEl);
+    flDrawCurrentCanvas();
+  }
+
+  /* ════════════════════════════════════════════════════════════
      12. 탭 전환 · 초기화
      ════════════════════════════════════════════════════════════ */
   function setTab(tab, opts) {
@@ -6378,6 +7318,8 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
     if (tab === 'atlas') {
       updateMastery();
       renderAtlasList();
+    } else if (tab === 'flash') {
+      renderFlash();
     } else if (tab === 'labels') {
       refreshLabelDeck(false);
       renderLabelControls();
@@ -6398,6 +7340,17 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
       SS.set('wine_ui_wy_bucket', state.winery.bucket);
       renderWinery();
     }
+    /* v8: 하단 탭이 가로 스크롤이어도 선택한 탭이 보이게 */
+    try {
+      const tb = document.getElementById('tabbar');
+      const act = tb && tb.querySelector('.tab-btn[aria-selected="true"]');
+      if (tb && act && window.matchMedia && window.matchMedia('(max-width: 899px)').matches) {
+        const r1 = act.getBoundingClientRect(), r2 = tb.getBoundingClientRect();
+        if (r1.left < r2.left || r1.right > r2.right) {
+          tb.scrollLeft += (r1.left - r2.left) - (tb.clientWidth - act.offsetWidth) / 2;
+        }
+      }
+    } catch (e) {}
     if (!opts.keepScroll) window.scrollTo(0, 0);
   }
 
@@ -6445,6 +7398,10 @@ html[data-theme="dark"] .wy-compass { background: rgba(43,39,38,.88); }
       if (state.tab === 'labels' && !/^(INPUT|SELECT|TEXTAREA)$/.test(tag)) {
         if (e.key === 'ArrowRight') { e.preventDefault(); labelStep(1, true); }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); labelStep(-1, true); }
+      }
+      if (state.tab === 'flash' && !/^(INPUT|SELECT|TEXTAREA)$/.test(tag)) {
+        if (e.key === 'ArrowRight') { e.preventDefault(); flStep(1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); flStep(-1); }
       }
     });
 
